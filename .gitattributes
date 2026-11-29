@@ -1,0 +1,7 @@
+# 새로 추가한 폴더는 LF로 고정한다(리눅스 컨테이너에서 실행하는 스크립트가 CRLF면 깨진다).
+c++1/** text eol=lf
+c++2/** text eol=lf
+pf/** text eol=lf
+sim_kit/** text eol=lf
+docs/handover/** text eol=lf
+mppi/phase2/** text eol=lf

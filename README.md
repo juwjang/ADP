@@ -21,3 +21,16 @@ experiments/            실험 스크립트와 결과 표
 - 최종 평가용 `/home/misys/README.md`의 네 필수 절과 설치 스크립트 등은 [평가 공지 정리](docs/2026-11-23-final-eval-notice.md)를 따른다.
 - 정지 해소는 기본 off이며 다른 정지 유형과 충돌은 남아 있다. GPU 구현은 이 준비본에 포함되지 않는다.
 - 시험 스크립트는 원래 실험 환경을 전제로 하며 그대로 재현되는지 확인하지 않았다.
+
+## MPPI 이식과 시험 자료
+
+현재 CPU Python MPPI를 1단계 기준으로 C++에 이식하고, 기본 OFF인 2단계 기능은 벡터 검증 뒤 적용한다. 설정 Y의 기록은 소표본이며 0.8 조건에서 실패가 남아 있다. 실제 C++ 통합과 배포 환경의 빌드·주행은 별도 검증이 필요하다.
+
+- [c++1](c++1/README.md): 담당 A, 수치 핵심과 기준 테스트.
+- [c++2](c++2/README.md): 담당 B, 그룹 계획과 ROS.
+- [pf](pf/README.md): PF 수렴 시간과 위치 오차 측정.
+- [sim_kit](sim_kit/INSTALL.md): 기본 이미지 설치, 패치 및 시험 실행 안내.
+- [mppi/phase2](mppi/phase2/README.md): 2단계 소스, 테스트, 권장 설정.
+- [docs/handover](docs/handover/README.md): 알고리즘, 벡터, 검증과 인수 자료.
+
+기존에 미확정이던 배치 방법은 [sim_kit/INSTALL.md](sim_kit/INSTALL.md)에 정리했다. 명령은 실제 컨테이너에서 아직 검증하지 않았다.

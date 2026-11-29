@@ -1,0 +1,951 @@
+diff -ruN --strip-trailing-cr a/mppi_racer/costs.py b/mppi_racer/costs.py
+--- a/mppi_racer/costs.py	2026-11-22 04:18:12.000000000 +0900
++++ b/mppi_racer/costs.py	2026-11-29 14:47:10.130584600 +0900
+@@ -62,6 +62,7 @@
+ 
+ def obstacle_cost(ahead, behind, gap_d, margin_s, margin_d, w_collision, w_near, inflate=0.0):
+     """충돌은 큰 고정 페널티, 근접은 옆 여유가 줄수록 커지는 장벽. 장애물에 대해 합한다."""
++    # margin_d: scalar or an array broadcastable to (K, T, M).
+     gap_s = np.maximum(ahead, behind)
+     collision = (gap_s < inflate) & (gap_d < inflate)   # inflate>0이면 장애물 박스를 사방으로 키운 충돌 판정
+     proximity = np.clip(1.0 - gap_d / margin_d, 0.0, 1.0)
+@@ -124,11 +125,14 @@
+     idx = np.round(mid / track.spacing).astype(int) % track.n
+     room_left = (track.d_left[idx] - bounds_margin) - obstacles[:, 3]
+     room_right = obstacles[:, 2] + (track.d_right[idx] - bounds_margin)
+-    off = half_width + margin_d + extra
+     if sign is None:
+         go_left = room_left >= room_right
+     else:
+         go_left = np.asarray(sign) > 0
++    if isinstance(margin_d, tuple):
++        margin_right, margin_left = margin_d
++        margin_d = np.where(go_left, margin_left, margin_right)
++    off = half_width + margin_d + extra
+     target = np.where(go_left, obstacles[:, 3] + off, obstacles[:, 2] - off)
+     lo = -(track.d_right[idx] - half_width - bounds_margin)
+     hi = track.d_left[idx] - half_width - bounds_margin
+diff -ruN --strip-trailing-cr a/mppi_racer/group_plan.py b/mppi_racer/group_plan.py
+--- a/mppi_racer/group_plan.py	2026-11-22 04:18:12.000000000 +0900
++++ b/mppi_racer/group_plan.py	2026-11-29 14:47:10.131552600 +0900
+@@ -12,7 +12,7 @@
+     def __init__(self, track, half_width, rng_obs=9.0, gap=4.0, c_pref=0.25, c_min=0.10,
+                  kappa_max=1.1, shift_ay=6.0, release=3.0, w_clear=2.0, kappa_hard=1.35,
+                  clip=0, clip_margin=0.10, switch=0, switch_margin=2.0, switch_lock=0.0,
+-                 clearance=0, cl_thr=0.15, cl_w=1000.0):
++                 clearance=0, cl_thr=0.15, cl_w=1000.0, pair_w=0.0, merge=0, ramp_k=0):
+         self.tr = track
+         self.hw = half_width
+         self.range = rng_obs
+@@ -23,6 +23,9 @@
+         self.shift_ay = shift_ay
+         self.release = release
+         self.w_clear = w_clear
++        self.pair_w = pair_w
++        self.merge = int(merge)
++        self.ramp_k = int(ramp_k)
+         self.kappa_hard = kappa_hard
+         self.clip = int(clip)            # 1이면 전환 경로 전체가 벽 여유 안에 들도록 전환 시작을 늦추고, 안 되는 조합은 탈락
+         self.clip_margin = clip_margin
+@@ -177,8 +180,28 @@
+         prev_s, prev_d = 0.0, float(car_d)
+         knots = [(0.0, float(car_d))]
+         cost = 0.0
++        run_targets = None
++        run_lengths = None
++        effective_clearances = []
++        if self.merge:
++            run_targets = [None] * len(combo)
++            run_lengths = [0] * len(combo)
++            start = 0
++            while start < len(combo):
++                end = start + 1
++                while end < len(combo) and combo[end] == combo[start]:
++                    end += 1
++                targets = [opts[j][1][combo[j]][0] for j in range(start, end)]
++                target = max(targets) if combo[start] > 0 else min(targets)
++                for j in range(start, end):
++                    run_targets[j] = target
++                    run_lengths[j] = end - start
++                start = end
+         for i, ((a0, a1, o), side) in enumerate(zip(grp, combo)):
+             d_t, c = opts[i][1][side]
++            own_target = d_t
++            if self.merge:
++                d_t = run_targets[i]
+             sc = 0.5 * (o[0] + o[1])
+             ka = max(a0 - 0.3, prev_s + 0.2)
+             kb = a1 + 0.3
+@@ -226,6 +249,11 @@
+                         x += 0.25
+                     s_start = best_x
+                     viol += best_o if best_o is not None else 0.0
++            if self.merge and run_lengths[i] > 1:
++                # Clip may have moved the target back towards the obstacle.
++                c += side * (d_t - own_target)
++            if self.merge:
++                effective_clearances.append(c)
+             ds = max(ka - s_start, 0.2)
+             k_shift = np.pi ** 2 * abs(dd) / (2.0 * ds ** 2)
+             ke = abs(self._kappa_eff(sc, d_t))
+@@ -233,12 +261,39 @@
+                 return np.inf, False, None
+             # 횡이동이 너무 급하면(남은 거리 짧음) 불가로 버리지 않고 벌점: 늦게 알아도 가장 가능한 쪽 계획을 낸다
+             pen = max(v * v * k_shift / self.shift_ay - 1.0, 0.0) + max(k_shift / self.kappa_max - 1.0, 0.0)                 + max((ke + k_shift) / self.kappa_hard - 1.0, 0.0)
++            if self.ramp_k:
++                # Include both endpoints and sample the transition at 0.1 m intervals.
++                xs = np.append(np.arange(s_start, ka, 0.1), ka)
++                w = np.clip((xs - s_start) / ds, 0.0, 1.0)
++                d = prev_d + dd * 0.5 * (1.0 - np.cos(np.pi * w))
++                road_k = np.array([self._kappa_eff(self._car_s + x, y) for x, y in zip(xs, d)])
++                d2 = dd * (np.pi ** 2 / (2.0 * ds ** 2)) * np.cos(np.pi * w)
++                ke_ramp = float(np.max(np.abs(road_k + d2)))
++                pen = (max(v * v * k_shift / self.shift_ay - 1.0, 0.0)
++                       + max(k_shift / self.kappa_max - 1.0, 0.0)
++                       + max(ke_ramp / self.kappa_hard - 1.0, 0.0))
+             cost += abs(dd) + self.w_clear * max(self.c_pref - c, 0.0) + 2.0 * pen + self.w_viol * viol
+             if s_start > prev_s + 1e-6:
+                 knots.append((s_start, prev_d))     # 벽 돌출을 지날 때까지 현재 d 유지 후 전환
+             knots.append((ka, d_t))
+             knots.append((kb, d_t))
+             prev_s, prev_d = kb, d_t
++        # 인접 장애물 쌍의 반대 방향 통과 여유를 평가한다.
++        if self.pair_w != 0.0 and self.c_pref > 0.0:
++            for i in range(len(grp) - 1):
++                a0, a1, ob = grp[i]
++                b0, _, nxt = grp[i + 1]
++                if combo[i] == -1 and combo[i + 1] == +1 and ob[2] > nxt[3]:
++                    width = ob[2] - nxt[3]
++                elif combo[i] == +1 and combo[i + 1] == -1 and ob[3] < nxt[2]:
++                    width = nxt[2] - ob[3]
++                else:
++                    continue
++                c_pair = (width - 2.0 * self.hw) / 2.0
++                deficit = np.clip((self.c_pref - c_pair) / self.c_pref, 0.0, 1.0)
++                sep = max(b0 - a1, 0.0)
++                proximity = np.clip(1.0 - sep / self.gap, 0.0, 1.0) if self.gap > 0.0 else float(sep == 0.0)
++                cost += self.pair_w * deficit * proximity
+         knots.append((prev_s + self.release, 0.0))
+         out = [knots[0]]
+         for s, d in knots[1:]:
+@@ -250,7 +305,7 @@
+             lo, hi = self._limits(self._car_s + sg)       # clip_margin 포함 한계
+             m = self.clip_margin
+             wall_cl = np.minimum((hi + m) - dr, dr - (lo - m))   # 차 몸체와 벽 사이 거리(접촉 한계 기준)
+-            c_obs = min(opts[i][1][side][1] for i, side in enumerate(combo))
++            c_obs = min(effective_clearances) if self.merge else min(opts[i][1][side][1] for i, side in enumerate(combo))
+             mc = min(float(wall_cl.min()), c_obs)
+             cost += self.cl_w * max(self.cl_thr - mc, 0.0)
+         return cost, True, out
+diff -ruN --strip-trailing-cr a/mppi_racer/mppi.py b/mppi_racer/mppi.py
+--- a/mppi_racer/mppi.py	2026-11-22 04:18:12.000000000 +0900
++++ b/mppi_racer/mppi.py	2026-11-29 14:47:10.130584600 +0900
+@@ -43,6 +43,9 @@
+     bounds_margin: float = 0.10
+     obs_margin_s: float = 0.40
+     obs_margin_d: float = 0.25
++    margin_squeeze: int = 0
++    squeeze_floor_d: float = 0.10
++    squeeze_slack: float = 0.04
+     w_collision: float = 1000.0
+     w_near: float = 30.0
+     obs_inflate: float = 0.0       # m, >0이면 충돌 판정 박스를 장애물 사방으로 이만큼 키움(0=기존 동작)
+@@ -74,6 +77,9 @@
+     side_hyst: float = 0.3         # m, 기억한 쪽보다 반대쪽 여유가 이만큼 더 커야 바꿈
+     grp_plan: int = 0              # 1이면 보이는 장애물을 묶어 좌/우 통과 조합을 지도 정보로 계획하고 목표 d 프로파일을 추종 기준선·PP 가이드에 씀(0=기존 동작)
+     grp_range: float = 9.0         # m, 차 앞 이 거리 안의 장애물만 묶음 대상
++    grp_merge: int = 0
++    grp_ramp_k: int = 0
++    grp_pair_w: float = 0.0        # 인접 장애물 쌍의 여유 부족 비용 가중치
+     grp_gap: float = 4.0           # m, 장애물 사이 s 간격이 이 이하면 같은 묶음
+     grp_c_pref: float = 0.25       # m, 차체 가장자리와 장애물 사이 선호 여유
+     grp_c_min: float = 0.10        # m, 이보다 좁으면 그 쪽은 불가
+@@ -125,6 +131,8 @@
+         self.params = params or MPPIParams()
+         if not 0.0 <= self.params.exploration_fraction <= 1.0:
+             raise ValueError('exploration_fraction must be in [0, 1]')
++        if self.params.margin_squeeze and not (0.0 < self.params.squeeze_floor_d <= self.params.obs_margin_d):
++            raise ValueError('margin_squeeze requires 0 < squeeze_floor_d <= obs_margin_d')
+         self.rng = np.random.default_rng(seed)
+         self.u = np.zeros((self.params.horizon, 2))
+         self.prev_u = np.zeros(2)
+@@ -270,6 +278,16 @@
+             self._side_obs = np.zeros((0, 6))
+             self._side_sign = np.zeros(0)
+ 
++    def _obstacle_margins(self, obstacles):
++        p = self.params
++        if not p.margin_squeeze:
++            return p.obs_margin_d
++        room_l, room_r = costs.side_room(obstacles, self.track, p.bounds_margin)
++        def margin(room):
++            return np.clip(room - 2 * p.half_width - p.squeeze_slack,
++                           p.squeeze_floor_d, p.obs_margin_d)
++        return margin(room_r), margin(room_l)
++
+     def _stage_costs(self, traj, steer, idx0, obstacles):
+         """(K, T) 스텝별 비용과 TTC."""
+         p, tr = self.params, self.track
+@@ -300,11 +318,18 @@
+             t = np.broadcast_to(self._times, s.shape)
+             ahead, behind, gap_d = costs.obstacle_gaps(s, d, t, obstacles, tr,
+                                                        p.half_width, p.half_length)
+-            cost += costs.obstacle_cost(ahead, behind, gap_d, p.obs_margin_s, p.obs_margin_d,
++            margin_d = self._obstacle_margins(obstacles)
++            if p.margin_squeeze:
++                margin_r, margin_l = margin_d
++                center_d = (obstacles[:, 2] + obstacles[:, 3]) / 2
++                sample_margin = np.where(d[..., None] < center_d, margin_r, margin_l)
++            else:
++                sample_margin = margin_d
++            cost += costs.obstacle_cost(ahead, behind, gap_d, p.obs_margin_s, sample_margin,
+                                         p.w_collision, p.w_near, p.obs_inflate)
+             ttc = costs.time_to_collision(ahead, gap_d, v, obstacles[:, 4], behind=behind)
+             if p.side_pref_w > 0.0 and not p.side_keep:
+-                targets = costs.side_targets(obstacles, tr, p.half_width, p.obs_margin_d,
++                targets = costs.side_targets(obstacles, tr, p.half_width, margin_d,
+                                              p.side_pref_extra, p.bounds_margin)
+                 lo = hi = None
+                 if p.side_pref_clip:
+@@ -316,7 +341,7 @@
+         if p.side_pref_w > 0.0 and p.side_keep and len(self._side_obs):
+             t = np.broadcast_to(self._times, s.shape)
+             s_ahead, s_behind, _ = costs.obstacle_gaps(s, d, t, self._side_obs, tr, p.half_width, p.half_length)
+-            targets = costs.side_targets(self._side_obs, tr, p.half_width, p.obs_margin_d,
++            targets = costs.side_targets(self._side_obs, tr, p.half_width, self._obstacle_margins(self._side_obs),
+                                          p.side_pref_extra, p.bounds_margin, sign=self._side_sign)
+             lo = hi = None
+             if p.side_pref_clip:
+@@ -362,7 +387,8 @@
+                                                  clip=p.grp_clip, clip_margin=p.grp_clip_margin,
+                                                  switch=p.grp_switch, switch_margin=p.grp_switch_margin,
+                                                  switch_lock=p.grp_switch_lock,
+-                                                 clearance=p.grp_clearance, cl_thr=p.grp_cl_thr, cl_w=p.grp_cl_w)
++                                                 clearance=p.grp_clearance, cl_thr=p.grp_cl_thr, cl_w=p.grp_cl_w,
++                                                 pair_w=p.grp_pair_w, merge=p.grp_merge, ramp_k=p.grp_ramp_k)
+             self._grp = self._grp_planner.plan(float(s_car[0]), float(d_car[0]), float(state[3]), obstacles)
+             if self._grp is not None:
+                 self._grp["car_s"] = float(s_car[0])
+diff -ruN --strip-trailing-cr a/test/merge_pair_baselines.json b/test/merge_pair_baselines.json
+--- a/test/merge_pair_baselines.json	1970-01-01 09:00:00.000000000 +0900
++++ b/test/merge_pair_baselines.json	2026-11-29 14:00:12.488705000 +0900
+@@ -0,0 +1,356 @@
++[
++  [
++    [
++      -1
++    ],
++    "1f85eb51b81edd3f",
++    "00000000000000009a99999999990d4063666666666612406366666666661e40",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf0000000000000000"
++  ],
++  [
++    [
++      -1
++    ],
++    "1f85eb51b81edd3f",
++    "00000000000000009a99999999990d4063666666666612406366666666661e40",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf0000000000000000"
++  ],
++  [
++    [
++      -1
++    ],
++    "1f85eb51b81edd3f",
++    "00000000000000009a99999999990d4063666666666612406366666666661e40",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf0000000000000000"
++  ],
++  [
++    [
++      -1
++    ],
++    "1f85eb51b81edd3f",
++    "00000000000000009a99999999990d4063666666666612406366666666661e40",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf0000000000000000"
++  ],
++  [
++    [
++      -1
++    ],
++    "1f85eb51b81edd3f",
++    "00000000000000009a99999999990d4063666666666612406366666666661e40",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf0000000000000000"
++  ],
++  [
++    [
++      -1
++    ],
++    "1f85eb51b81edd3f",
++    "00000000000000009a99999999990d4063666666666612406366666666661e40",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf0000000000000000"
++  ],
++  [
++    [
++      -1,
++      1
++    ],
++    "7303ef300b570d40",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc144063666666666618403233333333332240",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf14ae47e17a14d6bf14ae47e17a14d6bf0000000000000000"
++  ],
++  [
++    [
++      -1,
++      1
++    ],
++    "7303ef300b570d40",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc144063666666666618403233333333332240",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf14ae47e17a14d6bf14ae47e17a14d6bf0000000000000000"
++  ],
++  [
++    [
++      -1,
++      1
++    ],
++    "7303ef300b570d40",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc144063666666666618403233333333332240",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf14ae47e17a14d6bf14ae47e17a14d6bf0000000000000000"
++  ],
++  [
++    [
++      -1,
++      1
++    ],
++    "7303ef300b570d40",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc144063666666666618403233333333332240",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf14ae47e17a14d6bf14ae47e17a14d6bf0000000000000000"
++  ],
++  [
++    [
++      -1,
++      1
++    ],
++    "7303ef300b570d40",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc144063666666666618403233333333332240",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf14ae47e17a14d6bf14ae47e17a14d6bf0000000000000000"
++  ],
++  [
++    [
++      -1,
++      1
++    ],
++    "7303ef300b570d40",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc144063666666666618403233333333332240",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf14ae47e17a14d6bf14ae47e17a14d6bf0000000000000000"
++  ],
++  [
++    [
++      -1,
++      1,
++      -1
++    ],
++    "d43838d743c57040",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a403233333333332340",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf14ae47e17a14d6bf14ae47e17a14d6bf295c8fc2f528e8bf295c8fc2f528e8bf0000000000000000"
++  ],
++  [
++    [
++      -1,
++      1,
++      -1
++    ],
++    "d43838d743c57040",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a403233333333332340",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf14ae47e17a14d6bf14ae47e17a14d6bf295c8fc2f528e8bf295c8fc2f528e8bf0000000000000000"
++  ],
++  [
++    [
++      -1,
++      1,
++      -1
++    ],
++    "d43838d743c57040",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a403233333333332340",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf14ae47e17a14d6bf14ae47e17a14d6bf295c8fc2f528e8bf295c8fc2f528e8bf0000000000000000"
++  ],
++  [
++    [
++      -1,
++      1,
++      -1
++    ],
++    "d43838d743c57040",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a403233333333332340",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf14ae47e17a14d6bf14ae47e17a14d6bf295c8fc2f528e8bf295c8fc2f528e8bf0000000000000000"
++  ],
++  [
++    [
++      -1,
++      1,
++      -1
++    ],
++    "d43838d743c57040",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a403233333333332340",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf14ae47e17a14d6bf14ae47e17a14d6bf295c8fc2f528e8bf295c8fc2f528e8bf0000000000000000"
++  ],
++  [
++    [
++      -1,
++      1,
++      -1
++    ],
++    "d43838d743c57040",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a403233333333332340",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf14ae47e17a14d6bf14ae47e17a14d6bf295c8fc2f528e8bf295c8fc2f528e8bf0000000000000000"
++  ],
++  [
++    [
++      -1,
++      1,
++      -1,
++      -1
++    ],
++    "3e8b96001b797840",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a409d99999999991b403333333333331f409a99999999992540",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf14ae47e17a14d6bf14ae47e17a14d6bf295c8fc2f528e8bf295c8fc2f528e8bf85eb51b81e85d3bf85eb51b81e85d3bf0000000000000000"
++  ],
++  [
++    [
++      -1,
++      1,
++      -1,
++      -1
++    ],
++    "3e8b96001b797840",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a409d99999999991b403333333333331f409a99999999992540",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf14ae47e17a14d6bf14ae47e17a14d6bf295c8fc2f528e8bf295c8fc2f528e8bf85eb51b81e85d3bf85eb51b81e85d3bf0000000000000000"
++  ],
++  [
++    [
++      -1,
++      1,
++      -1,
++      -1
++    ],
++    "3e8b96001b797840",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a409d99999999991b403333333333331f409a99999999992540",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf14ae47e17a14d6bf14ae47e17a14d6bf295c8fc2f528e8bf295c8fc2f528e8bf85eb51b81e85d3bf85eb51b81e85d3bf0000000000000000"
++  ],
++  [
++    [
++      -1,
++      1,
++      -1,
++      -1
++    ],
++    "3e8b96001b797840",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a409d99999999991b403333333333331f409a99999999992540",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf14ae47e17a14d6bf14ae47e17a14d6bf295c8fc2f528e8bf295c8fc2f528e8bf85eb51b81e85d3bf85eb51b81e85d3bf0000000000000000"
++  ],
++  [
++    [
++      -1,
++      1,
++      -1,
++      -1
++    ],
++    "3e8b96001b797840",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a409d99999999991b403333333333331f409a99999999992540",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf14ae47e17a14d6bf14ae47e17a14d6bf295c8fc2f528e8bf295c8fc2f528e8bf85eb51b81e85d3bf85eb51b81e85d3bf0000000000000000"
++  ],
++  [
++    [
++      -1,
++      1,
++      -1,
++      -1
++    ],
++    "3e8b96001b797840",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a409d99999999991b403333333333331f409a99999999992540",
++    "00000000000000001f85eb51b81eddbf1f85eb51b81eddbf14ae47e17a14d6bf14ae47e17a14d6bf295c8fc2f528e8bf295c8fc2f528e8bf85eb51b81e85d3bf85eb51b81e85d3bf0000000000000000"
++  ],
++  [
++    [
++      1,
++      -1,
++      1
++    ],
++    "c3aabf404c216f40",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a403233333333332340",
++    "00000000000000001f85eb51b81edd3f1f85eb51b81edd3f14ae47e17a14d63f14ae47e17a14d63f343333333333e73f343333333333e73f0000000000000000"
++  ],
++  [
++    [
++      1,
++      -1,
++      1
++    ],
++    "c3aabf404c216f40",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a403233333333332340",
++    "00000000000000001f85eb51b81edd3f1f85eb51b81edd3f14ae47e17a14d63f14ae47e17a14d63f343333333333e73f343333333333e73f0000000000000000"
++  ],
++  [
++    [
++      1,
++      -1,
++      1
++    ],
++    "c3aabf404c216f40",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a403233333333332340",
++    "00000000000000001f85eb51b81edd3f1f85eb51b81edd3f14ae47e17a14d63f14ae47e17a14d63f343333333333e73f343333333333e73f0000000000000000"
++  ],
++  [
++    [
++      1,
++      -1,
++      1
++    ],
++    "c3aabf404c216f40",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a403233333333332340",
++    "00000000000000001f85eb51b81edd3f1f85eb51b81edd3f14ae47e17a14d63f14ae47e17a14d63f343333333333e73f343333333333e73f0000000000000000"
++  ],
++  [
++    [
++      1,
++      -1,
++      1
++    ],
++    "c3aabf404c216f40",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a403233333333332340",
++    "00000000000000001f85eb51b81edd3f1f85eb51b81edd3f14ae47e17a14d63f14ae47e17a14d63f343333333333e73f343333333333e73f0000000000000000"
++  ],
++  [
++    [
++      1,
++      -1,
++      1
++    ],
++    "c3aabf404c216f40",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a403233333333332340",
++    "00000000000000001f85eb51b81edd3f1f85eb51b81edd3f14ae47e17a14d63f14ae47e17a14d63f343333333333e73f343333333333e73f0000000000000000"
++  ],
++  [
++    [
++      1,
++      -1,
++      1,
++      1
++    ],
++    "2c00da24a2ba7640",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a409d99999999991b403333333333331f409a99999999992540",
++    "00000000000000001f85eb51b81edd3f1f85eb51b81edd3f14ae47e17a14d63f14ae47e17a14d63f343333333333e73f343333333333e73f85eb51b81e85d33f85eb51b81e85d33f0000000000000000"
++  ],
++  [
++    [
++      1,
++      -1,
++      1,
++      1
++    ],
++    "2c00da24a2ba7640",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a409d99999999991b403333333333331f409a99999999992540",
++    "00000000000000001f85eb51b81edd3f1f85eb51b81edd3f14ae47e17a14d63f14ae47e17a14d63f343333333333e73f343333333333e73f85eb51b81e85d33f85eb51b81e85d33f0000000000000000"
++  ],
++  [
++    [
++      1,
++      -1,
++      1,
++      1
++    ],
++    "2c00da24a2ba7640",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a409d99999999991b403333333333331f409a99999999992540",
++    "00000000000000001f85eb51b81edd3f1f85eb51b81edd3f14ae47e17a14d63f14ae47e17a14d63f343333333333e73f343333333333e73f85eb51b81e85d33f85eb51b81e85d33f0000000000000000"
++  ],
++  [
++    [
++      1,
++      -1,
++      1,
++      1
++    ],
++    "2c00da24a2ba7640",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a409d99999999991b403333333333331f409a99999999992540",
++    "00000000000000001f85eb51b81edd3f1f85eb51b81edd3f14ae47e17a14d63f14ae47e17a14d63f343333333333e73f343333333333e73f85eb51b81e85d33f85eb51b81e85d33f0000000000000000"
++  ],
++  [
++    [
++      1,
++      -1,
++      1,
++      1
++    ],
++    "2c00da24a2ba7640",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a409d99999999991b403333333333331f409a99999999992540",
++    "00000000000000001f85eb51b81edd3f1f85eb51b81edd3f14ae47e17a14d63f14ae47e17a14d63f343333333333e73f343333333333e73f85eb51b81e85d33f85eb51b81e85d33f0000000000000000"
++  ],
++  [
++    [
++      1,
++      -1,
++      1,
++      1
++    ],
++    "2c00da24a2ba7640",
++    "00000000000000009a99999999990d406366666666661240cdcccccccccc1440636666666666184030333333333319406366666666661a409d99999999991b403333333333331f409a99999999992540",
++    "00000000000000001f85eb51b81edd3f1f85eb51b81edd3f14ae47e17a14d63f14ae47e17a14d63f343333333333e73f343333333333e73f85eb51b81e85d33f85eb51b81e85d33f0000000000000000"
++  ]
++]
+\ No newline at end of file
+diff -ruN --strip-trailing-cr a/test/test_combo.py b/test/test_combo.py
+--- a/test/test_combo.py	1970-01-01 09:00:00.000000000 +0900
++++ b/test/test_combo.py	2026-11-29 14:47:10.133081800 +0900
+@@ -0,0 +1,98 @@
++import importlib.util
++import json
++import pathlib
++import struct
++import numpy as np
++from mppi_racer.group_plan import GroupPlanner
++from mppi_racer.track import Track
++from mppi_racer.mppi import MPPI, MPPIParams
++from test_group_pair import Straight, OBSTACLES
++
++
++def packed(p):
++    return None if p is None else (p['sides'], struct.pack('d', p['cost']), p['knots_s'].tobytes(), p['knots_d'].tobytes())
++
++
++def candidates(gp, s, d, v, obs):
++    gp._car_s = s
++    grp = [(float(gp.tr.s_diff(o[0], s)), float(gp.tr.s_diff(o[1], s)), o) for o in obs]
++    opts = [(None, {side: t for side in (1, -1) if (t := gp._side_target(o, side)) is not None}) for o in obs]
++    return {side: (opts[0][1][side], gp._evaluate(grp, (side,), opts, d, v)[0]) for side in opts[0][1]}
++
++
++def berlin():
++    path = pathlib.Path(r'D:\2-2\ADP\berlin\global_waypoints.json')
++    if not path.exists():
++        import pytest
++        pytest.skip('Berlin waypoint file unavailable')
++    w = json.loads(path.read_text(encoding='utf-8'))['global_traj_wpnts_iqp']['wpnts']
++    a = [np.array([p[k] for p in w]) for k in ('x_m', 'y_m', 'vx_mps', 'd_left', 'd_right')]
++    if np.hypot(a[0][0]-a[0][-1], a[1][0]-a[1][-1]) < 1e-3:
++        a = [x[:-1] for x in a]
++    return Track(*a)
++
++
++def test_hairpin():
++    tr = berlin(); obs = np.array([[25.376,25.592,-.158,.057,0.,0.]])
++    for s,v in ((23.2,2.),(23.7,.8)):
++        for c in (.08,.1):
++            for ramp in (0,1):
++                gp = GroupPlanner(tr,.155,c_min=c,switch_lock=3.,ramp_k=ramp)
++                cs = candidates(gp,s,-.05,v,obs)
++                result=gp.plan(s,-.05,v,obs)
++                print('HAIRPIN',s,v,c,ramp,cs,'selected',result['sides'],result['cost'])
++                if c == .1:
++                    assert -1 not in cs and result['sides'] == (1,)
++                elif s == 23.2:
++                    assert result['sides'] == ((1,) if ramp == 0 else (-1,))
++                else:
++                    assert result['sides'] == (-1,)
++
++
++def test_straight_symmetry_and_wrap():
++    obs=np.array([[2.,2.3,-.15,.15,0.,0.]])
++    for d in (0.,.08,-.08):
++        for shift in (0.,99.):
++            tr=Straight(left=1.1,right=1.1); o=obs.copy(); o[:,:2]=(o[:,:2]+shift)%tr.length
++            a=GroupPlanner(tr,.155,ramp_k=0).plan(shift,d,2.,o)
++            b=GroupPlanner(tr,.155,ramp_k=1).plan(shift,d,2.,o)
++            assert packed(a) == packed(b)
++    t=Straight(left=1.1,right=1.1); t.kappa[:]=.45
++    a=GroupPlanner(t,.155,ramp_k=1).plan(0,0,2.,obs)
++    t2=Straight(left=1.1,right=1.1); t2.kappa[:]=-.45
++    b=GroupPlanner(t2,.155,ramp_k=1).plan(0,0,2.,obs)
++    print('CURVE MIRROR',a['sides'],a['cost'],b['sides'],b['cost'])
++    assert a['sides'] == tuple(-s for s in b['sides'])
++    np.testing.assert_allclose(a['cost'],b['cost'],atol=1e-12)
++
++
++def test_only_gap_with_all_features():
++    from test_group_plan import circle
++    tr=circle(half=1.3); tr.d_left[:]=.6; tr.d_right[:]=1.3; tr.kappa[:]=0
++    obs=OBSTACLES[:2]
++    p=MPPIParams(samples=8,horizon=5,grp_plan=1,grp_merge=1,margin_squeeze=1,grp_ramp_k=1,grp_pair_w=8.)
++    controller=MPPI(tr,p,seed=7)
++    controller.step(np.array([tr.x[0],tr.y[0],tr.psi[0],2.4]),obs)
++    gp=controller._grp_planner
++    result=gp.plan(0.,0.,2.4,obs)
++    print('ONLY GAP',result['sides'],result['cost'])
++    assert gp.merge == gp.ramp_k == 1 and result is not None and result['sides'] == (-1,1)
++
++
++def test_old_merge_byte_equivalence():
++    path=pathlib.Path(__file__).resolve().parents[3] / 'merge' / 'pkg_h4_merge' / 'mppi_racer' / 'group_plan.py'
++    if not path.exists():
++        import pytest
++        pytest.skip('external merge package unavailable')
++    spec=importlib.util.spec_from_file_location('original_group_plan',path); mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
++    obs4=np.vstack([OBSTACLES,[7.2,7.5,.1,.4,0.,0.]])
++    for n in range(1,5):
++        for mirror in (False,True):
++            obs=obs4[:n].copy()
++            if mirror: obs[:,2],obs[:,3]=-obs[:,3].copy(),-obs[:,2].copy()
++            for merge in (0,1):
++                for clip in (0,1,2):
++                    kw=dict(merge=merge,clip=clip,clearance=1,pair_w=8.)
++                    a=mod.GroupPlanner(Straight(),.155,**kw).plan(0,0,2.4,obs)
++                    b=GroupPlanner(Straight(),.155,ramp_k=0,**kw).plan(0,0,2.4,obs)
++                    assert packed(a)==packed(b)
+diff -ruN --strip-trailing-cr a/test/test_group_merge.py b/test/test_group_merge.py
+--- a/test/test_group_merge.py	1970-01-01 09:00:00.000000000 +0900
++++ b/test/test_group_merge.py	2026-11-29 14:00:47.524549100 +0900
+@@ -0,0 +1,81 @@
++import json, pathlib, struct, sys
++sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
++import numpy as np
++from mppi_racer.group_plan import GroupPlanner
++from test_group_pair import Straight, OBSTACLES
++def result_bytes(p):
++    return None if p is None else (p['sides'], struct.pack('d', p['cost']), p['knots_s'].tobytes(), p['knots_d'].tobytes())
++def mirror(obs):
++    out = obs.copy(); out[:, 2], out[:, 3] = -obs[:, 3], -obs[:, 2]; return out
++
++def test_merge_zero_matches_pair_bytes():
++    four = np.vstack([OBSTACLES, [7.2, 7.5, .1, .4, 0, 0]])
++    baselines = iter(json.loads((pathlib.Path(__file__).parent / 'merge_pair_baselines.json').read_text(encoding='utf-8')))
++    for obs in (OBSTACLES[:1], OBSTACLES[:2], OBSTACLES, four, mirror(OBSTACLES), mirror(four)):
++        for clip in (0, 1, 2):
++            for clearance in (0, 1):
++                kw = dict(clip=clip, clearance=clearance, switch=1, pair_w=8.)
++                new = GroupPlanner(Straight(), .155, merge=0, **kw)
++                result = result_bytes(new.plan(0, 0, 2.4, obs))
++                actual = None if result is None else [list(result[0]), *[v.hex() for v in result[1:]]]
++                assert actual == next(baselines)
++
++def test_cluster_and_mirror_choose_outer_run():
++    cases = ((OBSTACLES, Straight(left=.6), (-1, 1, -1), (-1, -1, -1)), (mirror(OBSTACLES), Straight(left=2.2, right=.6), (1, -1, 1), (1, 1, 1)))
++    for obs, track, gap, outer in cases:
++        old = GroupPlanner(track, .155, merge=0).plan(0, 0, 2.4, obs)
++        gp = GroupPlanner(track, .155, merge=1); new = gp.plan(0, 0, 2.4, obs)
++        assert old['sides'] == gap and abs(old['cost'] - 260.865063) < 1e-6
++        assert new['sides'] == outer
++        grp = [(o[0], o[1], o) for o in obs]
++        opts = [(None, {s: gp._side_target(o, s) for s in (1, -1)}) for o in obs]
++        assert new['cost'] < gp._evaluate(grp, gap, opts, 0, 2.4)[0]
++        assert np.all(new['knots_d'][1:-1] == new['knots_d'][1])
++
++def test_alternating_forced_sides_and_only_gap():
++    track = Straight(left=1.1, right=1.1)
++    obs = np.array([[4.,4.3,.45,.95,0,0],[5.5,5.8,-.95,-.45,0,0],[7.,7.3,.45,.95,0,0]])
++    a = GroupPlanner(track, .155, merge=0).plan(0, 0, 2.4, obs)
++    b = GroupPlanner(track, .155, merge=1).plan(0, 0, 2.4, obs)
++    assert a is not None and b is not None and a['sides'] == b['sides'] == (-1, 1, -1)
++    p = GroupPlanner(Straight(left=.6, right=1.3), .155, merge=1, pair_w=8).plan(0, 0, 2.4, OBSTACLES[:2])
++    assert p is not None and p['sides'] == (-1, 1)
++
++def test_single_obstacle_identical_with_options():
++    for clip in (0, 1, 2):
++        for clearance in (0, 1):
++            kw = dict(clip=clip, clearance=clearance, switch=1, pair_w=8.)
++            a = GroupPlanner(Straight(), .155, merge=0, **kw).plan(0, 0, 2.4, OBSTACLES[:1])
++            b = GroupPlanner(Straight(), .155, merge=1, **kw).plan(0, 0, 2.4, OBSTACLES[:1])
++            assert result_bytes(a) == result_bytes(b)
++
++def test_mppi_merge_parameter_reaches_planner():
++    from mppi_racer.mppi import MPPI, MPPIParams
++    from mppi_racer.track import Track
++    theta = np.linspace(0, 2*np.pi, 400, endpoint=False)
++    tr = Track(10*np.cos(theta), 10*np.sin(theta), vx=np.full(400,3.), d_left=np.full(400,1.1), d_right=np.full(400,2.2))
++    controller = MPPI(tr, MPPIParams(samples=8, grp_plan=1, grp_merge=1), seed=0)
++    controller.step(np.array([tr.x[0],tr.y[0],tr.psi[0],2.4]), OBSTACLES)
++    assert controller._grp_planner.merge == 1
++
++def test_runs_break_at_opposite_side_and_clip_uses_merged_target():
++    obs = np.vstack([OBSTACLES, [7.2, 7.5, .1, .4, 0, 0]])
++    gp = GroupPlanner(Straight(), .155, merge=1, clip=1)
++    gp._car_s = 0.
++    grp = [(o[0], o[1], o) for o in obs]
++    opts = [(None, {s: gp._side_target(o, s) for s in (1, -1)}) for o in obs]
++    cost, feasible, knots = gp._evaluate(grp, (-1, -1, 1, 1), opts, 0, 2.4)
++    assert feasible and np.isfinite(cost)
++    ds = [d for _, d in knots]
++    assert ds[1] == ds[2] == ds[3] == ds[4] == min(opts[0][1][-1][0], opts[1][1][-1][0])
++    assert ds[5] == ds[6] == ds[7] == ds[8] == max(opts[2][1][1][0], opts[3][1][1][0])
++
++def test_merged_extra_clearance_is_capped_by_preference():
++    obs = OBSTACLES[:2]
++    gp = GroupPlanner(Straight(left=.6), .155, merge=1, w_clear=2.)
++    gp._car_s = 0.
++    grp = [(o[0], o[1], o) for o in obs]
++    opts = [(None, {s: gp._side_target(o, s) for s in (1, -1)}) for o in obs]
++    cost = gp._evaluate(grp, (-1, -1), opts, 0, 2.4)[0]
++    gp.w_clear = 0.
++    assert cost == gp._evaluate(grp, (-1, -1), opts, 0, 2.4)[0]
+diff -ruN --strip-trailing-cr a/test/test_group_pair.py b/test/test_group_pair.py
+--- a/test/test_group_pair.py	1970-01-01 09:00:00.000000000 +0900
++++ b/test/test_group_pair.py	2026-11-29 13:53:35.685450400 +0900
+@@ -0,0 +1,88 @@
++import hashlib
++import numpy as np
++from mppi_racer.group_plan import GroupPlanner
++
++class Straight:
++    length = 100.0
++    spacing = 0.1
++    n = 1000
++    def __init__(self, left=1.1, right=2.2):
++        self.d_left = np.full(self.n, left)
++        self.d_right = np.full(self.n, right)
++        self.kappa = np.zeros(self.n)
++    def s_diff(self, a, b):
++        return (a - b + self.length / 2) % self.length - self.length / 2
++
++OBSTACLES = np.array([[4., 4.3, -.05, .25, 0., 0.],
++                      [5.5, 5.8, -1.05, -.75, 0., 0.],
++                      [6., 6.3, -.35, -.05, 0., 0.]])
++
++def plan(weight, obs=OBSTACLES, tr=None):
++    return GroupPlanner(tr or Straight(), .155, pair_w=weight).plan(0, 0, 2.4, obs)
++
++def test_zero_matches_original_byte_for_byte():
++    # SHA-256 of concatenated knots arrays from the unmodified original implementation.
++    cases = [(OBSTACLES, (-1, 1, -1), '8d795d6ca536c817aaef4fb93e2796a0bf2afd2bd844f9706233f8265a8d03f2'),
++             (OBSTACLES[:2], (-1, 1), '08138c24810ce689ad2e898d1743a65bd7295a03c9cdfabd1fa3224497dd8c15'),
++             (OBSTACLES[:1], (-1,), 'd4e8135eb2e7b460bc846f74d7fb23774eda83d2763325ddb91326f4393bfaeb'),
++             (OBSTACLES[1:], (1, -1), 'edb14a2eef6164f35d219ada6468c63ed27790c95637f50042cb3d0374dd0b46')]
++    for obs, sides, digest in cases:
++        result = plan(0, obs)
++        assert result['sides'] == sides
++        assert hashlib.sha256(result['knots_s'].tobytes() + result['knots_d'].tobytes()).hexdigest() == digest
++
++def test_three_obstacle_scene_and_monotonicity():
++    weights = [0, 2, 4, 8, 200, 270, 400, 1000]
++    results = [plan(w) for w in weights]
++    assert results[0]['sides'] == (-1, 1, -1)
++    assert results[3]['sides'] == (-1, 1, -1)  # Existing shift costs dominate at weight 8.
++    assert results[-1]['sides'][1] == -1
++    # Minimum pair-penalty slope cannot increase as its weight increases.
++    slopes = []
++    for result in results:
++        gp0, gp1 = GroupPlanner(Straight(), .155), GroupPlanner(Straight(), .155, pair_w=1)
++        grp = [(o[0], o[1], o) for o in OBSTACLES]
++        opts = [(None, {s: gp0._side_target(o, s) for s in (1, -1)}) for o in OBSTACLES]
++        gp0._car_s = gp1._car_s = 0.
++        combo = result['sides']
++        slopes.append(gp1._evaluate(grp, combo, opts, 0, 2.4)[0] - gp0._evaluate(grp, combo, opts, 0, 2.4)[0])
++    assert all(a + 1e-10 >= b for a, b in zip(slopes, slopes[1:]))
++
++def test_wide_gap_keeps_between_combination():
++    obs = OBSTACLES[:2].copy()
++    obs[1, 2:4] = [-1.55, -1.25]  # width 1.2 m
++    a, b = plan(0, obs), plan(8, obs)
++    assert a['sides'] == b['sides'] == (-1, 1)
++    assert a['cost'] == b['cost']
++
++def test_only_gap_remains_available():
++    tr = Straight(left=.6, right=1.3)
++    result = plan(8, OBSTACLES[:2], tr)
++    assert result is not None and result['sides'] == (-1, 1)
++
++def test_pair_formula_and_both_orderings():
++    def extra(obs, combo, gap=4.):
++        grp = [(o[0], o[1], o) for o in obs]
++        a, b = GroupPlanner(Straight(), .155, gap=gap), GroupPlanner(Straight(), .155, gap=gap, pair_w=8)
++        a._car_s = b._car_s = 0.
++        opts = [(None, {s: a._side_target(o, s) for s in (1, -1)}) for o in obs]
++        return b._evaluate(grp, combo, opts, 0, 2.4)[0] - a._evaluate(grp, combo, opts, 0, 2.4)[0]
++    obs = OBSTACLES[:2].copy()
++    assert abs(extra(obs, (-1, 1)) - 8 * .22 * .7) < 1e-10
++    mirrored = obs.copy(); mirrored[:, 2] = -obs[:, 3]; mirrored[:, 3] = -obs[:, 2]
++    assert abs(extra(mirrored, (1, -1)) - 8 * .22 * .7) < 1e-10
++    close = obs.copy(); close[1, 2:4] = [-.45, -.15]; close[1, :2] = [4.2, 4.5]
++    assert abs(extra(close, (-1, 1)) - 8.) < 1e-10
++    assert abs(extra(obs, (1, 1))) < 1e-10
++
++def test_mppi_passes_pair_weight_to_planner():
++    from mppi_racer.mppi import MPPI, MPPIParams
++    from mppi_racer.track import Track
++    theta = np.linspace(0, 2 * np.pi, 400, endpoint=False)
++    tr = Track(10 * np.cos(theta), 10 * np.sin(theta), vx=np.full(400, 3.),
++               d_left=np.full(400, 1.1), d_right=np.full(400, 2.2))
++    state = np.array([tr.x[0], tr.y[0], tr.psi[0], 2.4])
++    controller = MPPI(tr, MPPIParams(samples=8, grp_plan=1, grp_pair_w=8.), seed=0)
++    controller.step(state, OBSTACLES)
++    assert controller._grp_planner is not None
++    assert controller._grp_planner.pair_w == 8.
+diff -ruN --strip-trailing-cr a/test/test_margin_squeeze.py b/test/test_margin_squeeze.py
+--- a/test/test_margin_squeeze.py	1970-01-01 09:00:00.000000000 +0900
++++ b/test/test_margin_squeeze.py	2026-11-29 14:47:10.133081800 +0900
+@@ -0,0 +1,79 @@
++import numpy as np
++from mppi_racer import costs
++from mppi_racer.mppi import MPPI, MPPIParams
++from test_mppi import make_track, state_on_track
++
++
++def test_sufficient_room_preserves_cost_and_target():
++    tr = make_track(half=1.5)
++    obs = np.array([[5., 5.3, -.15, .15, 0., 0.]])
++    p = MPPIParams(margin_squeeze=1, obs_margin_d=.4)
++    margins = MPPI(tr, p)._obstacle_margins(obs)
++    right, left = margins
++    np.testing.assert_array_equal(right, [.4])
++    np.testing.assert_array_equal(left, [.4])
++    for sign in (-1, 1):
++        a = costs.side_targets(obs, tr, p.half_width, margins, .15, p.bounds_margin, sign=[sign])
++        b = costs.side_targets(obs, tr, p.half_width, .4, .15, p.bounds_margin, sign=[sign])
++        assert a.tobytes() == b.tobytes()
++
++
++def test_hairpin_formula_and_floor_per_side():
++    tr = make_track(half=1.5)
++    tr.d_right[:] = .762  # bounds margin .1, obstacle edge -.15 => room .512
++    tr.d_left[:] = 1.03   # bounds margin .1, obstacle edge  .15 => room .78
++    obs = np.array([[5., 5.3, -.15, .15, 0., 0.], [7., 7.3, -.8, .8, 0., 0.]])
++    p = MPPIParams(margin_squeeze=1, obs_margin_d=.4, squeeze_slack=.04, squeeze_floor_d=.1)
++    right, left = MPPI(tr, p)._obstacle_margins(obs)
++    np.testing.assert_allclose(right, [.162, .1], atol=1e-12)
++    np.testing.assert_allclose(left, [.4, .1], atol=1e-12)
++    for sign, expected in ((-1, -.15 - (.155 + .162 + .0)), (1, .15 + (.155 + .4 + .0))):
++        target = costs.side_targets(obs[:1], tr, p.half_width, (right[:1], left[:1]), 0., p.bounds_margin, sign=[sign])
++        np.testing.assert_allclose(target, [expected], atol=1e-12)
++
++
++def test_disabled_matches_original_stage_and_command():
++    tr = make_track(half=.85)
++    obs = np.array([[2.,2.3,-.15,.15,0.,0.]])
++    common = dict(samples=32, horizon=6, obs_margin_d=.4, side_pref_w=10.)
++    for keep in (0, 1):
++        a = MPPI(tr, MPPIParams(**common, side_keep=keep), seed=42)
++        b = MPPI(tr, MPPIParams(**common, side_keep=keep, margin_squeeze=0, squeeze_floor_d=.01, squeeze_slack=.3), seed=42)
++        ra = a.step(state_on_track(1.), obs); rb = b.step(state_on_track(1.), obs)
++        assert (ra.steer, ra.accel, ra.speed, ra.cost) == (rb.steer, rb.accel, rb.speed, rb.cost)
++        assert np.array_equal(ra.traj, rb.traj)
++
++
++def test_effective_margin_reaches_cost_and_side_targets_with_memory():
++    tr = make_track(half=1.5)
++    tr.d_right[:] = .762
++    tr.d_left[:] = 1.03
++    obs = np.array([[2., 2.3, -.15, .15, 0., 0.]])
++    originals = costs.obstacle_cost, costs.side_targets
++    for keep in (0, 1):
++        seen = []
++        def record_cost(a, b, gap, ms, md, *args, **kwargs):
++            seen.append(('cost', np.asarray(md).copy()))
++            return originals[0](a, b, gap, ms, md, *args, **kwargs)
++        def record_target(o, track, hw, md, *args, **kwargs):
++            seen.append(('target', md))
++            return originals[1](o, track, hw, md, *args, **kwargs)
++        try:
++            costs.obstacle_cost, costs.side_targets = record_cost, record_target
++            p = MPPIParams(samples=2, horizon=2, obs_margin_d=.4, margin_squeeze=1, side_pref_w=10., side_keep=keep)
++            ctrl = MPPI(tr, p, seed=3)
++            original_frenet = ctrl._frenet
++            def fixed_frenet(traj, idx0):
++                idx, s, d = original_frenet(traj, idx0)
++                d[:] = np.array([[-.2, 0.], [.2, -.2]])[:len(d)]
++                return idx, s, d
++            ctrl._frenet = fixed_frenet
++            ctrl.step(state_on_track(1.), obs)
++        finally:
++            costs.obstacle_cost, costs.side_targets = originals
++        cost_margin = next(value for name, value in seen if name == 'cost')
++        np.testing.assert_allclose(cost_margin[..., 0], [[.162, .4], [.4, .162]], atol=1e-12)
++        for name, value in seen:
++            if name == 'target':
++                np.testing.assert_allclose(value[0], [.162], atol=1e-12)
++                np.testing.assert_allclose(value[1], [.4], atol=1e-12)
