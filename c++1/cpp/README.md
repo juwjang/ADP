@@ -78,3 +78,29 @@ A 내부의 `src/track.hpp`에서 TrackGeometry가 공용 Track 데이터와 투
 ```sh
 "$build_dir/track_tests" --gtest_filter=TrackOracle.SplineAndResampledFields
 ```
+
+## Phase 1 Model
+
+A 내부의 `src/model.hpp`는 State와 C-order DenseArray를 사용한다. 모든 실수는 double이며
+후보마다 초기 상태를 복제한다. controls는 [K,T,2], traj는 초기 상태를 포함한
+[K,T+1,4], steer는 각 제어 스텝 마지막 실제 조향각 [K,T]다.
+
+| Python | C++ 대응 및 동작 |
+|---|---|
+| rollout_with_steering_lag | 목표 조향각과 시간별 조향 변화량을 제한한 뒤 이전 속도·yaw로 위치를 적분한다. understeer 보정은 yaw에 적용한다. |
+| rollout | 조향률을 양의 무한대로 지정하고 궤적만 반환한다. |
+| ST_PARAMS | STParams에 열 개 물성의 원본 이름과 double 기본값을 보관한다. 호출자가 일부 필드를 덮어쓸 수 있다. |
+| rollout_st, rollout_st_fast | substeps 기본값은 각각 1, 2다. 생략된 초기 yaw rate와 beta만 운동학 정상상태 식으로 계산한다. |
+| _st_kernel | 내부 st_kernel이 후보별 상태와 조향, yaw rate, beta를 유지한다. 서브스텝 시작 속도에서 v >= 0.5와 v > v_switch를 각각 판정한다. 이전 상태에서 도함수를 계산한 뒤 Euler 갱신과 각도·속도 제한을 수행한다. 양의 가속 제한 분모는 NumPy의 max(v,1e-3)와 Numba의 v를 구분한다. |
+
+테스트 빌드는 tools/model_reference.py로 원본 test_model.py의 실제 모델 호출과 추가
+경계 사례를 기록한다. model_reference.json과 Numba 캐시는 빌드 디렉터리에 생성된다.
+실행 시 사용한 fast 참조 방식은 JSON 메타데이터와 오차 요약에 남는다.
+기준 데이터 생성에는 Python의 NumPy와 pytest가 필요하다. Numba가 있으면 원본 JIT을
+실행하고, 없는 환경에서는 원본 스칼라 커널 본체를 Python에서 평가한다.
+기본 검증 단위는 각 후보의 매 시간 스텝이며 서브스텝 전환 사례에서는 동일 입력을
+서브스텝 주기로 펼쳐 각 분기도 검증한다. 최대 절대오차는 다음으로 확인한다.
+
+```sh
+"$build_dir/model_tests" --gtest_filter=Model.ErrorSummary
+```

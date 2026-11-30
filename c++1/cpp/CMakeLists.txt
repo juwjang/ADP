@@ -9,7 +9,7 @@ target_include_directories(mppi_contract INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/
 target_compile_features(mppi_contract INTERFACE cxx_std_17)
 
 find_package(Eigen3 3.4 REQUIRED NO_MODULE)
-add_library(mppi_core STATIC src/numeric.cpp src/track.cpp src/periodic_spline.cpp)
+add_library(mppi_core STATIC src/numeric.cpp src/track.cpp src/periodic_spline.cpp src/model.cpp)
 target_link_libraries(mppi_core PUBLIC mppi_contract PRIVATE Eigen3::Eigen)
 target_compile_options(mppi_core PRIVATE -fno-fast-math -ffp-contract=off)
 
@@ -50,4 +50,18 @@ if(BUILD_TESTING)
     target_compile_definitions(track_tests PRIVATE TRACK_FIXTURE="${track_fixture}")
     target_compile_options(track_tests PRIVATE -fno-fast-math -ffp-contract=off)
     gtest_discover_tests(track_tests)
+
+    set(model_fixture "${CMAKE_CURRENT_BINARY_DIR}/model_reference.json")
+    set(model_generator "${CMAKE_CURRENT_SOURCE_DIR}/tools/model_reference.py")
+    add_custom_command(OUTPUT "${model_fixture}"
+        COMMAND "${CMAKE_COMMAND}" -E env "NUMBA_CACHE_DIR=${CMAKE_CURRENT_BINARY_DIR}/numba_cache"
+                "${Python3_EXECUTABLE}" -B "${model_generator}" "${model_fixture}"
+        DEPENDS "${model_generator}" ../python_reference/mppi_racer/model.py
+                ../python_reference/test/test_model.py VERBATIM)
+    add_executable(model_tests test/model_test.cpp test/vector_io.cpp "${model_fixture}")
+    target_include_directories(model_tests PRIVATE src)
+    target_link_libraries(model_tests PRIVATE mppi_core GTest::gtest_main nlohmann_json::nlohmann_json)
+    target_compile_definitions(model_tests PRIVATE MODEL_FIXTURE="${model_fixture}")
+    target_compile_options(model_tests PRIVATE -fno-fast-math -ffp-contract=off)
+    gtest_discover_tests(model_tests)
 endif()
