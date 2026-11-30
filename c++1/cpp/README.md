@@ -153,3 +153,41 @@ prev + alpha * (next - prev) 순서를 유지한다. predict_state는 delay <= 0
 `python_reference/test/test_node_publish.py::test_emergency_stop_updates_observer_command`에 대응한다.
 고정 시각 재생 및 함수별 오차는 빌드 디렉터리의 command_tests에서
 `--gtest_filter=CommandReferenceSummary.MaximumAbsoluteErrors`로 확인할 수 있다.
+
+## Phase 1 MPPI 내부 함수
+
+A 내부의 `src/mppi.hpp`에서 MPPI는 기존 TrackGeometry를 참조한다. 트랙 수명은 MPPI보다
+길어야 한다. u[T,2], prev_u, idx, obstacle mode, times=(1..T)*dt와 측면 장애물 기억은
+객체에 저장한다. side_memory의 관측값·부호·마지막 시각이 유일한 기억 원본이며
+단계 비용에서 필요한 관측 배열과 부호를 이 순서대로 읽는다. Clock 기본값은 steady_clock 초다.
+
+| Python 함수 | C++ 내부 메서드와 범위 |
+|---|---|
+| _wrap_angle, __init__ | wrap_angle 및 MPPI 생성자. [-π,π) wrap, Phase 1 파라미터와 탐색 비율 검증 |
+| _sample_noise | sample_noise. 일반 경로는 mt19937_64와 normal_distribution<double>로 후보·매듭·채널 순서로 뽑는다. 채널 스케일, 끝점 포함 선형 보간, 첫 후보 0을 적용한다. NoiseSource 경로는 반환 경계에서 형상만 검사하고 RNG·스케일·보간을 건너뛴다. NumPy와 동일 seed 수열 호환은 계약에 포함되지 않는다. |
+| pp_steering_plan, speed_profile | 목표 조향열은 고정 속도 PP와 매 스텝 조향 지연 모델·재투영으로 구성한다. dref는 상수 offset보다 우선한다. 속도 상한은 포함된 마지막 조회 지점까지 곡률과 감속 가능 거리를 비교한다. |
+| _frenet, _rollout | frenet은 각 후보의 이전 힌트를 계승한다. rollout은 장애물용 운동학 → ST → 일반 운동학 순서로 기존 Model에 연결한다. |
+| _update_side_memory | update_side_memory는 기존 기록 중 첫 미사용 연결을 선택하고, 히스테리시스·TTL·랩 상대거리에 따른 통과 조건을 적용한다. |
+| _stage_costs | stage_costs는 후보별 [K,T] 비용과 TTC를 반환한다. StageTrace를 지정하면 각 항과 side 활성 마스크도 검사할 수 있다. terminal은 마지막 추종항에만 적용한다. 차량 횡가속은 스텝 시작 속도, 속도 추종은 종료 속도를 쓴다. smoothness와 shield는 원본 step의 후속 계산이다. |
+
+검사용 GroupGuide는 차 기준 상대 s에 대응하는 Python dref를 받는 A 내부 경계다. B의
+GroupPlanner와 기억은 B 소유이며 호출·초기화와 매듭 보간 API는 양측 협의 대상이다.
+테스트는 원형 트랙의 고정 시각·궤적·잡음 매듭에 대해 Python 내부 함수와 비교한다.
+clear/obstacle은 저장 후보를 사용하고 obstacle의 그룹 기준 d만 Python에서 공급한다.
+생성기는 step을 호출하지 않는다. 항목별 오차 재현 명령은 다음과 같다.
+
+```sh
+"$build_dir/mppi_internal_tests" --gtest_filter=MPPIInternal.MaximumErrors
+```
+
+### 후속 시험 경계
+
+- test_mppi.py의 terminal 가중치, 속도 프로파일, PP/offset 계획은 내부 단계에서 비교한다.
+  PP 후보 혼합·offset 후보 삽입 및 나머지 step 기반 시험(명령, 동일 seed, 폐루프,
+  shift, 실현 가능성, seam, 곡률 플래그, 장애물 fallback 활성 조건)은 전체 step에서 검증한다.
+- test_side_pref.py의 순수 비용 시험은 Costs 회귀에 포함된다. 연결·TTL·히스테리시스,
+  local clip 및 추종 비용 차감은 여기서 분리 검증하며 기존 7개 step 통합 시험은 후속 대상이다.
+- test_exploration.py의 기본 비활성 값과 비율 검증은 생성 단계에서 검사한다. 포화된 제동
+  warm start에서 fresh 후보로 회복하는 시험은 후보 구성과 step 결과가 필요하다.
+- test_profiling.py의 구간별 시간 기록 및 계측 전후 명령 동일성, 실제 B 플래너를 연결한
+  단일·연속 벡터, 최종 재롤아웃·명령·ROS 발행과 폐루프 시험은 후속 단계에 둔다.

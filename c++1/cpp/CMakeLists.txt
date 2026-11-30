@@ -9,7 +9,7 @@ target_include_directories(mppi_contract INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/
 target_compile_features(mppi_contract INTERFACE cxx_std_17)
 
 find_package(Eigen3 3.4 REQUIRED NO_MODULE)
-add_library(mppi_core STATIC src/numeric.cpp src/track.cpp src/periodic_spline.cpp src/model.cpp src/costs.cpp src/command.cpp)
+add_library(mppi_core STATIC src/numeric.cpp src/track.cpp src/periodic_spline.cpp src/model.cpp src/costs.cpp src/command.cpp src/mppi.cpp src/mppi_stage.cpp)
 target_link_libraries(mppi_core PUBLIC mppi_contract PRIVATE Eigen3::Eigen)
 target_compile_options(mppi_core PRIVATE -fno-fast-math -ffp-contract=off)
 
@@ -95,4 +95,23 @@ if(BUILD_TESTING)
     target_compile_definitions(command_tests PRIVATE COMMAND_FIXTURE="${command_fixture}")
     target_compile_options(command_tests PRIVATE -fno-fast-math -ffp-contract=off)
     gtest_discover_tests(command_tests)
+
+    set(internal_fixture "${CMAKE_CURRENT_BINARY_DIR}/mppi_internal.json")
+    set(params_loader "${CMAKE_CURRENT_BINARY_DIR}/load_phase1_params.inc")
+    set(internal_generator "${CMAKE_CURRENT_SOURCE_DIR}/tools/mppi_internal_reference.py")
+    add_custom_command(OUTPUT "${internal_fixture}" "${params_loader}"
+        COMMAND "${CMAKE_COMMAND}" -E env "NUMBA_CACHE_DIR=${CMAKE_CURRENT_BINARY_DIR}/numba_cache"
+                "${Python3_EXECUTABLE}" -B "${internal_generator}" "${internal_fixture}" "${params_loader}"
+        DEPENDS "${internal_generator}" "${costs_generator}" "${py_ref}/mppi_racer/mppi.py"
+                "${py_ref}/mppi_racer/track.py" "${py_ref}/mppi_racer/costs.py"
+                "${py_ref}/mppi_racer/model.py" "${py_ref}/mppi_racer/group_plan.py"
+                "${vectors_dir}/clear.json" "${vectors_dir}/obstacle.json"
+        VERBATIM)
+    add_executable(mppi_internal_tests test/mppi_internal_test.cpp test/vector_io.cpp
+                   "${internal_fixture}" "${params_loader}")
+    target_include_directories(mppi_internal_tests PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}")
+    target_link_libraries(mppi_internal_tests PRIVATE mppi_core GTest::gtest_main nlohmann_json::nlohmann_json)
+    target_compile_definitions(mppi_internal_tests PRIVATE INTERNAL_FIXTURE="${internal_fixture}" VECTOR_DIR="${vectors_dir}")
+    target_compile_options(mppi_internal_tests PRIVATE -fno-fast-math -ffp-contract=off)
+    gtest_discover_tests(mppi_internal_tests)
 endif()
