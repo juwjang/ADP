@@ -1,6 +1,6 @@
 #pragma once
 #include "stuck_release.hpp"
-#include "track.hpp"
+#include "mppi_racer/track_geometry.hpp"
 namespace mppi_racer::b {
 // TrackGeometry must outlive this callable. No geometry is copied or reimplemented.
 inline Projector projector(const TrackGeometry& track) {

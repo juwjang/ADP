@@ -45,3 +45,18 @@ for frames in (1,2,3):
   result=json.loads(subprocess.check_output([sys.argv[1]],input=json.dumps(dict(frames=frames,calls=calls)).encode()))
   check(result,expected,f"frames={frames}/case={case}");total+=len(calls)
 print(f"PASS {total} raw state/confirmed/merge/cap differential callbacks")
+
+if len(sys.argv)>2:
+ sys.path.insert(0,str(root.parent))
+ from mppi_racer.track import Track as RealTrack
+ theta=np.linspace(0,2*np.pi,120,endpoint=False)
+ track=RealTrack(10*np.cos(theta),10*np.sin(theta),np.full(120,4.),np.full(120,2.),np.full(120,2.))
+ frozen=json.load(open(sys.argv[2]))["steps"]
+ calls=[dict(t=i*.025,dets=[[3,3.3,-.2,.2]] if i<20 else [],car=i*track.spacing,pub=[],s=0.,d=0.) for i in range(30)]
+ data=dict(frames=3,min_size=0,track=dict(length=track.length,spacing=track.spacing,left=track.d_left.tolist(),right=track.d_right.tolist()),calls=calls)
+ out=json.loads(subprocess.check_output([sys.argv[1]],input=json.dumps(data).encode()))
+ for i,(a,e) in enumerate(zip(out,frozen)):
+  check(a["candidates"],e["raw"],f"frozen/{i}/raw")
+  check(a["confirmed"],e["obstacles"],f"frozen/{i}/confirmed")
+  check(a["merged"],e["obstacles"],f"frozen/{i}/merged")
+ print("PASS 30 frozen continuous raw state callbacks")

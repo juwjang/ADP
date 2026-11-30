@@ -1,0 +1,108 @@
+#include "control_core.hpp"
+#include "group_evaluator.hpp"
+#include <gtest/gtest.h>
+#include <cmath>
+using namespace mppi_racer;
+namespace mppi_racer::b {
+struct ControlCoreTestAccess {
+ static void evaluator(ControlCore& c,PlannerRuntime::GroupEvaluator fn) {
+  c.planner_->bind_group_planner(*c.group_,std::move(fn));
+ }
+ static void planner(ControlCore& c,std::unique_ptr<PlannerRuntime> p){c.planner_=std::move(p);}
+};
+struct GroupPlannerTestAccess {
+ static std::vector<std::tuple<double,double,int>> snapshot(const GroupPlanner& g) {
+  std::vector<std::tuple<double,double,int>> out;
+  for(auto m:g.mem_)out.emplace_back(m.s,m.d,m.side);
+  return out;
+ }
+};
+}
+struct Fixture {
+ Array x,y,v=Array(60,1),l=Array(60,2),r=l;
+ Fixture(){for(int i=0;i<60;++i){double a=2*3.14159265358979323846*i/60;x.push_back(10*cos(a));y.push_back(10*sin(a));}}
+ bool load(b::ControlCore& c){return c.waypoints(x,y,v,l,r);}
+};
+TEST(Control, ReadinessStaleAndFaultLatch) {
+ MPPIParams p;p.samples=64;p.horizon=10;
+ b::ControlCore c(p);Fixture f;
+ EXPECT_FALSE(c.control(0));ASSERT_TRUE(f.load(c));EXPECT_FALSE(c.control(0));
+ c.pose(10,0,1.57079632679,0);EXPECT_FALSE(c.control(0));c.odometry(-.1);
+ auto good=c.control(0);ASSERT_TRUE(good);EXPECT_FALSE(good->stop);
+ auto stop=c.control(1);ASSERT_TRUE(stop);EXPECT_TRUE(stop->stop);EXPECT_DOUBLE_EQ(stop->speed,0);
+ c.pose(10,0,1.57079632679,1);c.odometry(NAN);stop=c.control(1);
+ ASSERT_TRUE(stop);EXPECT_TRUE(c.faulted());EXPECT_DOUBLE_EQ(stop->steer,0);
+ c.odometry(0);c.pose(10,0,1.57079632679,1.025);
+ EXPECT_TRUE(c.control(1.025)->stop);
+}
+TEST(Control, SpeedUpdateAndDeferredRawReset) {
+ MPPIParams p;p.samples=64;p.horizon=10;p.grp_plan=1;p.pp_fraction=.25;
+ b::NodeConfig n;n.raw_obstacles=true;
+ b::ControlCore c(p,n);Fixture f;ASSERT_TRUE(f.load(c));
+ c.pose(10,0,1.57079632679,0);c.odometry(0);
+ std::vector<std::array<double,4>> det{{2,2.3,-.15,.15}};
+ c.raw(0,det);c.raw(.025,det);ASSERT_EQ(c.raw_confirmer()->candidates()[0].n,2);
+ c.tracked({{2,2.3,-.15,.15,0,0}});
+ ASSERT_TRUE(c.control(.025));
+ auto track=c.geometry();auto dto=&track->data();auto planner=c.planner();auto group=c.group();auto raw=c.raw_confirmer();
+ auto memory=b::GroupPlannerTestAccess::snapshot(*group);ASSERT_FALSE(memory.empty());
+ auto gen=c.generation();
+ EXPECT_TRUE(f.load(c));EXPECT_EQ(c.generation(),gen);
+ f.v=Array(60,2);ASSERT_TRUE(f.load(c));
+ EXPECT_EQ(c.geometry(),track);EXPECT_EQ(&c.geometry()->data(),dto);EXPECT_EQ(c.planner(),planner);EXPECT_EQ(c.group(),group);
+ EXPECT_EQ(b::GroupPlannerTestAccess::snapshot(*c.group()),memory);
+ EXPECT_NEAR(c.geometry()->data().vx.front(),2.,1e-12);
+ EXPECT_EQ(c.generation(),gen+1);EXPECT_FALSE(c.planner()->current_idx());
+ EXPECT_EQ(c.raw_confirmer(),raw);EXPECT_EQ(c.raw_confirmer()->candidates()[0].n,2);
+ c.pose(10,0,1.57079632679,.05);ASSERT_TRUE(c.control(.05));EXPECT_TRUE(c.planner()->current_idx());
+ c.raw(.05,det);ASSERT_EQ(c.raw_confirmer()->candidates().size(),1);EXPECT_EQ(c.raw_confirmer()->candidates()[0].n,1);
+ f.v[0]=NAN;EXPECT_FALSE(f.load(c));EXPECT_EQ(c.generation(),gen+1);
+ f.v[0]=2;f.x[0]+=.1;EXPECT_FALSE(f.load(c));EXPECT_TRUE(c.faulted());
+ EXPECT_TRUE(c.control(.075)->stop);
+}
+
+
+TEST(Control, ActualEvaluatorFailuresLatchAtEachStage) {
+ for(int stage=0;stage<3;++stage) {
+  MPPIParams p;p.samples=64;p.horizon=10;p.grp_plan=1;p.pp_fraction=.25;
+  b::ControlCore c(p);Fixture f;ASSERT_TRUE(f.load(c));
+  c.pose(10,0,1.57079632679,0);c.odometry(0);c.tracked({{2,2.3,-.15,.15,0,0}});
+  int calls=0,failures=0;
+  b::ControlCoreTestAccess::evaluator(c,[&](const GroupPlan& plan,const costs::Field& q){
+   ++calls;
+   bool hit=stage==0?q.shape.empty():q.shape.size()==2&&(stage==1?q.shape[0]>1:q.shape[0]==1);
+   if(hit){++failures;auto bad=b::evaluate(plan,q);bad.values.push_back(0);return bad;}
+   return b::evaluate(plan,q);
+  });
+  auto out=c.control(0);ASSERT_TRUE(out);EXPECT_TRUE(out->stop);EXPECT_TRUE(c.faulted());
+  EXPECT_EQ(failures,1);EXPECT_DOUBLE_EQ(out->steer,0);EXPECT_DOUBLE_EQ(out->speed,0);
+  int before=calls;c.pose(10,0,1.57079632679,.025);
+  EXPECT_TRUE(c.control(.025)->stop);EXPECT_EQ(calls,before);
+ }
+}
+namespace {
+struct NonfinitePlanner:PlannerRuntime {
+ int field;
+ explicit NonfinitePlanner(int f):field(f){}
+ void bind_group_planner(mppi_racer::GroupPlanner&,GroupEvaluator)override{}
+ std::optional<int> current_idx()const override{return 0;}
+ double speed_profile(int)const override{return 1;}
+ void apply_speed_profile(PreparedSpeedProfile)override{}
+ MPPIResult step(const State&,const std::vector<Obstacle>&,bool,std::optional<double>,Profile*)override{
+  MPPIResult r{};r.steer=.1;r.accel=1;r.speed=1;r.min_ttc=INFINITY;r.traj={{0,0,0,0},{0,0,0,1}};
+  if(field==0)r.steer=NAN;if(field==1)r.accel=INFINITY;if(field==2)r.speed=NAN;
+  if(field==4)throw std::runtime_error("injected step failure");
+  return r;
+ }
+};
+}
+TEST(Control, NonfiniteCommandsAndNormalInfiniteTtc) {
+ for(int field=0;field<5;++field){
+  b::ControlCore c;Fixture f;ASSERT_TRUE(f.load(c));
+  b::ControlCoreTestAccess::planner(c,std::make_unique<NonfinitePlanner>(field));
+  c.pose(10,0,1.57079632679,0);c.odometry(0);
+  auto out=c.control(0);ASSERT_TRUE(out);
+  EXPECT_EQ(out->stop,field!=3);EXPECT_EQ(c.faulted(),field!=3);
+  if(field!=3){EXPECT_DOUBLE_EQ(out->speed,0);EXPECT_DOUBLE_EQ(out->steer,0);}
+ }
+}

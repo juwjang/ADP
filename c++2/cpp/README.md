@@ -86,3 +86,8 @@ raw_confirm / merge / cond_decel / stuck_release 및 그룹 기억 직접 비교
 [PHASE1_MODULES.md](PHASE1_MODULES.md)를 참조한다.
 이 문서의 이전 미완료 목록 중 그룹 기억/switch-margin/half-even 검증은
 후속 시험에서 보완했다. 운영 그룹 계산은 변경하지 않았다.
+
+## 공개 API 및 ROS 후속 구현
+신규 A 68f406f 기준 어댑터 이관과 ROS 초기 통합 상태는
+[PHASE1_NODE_INTEGRATION.md](PHASE1_NODE_INTEGRATION.md)를 참조한다.
+전체 node 동등성/실패 인수시험 완료 전 운영 승인으로 해석하지 않는다.

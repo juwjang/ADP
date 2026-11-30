@@ -1,6 +1,6 @@
 #pragma once
 #include "group_planner.hpp"
-#include "costs.hpp"
+#include "mppi_racer/group_field.hpp"
 #include <limits>
 #include <stdexcept>
 namespace mppi_racer::b {

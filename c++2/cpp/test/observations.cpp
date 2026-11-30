@@ -16,7 +16,8 @@ int main() {
  json j;std::cin>>j;
  Track t{};t.length=40;t.spacing=.1;t.n=400;
  t.d_left=Array(400,1);t.d_right=Array(400,1);
- b::RawConfig c;c.confirm_frames=j.value("frames",3);
+ if(j.contains("track")) {auto a=j["track"];t.length=a["length"];t.spacing=a["spacing"];t.d_left=a["left"].get<Array>();t.d_right=a["right"].get<Array>();t.n=t.d_left.size();}
+ b::RawConfig c;c.confirm_frames=j.value("frames",3);c.min_size=j.value("min_size",.15);
  b::RawConfirmer raw(t,c);json out=json::array();
  for(auto row:j["calls"]) {
   std::optional<double> car;if(!row["car"].is_null())car=row["car"].get<double>();

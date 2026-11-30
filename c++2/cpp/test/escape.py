@@ -70,3 +70,39 @@ for i,(a,h) in enumerate(zip(actual,fixture["escape_history"])):
  compare(a["active"],h["active"],f"frozen/{i}/active")
  compare(a["details"],h["details"],f"frozen/{i}/details")
 print(f"PASS {len(actual)} frozen escape_history callbacks")
+# Exact input thresholds and an actual predicted-wall speed fallback.
+edge_count=0
+for field,base in (("ttc",.08),("ttc",.5),("accel",1.),("v",.1),("v",.3),("now",.15),("now",2.)):
+ for value in (np.nextafter(base,-np.inf),base,np.nextafter(base,np.inf)):
+  tr=Straight(1.2);release=ShieldStuckRelease(EscapeConfig(),.155,.29,.25,.33,1.5,.5)
+  calls=[];expected=[]
+  for i in range(83):
+   row=dict(now=i*.025,state=[0,0,0,0],s=0,d=0,steer=0,shield=True,accel=1.,ttc=.25,obs=[[2,2.3,-.15,.15,0,0]])
+   if i==81:
+    if field=="v":row["state"][3]=float(value)
+    elif field=="now" and base==.15:row["now"]=2.+float(value)
+    else:row[field]=float(value)
+   output=release.consider(row["now"],row["state"],0,0,0,True,row["accel"],row["ttc"],row["obs"],tr)
+   release.observe(output or 0)
+   expected.append(clean(dict(output=output,hold_start=release.hold_start,hold_pos_s=release.hold_pos_s,last_t=release.last_t,last_speed=release.last_speed,active=release.active,details=release.last_details.copy())))
+   calls.append(row)
+  actual=json.loads(subprocess.check_output([sys.argv[1]],input=json.dumps(dict(config={},calls=calls)).encode()))
+  for i,(a,e) in enumerate(zip(actual,expected)):compare(a,e,f"edge/{field}/{value}/{i}")
+  edge_count+=1
+tr=Straight(1.2);config=dict(hold_s=.025)
+release=ShieldStuckRelease(EscapeConfig(**config),.155,.29,.25,.33,1.5,.5)
+calls=[];expected=[]
+for i in range(4):
+ row=dict(now=i*.025,state=[0,0,.1,0],s=0,d=1.0135,steer=0,shield=True,accel=1.,ttc=.25,obs=[[2,2.3,.86,1.16,0,0]])
+ # Confirm the high-speed failure is the wall branch, not the gap branch.
+ if i==0:
+  ok,details=release._safe(row["state"],0,row["d"],0,row["obs"],tr,.3)
+  assert not ok and details["reason"]=="predicted_wall"
+ out=release.consider(row["now"],row["state"],0,row["d"],0,True,1,.25,row["obs"],tr)
+ release.observe(out or 0)
+ expected.append(clean(dict(output=out,hold_start=release.hold_start,hold_pos_s=release.hold_pos_s,last_t=release.last_t,last_speed=release.last_speed,active=release.active,details=release.last_details.copy())))
+ calls.append(row)
+assert any(e["output"] is not None and e["output"]<.3 for e in expected)
+actual=json.loads(subprocess.check_output([sys.argv[1]],input=json.dumps(dict(config=config,calls=calls)).encode()))
+for i,(a,e) in enumerate(zip(actual,expected)):compare(a,e,f"predicted_wall/{i}")
+print(f"PASS {edge_count} threshold sequences and predicted_wall lower-speed retry")

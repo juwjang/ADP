@@ -1,0 +1,53 @@
+"""Isolated ROS domain smoke; circular synthetic path, not Berlin driving."""
+import math,os,signal,subprocess,time
+import rclpy
+from f110_msgs.msg import Wpnt,WpntArray,ObstacleArray
+from geometry_msgs.msg import PoseStamped
+from nav_msgs.msg import Odometry
+from ackermann_msgs.msg import AckermannDriveStamped
+rclpy.init()
+node=rclpy.create_node("adp_cpp_smoke")
+received=[]
+sub=node.create_subscription(AckermannDriveStamped,"/drive",lambda m:received.append((time.monotonic(),m.drive.speed,m.drive.steering_angle)),10)
+wp=node.create_publisher(WpntArray,"/global_waypoints_scaled",10)
+pose=node.create_publisher(PoseStamped,"/car_state/pose",10)
+odom=node.create_publisher(Odometry,"/car_state/odom",10)
+obs=node.create_publisher(ObstacleArray,"/perception/obstacles",10)
+raw=node.create_publisher(ObstacleArray,"/perception/detection/raw_obstacles",10)
+process=subprocess.Popen(["ros2","run","adp_mppi_racer","mppi_racer_cpp","--ros-args",
+ "-p","samples:=64","-p","horizon:=10","-p","raw_obstacles:=1",
+ "-p","profile_path:=/tmp/adp-ros-callback.csv"],stdout=open("/tmp/adp-ros-smoke-node.log","w"),stderr=subprocess.STDOUT,start_new_session=True)
+try:
+ def spin(duration,send=None):
+  end=time.monotonic()+duration
+  while time.monotonic()<end:
+   if send:send()
+   rclpy.spin_once(node,timeout_sec=.025)
+ def waypoints(speed):
+  m=WpntArray()
+  for i in range(61):
+   a=2*math.pi*(i%60)/60
+   w=Wpnt();w.x_m=10*math.cos(a);w.y_m=10*math.sin(a);w.vx_mps=speed;w.d_left=2.;w.d_right=2.
+   m.wpnts.append(w)
+  return m
+ p=PoseStamped();p.pose.position.x=10.;p.pose.orientation.z=math.sin(math.pi/4);p.pose.orientation.w=math.cos(math.pi/4)
+ o=Odometry()
+ def send():
+  pose.publish(p);odom.publish(o);obs.publish(ObstacleArray());raw.publish(ObstacleArray())
+ spin(1)
+ assert process.poll() is None,"node failed at startup"
+ wp.publish(waypoints(1.));spin(2,send)
+ assert received and any(v>0 for _,v,_ in received),"no normal command"
+ assert node.count_publishers("/drive")==1,"duplicate drive publishers"
+ assert node.count_subscribers("/perception/detection/raw_obstacles")==1
+ before=len(received);wp.publish(waypoints(2.));spin(1,send)
+ assert len(received)>before and any(v>0 for _,v,_ in received[before:]),"update stopped control"
+ spin(1)
+ assert received[-1][1:]==(0.,0.),"stale pose did not stop"
+ print("PASS: actual topics, normal drive, one publisher, raw subscription, speed update, stale stop")
+ print("drive messages",len(received))
+finally:
+ os.killpg(process.pid,signal.SIGINT)
+ try:process.wait(timeout=10)
+ except subprocess.TimeoutExpired:os.killpg(process.pid,signal.SIGTERM);process.wait(timeout=5)
+ node.destroy_node();rclpy.shutdown()
