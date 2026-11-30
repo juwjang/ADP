@@ -4,11 +4,11 @@
 
 ## 1단계
 
-- [ ] `track.py` (107줄), 함수: __init__:9, interp:20, locate:41, project:45, s_diff:63, _segments_cross:69, cross:71, sight_distance:83. 벡터: clear.json, obstacle.json, continuous.json. 검증: 투영 인덱스와 경계, 랩 경계 및 동점 별도 시험. 완료: 해당 기록과 별도 경계 시험이 일치하고 불일치 원인을 기록한다.
-- [ ] `model.py` (189줄), 함수: rollout_with_steering_lag:5, rollout:43, rollout_st:54, _st_kernel:110, rollout_st_fast:173. 벡터: clear.json, obstacle.json, continuous.json. 검증: 궤적과 조향 배열, 속도 0.5 전환 및 서브스텝 별도 시험. 완료: 해당 기록과 별도 경계 시험이 일치하고 불일치 원인을 기록한다.
-- [ ] `costs.py` (158줄), 함수: tracking_cost:8, speed_cost:13, bounds_cost:28, wall_hit_cost:35, obstacle_gaps:43, obstacle_cost:63, time_to_collision:72, ttc_cost:85, smoothness_cost:90, shield_speed:97, shield_command:104, lateral_accel_cost:112, side_targets:118, side_pref_cost:138, side_room:154. 벡터: clear.json, obstacle.json, boundaries.json. 검증: 단계 비용, TTC와 shield 경계 비교. 완료: 해당 기록과 별도 경계 시험이 일치하고 불일치 원인을 기록한다.
-- [ ] `mppi.py` (441줄), 함수: _wrap_angle:118, __init__:123, _sample_noise:141, pp_steering_plan:158, speed_profile:196, _frenet:207, _rollout:219, _update_side_memory:235, _stage_costs:273, step:329, mark:340. 벡터: clear.json, obstacle.json, continuous.json. 검증: 고정 noise 주입 후 후보부터 비용, 가중치, 제어열, 궤적, 명령까지 비교. 완료: 해당 기록과 별도 경계 시험이 일치하고 불일치 원인을 기록한다.
-- [ ] `command.py` (55줄), 함수: __init__:7, estimate:13, command:20, speed_command:25, lowpass:35, predict_state:40. 벡터: clear.json, obstacle.json. 검증: 최종 명령의 조향 필터와 속도 계산 비교. 완료: 해당 기록과 별도 경계 시험이 일치하고 불일치 원인을 기록한다.
+- [x] `track.py` (107줄), 함수: __init__:9, interp:20, locate:41, project:45, s_diff:63, _segments_cross:69, cross:71, sight_distance:83. 벡터: clear.json, obstacle.json, continuous.json. 검증: 투영 인덱스와 경계, 랩 경계 및 동점 별도 시험. 완료: 해당 기록과 별도 경계 시험이 일치하고 불일치 원인을 기록한다.
+- [x] `model.py` (189줄), 함수: rollout_with_steering_lag:5, rollout:43, rollout_st:54, _st_kernel:110, rollout_st_fast:173. 벡터: clear.json, obstacle.json, continuous.json. 검증: 궤적과 조향 배열, 속도 0.5 전환 및 서브스텝 별도 시험. 완료: 해당 기록과 별도 경계 시험이 일치하고 불일치 원인을 기록한다.
+- [x] `costs.py` (158줄), 함수: tracking_cost:8, speed_cost:13, bounds_cost:28, wall_hit_cost:35, obstacle_gaps:43, obstacle_cost:63, time_to_collision:72, ttc_cost:85, smoothness_cost:90, shield_speed:97, shield_command:104, lateral_accel_cost:112, side_targets:118, side_pref_cost:138, side_room:154. 벡터: clear.json, obstacle.json, boundaries.json. 검증: 단계 비용, TTC와 shield 경계 비교. 완료: 해당 기록과 별도 경계 시험이 일치하고 불일치 원인을 기록한다.
+- [x] `mppi.py` (441줄), 함수: _wrap_angle:118, __init__:123, _sample_noise:141, pp_steering_plan:158, speed_profile:196, _frenet:207, _rollout:219, _update_side_memory:235, _stage_costs:273, step:329, mark:340. 벡터: clear.json, obstacle.json, continuous.json. 검증: 고정 noise 주입 후 후보부터 비용, 가중치, 제어열, 궤적, 명령까지 비교. 완료: 해당 기록과 별도 경계 시험이 일치하고 불일치 원인을 기록한다.
+- [x] `command.py` (55줄), 함수: __init__:7, estimate:13, command:20, speed_command:25, lowpass:35, predict_state:40. 벡터: clear.json, obstacle.json. 검증: 최종 명령의 조향 필터와 속도 계산 비교. 완료: 해당 기록과 별도 경계 시험이 일치하고 불일치 원인을 기록한다.
 
 ## 2단계: 1단계 통과 후
 
