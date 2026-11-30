@@ -1,0 +1,29 @@
+#pragma once
+
+#include "mppi_racer/command.hpp"
+#include "mppi_racer/group_field.hpp"
+#include "mppi_racer/interfaces.hpp"
+#include "mppi_racer/params.hpp"
+#include "mppi_racer/track_geometry.hpp"
+#include <cstdint>
+#include <functional>
+#include <memory>
+
+namespace mppi_racer {
+
+class PlannerRuntime : public Planner {
+public:
+    using GroupEvaluator = std::function<costs::Field(const GroupPlan&, const costs::Field&)>;
+    // Non-owning. Bind once and keep planner and evaluator captures alive across callbacks.
+    virtual void bind_group_planner(GroupPlanner& planner, GroupEvaluator evaluate) = 0;
+    virtual std::optional<int> current_idx() const = 0;
+    virtual double speed_profile(int idx) const = 0;
+    // Serialize with other callbacks. A successful update invalidates the projection hint.
+    virtual void apply_speed_profile(PreparedSpeedProfile profile) = 0;
+};
+
+// The node owns the stationary geometry and destroys the planner first.
+std::unique_ptr<PlannerRuntime> make_planner(TrackGeometry& geometry, MPPIParams params = {},
+                                            std::optional<std::uint64_t> seed = {});
+
+}  // namespace mppi_racer

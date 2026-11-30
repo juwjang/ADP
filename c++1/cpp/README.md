@@ -4,15 +4,16 @@
 [Phase 1 dataclass](../python_reference/mppi_racer/mppi.py)이며 A/B 접점의 출처는
 [인터페이스 문서](../../docs/handover/phase2/INTERFACE.md)다.
 
-## 담당 B용 공용 헤더 (협의 전 제안)
+## 담당 B용 공용 헤더
 
-네임스페이스는 `mppi_racer`다. 아래 세 파일만 같은 디렉터리 구조로 공유한다.
+네임스페이스는 `mppi_racer`다. 그룹 계약에는 `mppi_contract`, ROS 노드에서 실제 수치 구현을 호출할 때는 `mppi_core`를 링크한다.
 
 | 헤더 | INTERFACE.md 대응 및 사용 계약 | 의존성 |
 |---|---|---|
 | include/mppi_racer/types.hpp | State, Obstacle, GroupPlan, Track, MPPIResult 필드를 같은 이름으로 제공한다. Control은 조향·가속 한 쌍이다. Array는 double 벡터, Trajectory의 행은 x/y/yaw/v 순서의 4성분 배열이다. | C++17 표준 array, vector |
 | include/mppi_racer/params.hpp | MPPIParams의 Phase 1 필드 83개. Python float는 double, int 모드는 int다. ROS 노드 override는 호출자 영역이다. | 외부 의존성 없음 |
 | include/mppi_racer/interfaces.hpp | 상태 객체의 step을 Planner 추상 메서드로 표현한다. GroupPlanner.plan은 결과가 없으면 nullopt, clear_memory는 Python에서 mem을 비우는 호출에 대응한다. Profile은 구간명별 ms다. | types.hpp 및 표준 map, optional, string |
+| include/mppi_racer/runtime.hpp | make_planner, PlannerRuntime의 bind_group_planner·step·current_idx·speed_profile·apply_speed_profile. TrackGeometry, SteeringObserver, command 함수도 이 헤더로 사용할 수 있다. | 공개 헤더 및 C++17 표준 라이브러리 |
 
 B는 GroupPlanner를 상속해 plan과 clear_memory를 선언할 수 있다. A의 step 호출자는
 Planner&를 받는다. 장애물은 [s_start,s_end,d_lo,d_hi,vs,vd] 순서다. s는 진행 방향 m,
@@ -20,16 +21,27 @@ Planner&를 받는다. 장애물은 [s_start,s_end,d_lo,d_hi,vs,vd] 순서다. s
 A는 성공한 계획에 car_s를 기록한다. traj는 [T+1,4], steer_plan은 [T]이며 speed는
 내부 shield 적용 후 값이다. 읽기 전용 참조 인자의 수명은 각 호출 동안 보장하는 안이다.
 
-**추가 합의 사항**은 객체 생성·소유·트랙 교체 시 기억 초기화, clear_memory 호출 시점,
-dref_profile의 제공 주체와 보간 API, profile 표현 및 ABI/배포 버전이다.
-이 단계에서 Planner와 GroupPlanner는 추상 타입이다.
+상위 CMake에서 `add_subdirectory` 후 `target_link_libraries(node PRIVATE mppi_core)`로 연결한다.
+B 그룹 어댑터는 `mppi_racer/group_field.hpp`, escape 어댑터는 `mppi_racer/track_geometry.hpp`를 포함한다.
+노드가 geometry와 그룹을 먼저 생성하고 MPPI가 파괴될 때까지 같은 주소에 유지한다.
 
-CMake에서 이 프로젝트를 add_subdirectory한 뒤 B 타깃에는 mppi_contract를 연결한다.
-헤더만 전달받은 경우 다음과 같이 독립 컴파일할 수 있다(현재 디렉터리는 cpp).
-
-```sh
-g++ -std=c++17 -Iinclude -fsyntax-only test/public_consumer.cpp
+```cpp
+mppi_racer::TrackGeometry track(x, y, vx, left, right);
+mppi_racer::b::GroupPlanner group(track.data(), options);
+auto planner = mppi_racer::make_planner(track, params, seed);
+planner->bind_group_planner(group, mppi_racer::b::evaluate);
 ```
+
+동일 경로의 속도 변경이 수락되면 원래 waypoint와 같은 순서·개수로, 중복 끝점을 제거한 속도를
+`auto next = track.prepare_speed_profile(vx);`에 전달한다. 좌표·폭·waypoint 순서의 동일성 확인은
+메시지 전체를 가진 B의 책임이다. 준비 중에는 활성 트랙을 읽을 수 있다. B는 waypoint 적용 순서를
+유지하고 제어·raw·tracked 콜백과 직렬화한 구간에서 `planner->apply_speed_profile(std::move(next));`를
+호출한 뒤 갱신 번호를 올린다. 실패하면 번호도 유지한다. 성공하면 `Track` 주소와 그룹 bind·기억은
+유지되고 `current_idx()`는 비워진다. 교체 전 `vx` 원소 포인터·iterator는 폐기한다.
+다음 제어는 현재 위치에서 다시 투영하고 새 속도를 사용한다. 다음 raw 콜백에서 B는 갱신 번호를
+확인해 RawConfirmer를 재생성하고 그 프레임을 한 번 반영한 뒤 confirmed·merge를 수행한다.
+노드에서는 최종 발행 조향을 `SteeringObserver::command`에 기록하고 지연 보상에는
+`target_angle()`을 사용한다.
 
 ## A 내부 및 검증
 

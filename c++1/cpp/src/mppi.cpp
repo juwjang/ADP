@@ -27,6 +27,18 @@ double wrap_angle(double a) {
     const double pi=std::acos(-1.);
     return modulo(a+pi,2*pi)-pi;
 }
+std::unique_ptr<PlannerRuntime> make_planner(TrackGeometry& geometry, MPPIParams params,
+                                            std::optional<std::uint64_t> seed) {
+    return std::make_unique<MPPI>(geometry, params, seed);
+}
+
+void MPPI::apply_speed_profile(PreparedSpeedProfile profile) {
+    if (profile.owner_ != &track || profile.values_.size() != track.data().s.size())
+        throw std::invalid_argument("speed profile must be prepared for this track and applied once");
+    profile.owner_->track_.vx.swap(profile.values_);
+    idx.reset();
+}
+
 MPPI::MPPI(const TrackGeometry& geometry,MPPIParams p,std::optional<std::uint64_t> seed,Clock clock)
     : track(geometry), params(p), u({extent(p.horizon),2}), times(extent(p.horizon)),
       clock_(clock ? std::move(clock) : Clock(monotonic_seconds)), rng_(seed ? *seed : std::random_device{}()) {

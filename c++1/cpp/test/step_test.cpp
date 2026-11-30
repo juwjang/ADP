@@ -9,6 +9,7 @@
 #include <iomanip>
 #include <iostream>
 #include <numeric>
+#include <tuple>
 
 namespace {
 using namespace mppi_racer;
@@ -260,6 +261,82 @@ TEST(Step,SingletonGroupAndMemory) {
     auto r=m.step(vehicle(),obs);
     EXPECT_EQ(r.traj.size(),2u); EXPECT_EQ(r.steer_plan.size(),1u); EXPECT_EQ(b.calls,1);
     m.step(vehicle(),{}); EXPECT_EQ(b.clears,1); EXPECT_EQ(m.side_memory.size(),1u);
+}
+
+TEST(SpeedProfileUpdate, PreservesStateAndReprojectsOnNextCallback) {
+    const Array x{0.,10.,10.,0.}, y{0.,0.,8.,8.}, widths(4, 2.);
+    const Array original(4, 2.), updated{1.,1.5,1.25,1.75};
+    TrackGeometry track(x,y,original,widths,widths), reference(x,y,updated,widths,widths);
+    const auto& dto = track.data();
+    auto state_at = [&](int i) { return State{dto.x[i],dto.y[i],dto.psi[i],1.}; };
+    struct RememberingGroup : ReplayPlanner {
+        std::optional<double> remembered_s;
+        std::optional<GroupPlan> plan(double s,double d,double v,const std::vector<Obstacle>& obs) override {
+            remembered_s = s;
+            return ReplayPlanner::plan(s,d,v,obs);
+        }
+        void clear_memory() override { remembered_s.reset(); ReplayPlanner::clear_memory(); }
+    } group;
+    group.recorded = GroupPlan{};
+    MPPIParams p;
+    p.samples = 7;
+    p.horizon = 3;
+    p.profile_dist = 0.;
+    p.grp_plan = p.side_keep = 1;
+    p.side_pref_w = 4.;
+    MPPI m(track,p,42,[]{ return 5.; });
+    m.bind_group_planner(group, [](const GroupPlan&, const costs::Field& s){ return costs::Field(s.shape); });
+    const std::vector<Obstacle> obs{{2.,2.4,-.2,.1,0.,0.}};
+    m.step(state_at(0),obs);
+    ASSERT_EQ(m.current_idx(), 0);
+    ASSERT_TRUE(group.remembered_s);
+    ASSERT_TRUE(m.group);
+    ASSERT_EQ(m.side_memory.size(), 1u);
+    const auto before = m;
+    const auto memory = group.remembered_s;
+
+    EXPECT_THROW(track.prepare_speed_profile({1.}), std::invalid_argument);
+    EXPECT_THROW(track.prepare_speed_profile({1.,2.,NAN,1.}), std::invalid_argument);
+    EXPECT_THROW(m.apply_speed_profile(reference.prepare_speed_profile(updated)), std::invalid_argument);
+    auto prepared = track.prepare_speed_profile(updated);
+    EXPECT_EQ(m.current_idx(), before.idx);
+    EXPECT_EQ(dto.vx, Array(dto.n,2.));
+    m.apply_speed_profile(std::move(prepared));
+    EXPECT_EQ(&m.track, &track);
+    EXPECT_EQ(&m.track.data(), &dto);
+    EXPECT_EQ(dto.vx, reference.data().vx);
+    EXPECT_FALSE(m.current_idx());
+    EXPECT_EQ(group.remembered_s, memory);
+    EXPECT_EQ(group.calls, 1);
+    EXPECT_EQ(group.clears, 0);
+    ASSERT_TRUE(m.group);
+    EXPECT_EQ(m.group->car_s, before.group->car_s);
+    ASSERT_EQ(m.side_memory.size(), 1u);
+    const auto& side = m.side_memory.front();
+    const auto& saved = before.side_memory.front();
+    EXPECT_EQ(side.sign, saved.sign);
+    EXPECT_EQ(side.time, saved.time);
+    EXPECT_EQ(std::tie(side.obs.s_start,side.obs.s_end,side.obs.d_lo,side.obs.d_hi,side.obs.vs,side.obs.vd),
+              std::tie(saved.obs.s_start,saved.obs.s_end,saved.obs.d_lo,saved.obs.d_hi,saved.obs.vs,saved.obs.vd));
+    EXPECT_EQ(m.prev_u.steer, before.prev_u.steer);
+    EXPECT_EQ(m.prev_u.accel, before.prev_u.accel);
+    ASSERT_EQ(m.u.shape(), before.u.shape());
+    EXPECT_TRUE(std::equal(m.u.data(), m.u.data() + 2*p.horizon, before.u.data()));
+    auto rng_control = before;
+    auto next = m.sample_noise(), expected = rng_control.sample_noise();
+    EXPECT_TRUE(std::equal(next.data(), next.data() + 2*p.samples*p.horizon, expected.data()));
+
+    const int far = dto.n/2;
+    ASSERT_NE(track.project(dto.x[far],dto.y[far],0).idx, far);
+    m.step(state_at(far),{});
+    ASSERT_EQ(m.current_idx(), far);
+    EXPECT_DOUBLE_EQ(m.speed_profile(*m.current_idx()), dto.vx[far]);
+    EXPECT_EQ(group.clears, 1);
+    EXPECT_FALSE(group.remembered_s);
+    EXPECT_THROW(m.apply_speed_profile(std::move(prepared)), std::invalid_argument);
+    EXPECT_EQ(m.current_idx(), far);
+    m.step(state_at(far),obs);
+    EXPECT_EQ(group.calls, 2);
 }
 
 struct EvaluatorPath {

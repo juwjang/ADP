@@ -23,6 +23,10 @@ if(BUILD_TESTING)
     target_link_libraries(public_consumer PRIVATE mppi_contract)
     add_test(NAME SharedHeaders.IndependentConsumer COMMAND public_consumer)
 
+    add_executable(runtime_consumer test/runtime_consumer.cpp)
+    target_link_libraries(runtime_consumer PRIVATE mppi_core GTest::gtest_main)
+    add_test(NAME Runtime.PublicConsumer COMMAND runtime_consumer)
+
     set(reference "${CMAKE_CURRENT_SOURCE_DIR}/../python_reference/mppi_racer/mppi.py")
     set(generator "${CMAKE_CURRENT_SOURCE_DIR}/tools/defaults_test.py")
     set(defaults "${CMAKE_CURRENT_BINARY_DIR}/phase1_defaults.cpp")

@@ -43,6 +43,7 @@ TrackGeometry::TrackGeometry(const Array& x, const Array& y, const Array& vx,
     tr.n = static_cast<int>(count);
     tr.spacing = tr.length / tr.n;
     const auto& knots = spline.knots();
+    waypoint_knots_ = knots;
     std::size_t interval = 0;
     candidates_.resize(tr.n);
     for (int i = 0; i < tr.n; ++i) {
@@ -64,6 +65,24 @@ TrackGeometry::TrackGeometry(const Array& x, const Array& y, const Array& vx,
         for (int off = -3; off <= 12; ++off)
             candidates_[i][off+3] = wrapped(static_cast<long long>(i)+off, tr.n);
     }
+}
+
+PreparedSpeedProfile TrackGeometry::prepare_speed_profile(const Array& waypoint_vx) {
+    if (waypoint_vx.size() != waypoint_knots_.size() - 1)
+        throw std::invalid_argument("speed profile must match the original waypoint count");
+    for (double speed : waypoint_vx)
+        if (!std::isfinite(speed)) throw std::invalid_argument("nonfinite waypoint speed");
+
+    Array speeds;
+    speeds.reserve(track_.s.size());
+    std::size_t interval = 0;
+    for (double s : track_.s) {
+        while (interval + 1 < waypoint_vx.size() && waypoint_knots_[interval + 1] <= s) ++interval;
+        const double speed = linear(waypoint_vx, waypoint_knots_, interval, s);
+        if (!std::isfinite(speed)) throw std::invalid_argument("nonfinite resampled speed");
+        speeds.push_back(speed);
+    }
+    return PreparedSpeedProfile(*this, std::move(speeds));
 }
 
 int TrackGeometry::locate(double x, double y) const {

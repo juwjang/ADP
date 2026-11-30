@@ -1,19 +1,11 @@
 #pragma once
 
+#include "mppi_racer/group_field.hpp"
+#include "mppi_racer/command.hpp"
 #include "model.hpp"
 #include "track.hpp"
 
 namespace mppi_racer::costs {
-
-// C-order buffer. A scalar has shape {}, an empty obstacle axis has extent zero.
-using Shape = std::vector<std::size_t>;
-struct Field {
-    Shape shape;
-    Array values;
-    Field(double scalar) : values{scalar} {}
-    Field(Shape shape, Array values);
-    explicit Field(Shape shape);
-};
 
 Field tracking_cost(const Field& d, const Field& heading_err, double w_d, double w_heading);
 Field speed_cost(const Field& v, const Field& v_ref, const Field& kappa, double w_speed,
@@ -31,7 +23,6 @@ Field time_to_collision(const Field& ahead, const Field& gap_d, const Field& v, 
 Field ttc_cost(const Field& ttc, double threshold, double w);
 Array smoothness_cost(const ModelBatch& controls, Control prev_u, double w_dsteer, double w_daccel);
 double shield_speed(double speed_cmd, double min_ttc, double ttc_floor, double safe_speed);
-double shield_command(double v, double v_plan, double safe_speed, int fix=0);
 struct SideRoom { Array left, right; };
 SideRoom side_room(const std::vector<Obstacle>& obstacles, const Track& track, double bounds_margin);
 Field side_targets(const std::vector<Obstacle>& obstacles, const Track& track, double half_width,

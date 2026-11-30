@@ -1,8 +1,7 @@
 #pragma once
 #include "costs.hpp"
-#include "mppi_racer/interfaces.hpp"
+#include "mppi_racer/runtime.hpp"
 #include "injection.hpp"
-#include "mppi_racer/params.hpp"
 #include <cstdint>
 #include <map>
 #include <random>
@@ -32,7 +31,7 @@ struct StepTrace {
     Array smoothness, totals, weights;
 };
 
-class MPPI : public Planner {
+class MPPI : public PlannerRuntime {
 public:
     MPPI(const TrackGeometry& geometry, MPPIParams params={}, std::optional<std::uint64_t> seed={},
          Clock clock={});
@@ -48,8 +47,9 @@ public:
     NoiseSource noise_source;
 
     // Non-owning B planner; the owner keeps it alive across callbacks.
-    using GroupEvaluator = std::function<costs::Field(const GroupPlan&,const costs::Field&)>;
-    void bind_group_planner(GroupPlanner& planner, GroupEvaluator evaluate);
+    void bind_group_planner(GroupPlanner& planner, GroupEvaluator evaluate) override;
+    std::optional<int> current_idx() const override { return idx; }
+    void apply_speed_profile(PreparedSpeedProfile profile) override;
     MPPIResult step(const State&,const std::vector<Obstacle>&,bool shift=true,
                     std::optional<double> steer_now={},Profile* profile=nullptr) override;
     MPPIResult step_traced(StepTrace&,const State&,const std::vector<Obstacle>&,bool shift=true,
@@ -60,7 +60,7 @@ public:
     static Noise interpolate_noise(Noise knots,std::size_t horizon,double steer_sigma,double accel_sigma);
     Array pp_steering_plan(State state,double steer0,int idx0,double offset=0.,
                            const std::function<double(double)>& dref={}) const;
-    double speed_profile(int idx) const;
+    double speed_profile(int idx) const override;
     Frenet frenet(const ModelBatch& traj,int idx0) const;
     ModelRollout rollout(State state,double steer_now,const ModelBatch& controls) const;
     void update_side_memory(const std::vector<Obstacle>& obstacles);

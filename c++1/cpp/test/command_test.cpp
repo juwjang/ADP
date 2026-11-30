@@ -24,11 +24,18 @@ void check(Errors& errors, const std::string& function, double actual, double ex
     maximum = std::max(maximum, std::abs(actual - expected));
 }
 
-void check_state(const SteeringObserver& obs, const Json& expected, Errors& errors,
+struct ObserverReplay : SteeringObserver {
+    using SteeringObserver::SteeringObserver;
+    using SteeringObserver::angle;
+    using SteeringObserver::rate;
+    using SteeringObserver::time;
+};
+
+void check_state(const ObserverReplay& obs, const Json& expected, Errors& errors,
                  const std::string& operation) {
     check(errors, operation, obs.rate, expected.at("rate"));
     check(errors, operation, obs.angle, expected.at("angle"));
-    check(errors, operation, obs.target, expected.at("target"));
+    check(errors, operation, obs.target_angle(), expected.at("target"));
     ASSERT_EQ(obs.time.has_value(), !expected.at("time").is_null());
     if (obs.time) check(errors, operation, *obs.time, expected.at("time"));
 }
@@ -37,7 +44,7 @@ void replay(const Json& data, Errors& errors) {
     const std::string function = data.at("function");
     if (function == "observer") {
         const auto& initial = data.at("initial");
-        SteeringObserver obs(initial.at("rate").get<double>());
+        ObserverReplay obs(initial.at("rate").get<double>());
         check_state(obs, initial, errors, "SteeringObserver.__init__");
         for (const auto& step : data.at("steps")) {
             const double now = step.at("now");
