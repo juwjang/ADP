@@ -103,6 +103,7 @@ StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>&
         }
         add_side(remembered,gaps_for(remembered),&signs);
     }
+    if (trace) trace->projection=std::move(fr);
     return {std::move(cost),std::move(ttc)};
 }
 }  // namespace mppi_racer

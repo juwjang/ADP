@@ -129,7 +129,7 @@ A 내부의 `src/costs.hpp`에서 Python 함수와 같은 이름으로 비용을
 표시한다. clear/obstacle은 저장된 후보와 평균 제어열로 C++ Model·Track을 실행해 검사하며,
 그룹의 목표 d만 Python GroupPlanner에서 준비한다. boundaries는 shield 임계값 3건을 사용한다.
 
-다음 test_side_pref.py 시험은 실제 MPPI.step·측면 기억이 구현된 다음 연결한다.
+다음 test_side_pref.py 시험은 5-B의 `Step.SidePreferenceIntegration`에서 실제 MPPI.step으로 실행한다.
 
 - test_option_off_and_no_obstacles_is_identical_to_baseline
 - test_option_off_with_obstacle_is_identical_to_baseline
@@ -180,14 +180,40 @@ clear/obstacle은 저장 후보를 사용하고 obstacle의 그룹 기준 d만 P
 "$build_dir/mppi_internal_tests" --gtest_filter=MPPIInternal.MaximumErrors
 ```
 
-### 후속 시험 경계
+### Python 시험 대응
 
-- test_mppi.py의 terminal 가중치, 속도 프로파일, PP/offset 계획은 내부 단계에서 비교한다.
-  PP 후보 혼합·offset 후보 삽입 및 나머지 step 기반 시험(명령, 동일 seed, 폐루프,
-  shift, 실현 가능성, seam, 곡률 플래그, 장애물 fallback 활성 조건)은 전체 step에서 검증한다.
-- test_side_pref.py의 순수 비용 시험은 Costs 회귀에 포함된다. 연결·TTL·히스테리시스,
-  local clip 및 추종 비용 차감은 여기서 분리 검증하며 기존 7개 step 통합 시험은 후속 대상이다.
-- test_exploration.py의 기본 비활성 값과 비율 검증은 생성 단계에서 검사한다. 포화된 제동
-  warm start에서 fresh 후보로 회복하는 시험은 후보 구성과 step 결과가 필요하다.
-- test_profiling.py의 구간별 시간 기록 및 계측 전후 명령 동일성, 실제 B 플래너를 연결한
-  단일·연속 벡터, 최종 재롤아웃·명령·ROS 발행과 폐루프 시험은 후속 단계에 둔다.
+| Python 시험 | C++ 검증 위치 |
+|---|---|
+| test_mppi.py | 5-A 내부 시험에서 terminal·속도 프로파일·PP 계획을 비교하고, 5-B의 Step과 StepPlant에서 후보 구성·최종 명령·모델 전환·폐루프 조건을 검사한다. 랩 경계 회전은 각 격자에서 Python 출력과 수치 비교하고, 격자 간에는 원본의 재샘플링 위상 조건을 적용한다. |
+| test_side_pref.py | Costs의 순수 비용 시험, 5-A의 추종 비용 차감·마스크·기억 조건, 5-B의 Step.SidePreferenceIntegration에서 각각 검사한다. |
+| test_exploration.py | 파라미터 기본값은 기반 시험에서, 포화 제동 계획에서 양의 가속으로 회복하는 동작은 Step.FreshEscapesBraking에서 검사한다. |
+| test_profiling.py | Step.ProfilingAndReplayDoNotChangeCommandsOrRng에서 동일 인스턴스에 세 번 호출해 구간별 키·시간과 명령·궤적을 확인한다. |
+
+## Phase 1 MPPI 단일 스텝 (5-B)
+
+`src/mppi_step.cpp`의 MPPI::step은 공용 Planner를 구현한다. 호출자는 트랙과 MPPI 인스턴스를
+콜백 사이에 유지한다. 현재 위치 투영 → 그룹 준비 → 선택적 warm shift → 측면 기억·모델 선택 →
+샘플 → 후보 rollout·비용 → 가중평균 → 최종 rollout·shield 순서다. shift는 마지막 행을 반복하며
+이전 prev_u는 smoothness에 사용한 다음 평균열 첫 행으로 교체한다. PP는 마지막 후보의 조향,
+offset은 1번부터의 조향을 덮어쓰며 fresh 후보의 가속은 noise에서 가져온다. 마지막에 두 채널을 제한한다.
+시간축 및 가중치 합은 기존 float64 pairwise sum을 공유하고, 가중평균은 후보 축의 double 누계로 계산한다.
+반환 cost는 후보 최소 총비용이다. traj, steer_plan, min_ttc 및 내부 speed는 평균 제어열에서 나온다.
+
+그룹이 필요한 경우 A의 bind_group_planner에 **수명이 보장된 B의 GroupPlanner**와 상대 s에 대한
+보간 함수를 연결한다. 보간 함수는 PP의 스칼라 및 stage의 [K,T] 요청을 받는다. 관측이 비면
+이전에 사용한 그룹 플래너의 clear_memory를 호출한다. 측면 기억은 별도의 시계와 TTL을 따른다.
+이 연결 방식은 A 내부 어댑터이며 객체 수명·교체, 보간 호출 규약은 B와 합의할 사항이다.
+그룹이 필요한데 연결이 없으면 예외를 발생시킨다.
+
+step_traced는 같은 계산 경로에서 중간 배열을 수집하는 A 내부 진단 진입점이다. 일반 step은
+기준 파일을 읽지 않는다. profile은 steady_clock으로 6개 구간 및 전체 시간을 ms로 기록한다.
+5-A의 후속 시험 중 step 단위 항목은 이제 Step 및 StepPlant GoogleTest에서 실행한다.
+StepPlant는 원본과 같은 고정 NumPy 매듭으로 단순 운동학 플랜트를 전진시키는 수치 회귀다.
+F1Tenth Gym, ROS 노드, 실제 플랫폼의 40 Hz 검증은 별도다.
+
+StepVector는 handover의 noise만 샘플 경계에 주입한다. obstacle의 B 결과와 PP/비용 dref
+질의·응답만 Python 참조에서 재생하고, 후보와 최종 궤적은 C++가 계산한다. final_command는
+벡터 생성기의 고정 lookahead, gain, alpha 조건만 재현한다. 5-C는 실제 B 구현 및
+continuous.json의 30콜백 입력·기억·출력 비교를 담당한다.
+재현은 Release 빌드 후 `ctest --test-dir "$build_dir" --output-on-failure`,
+벡터별 오차는 `"$build_dir/step_tests" --gtest_filter='StepVector.*'`를 사용한다.

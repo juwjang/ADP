@@ -1,0 +1,191 @@
+#include "mppi.hpp"
+#include "numeric.hpp"
+#include <chrono>
+#include <cmath>
+
+namespace mppi_racer {
+namespace {
+double minimum(const Array& a) {
+    double low=a.at(0);
+    for (double v:a) {
+        if (std::isnan(v)) return v;
+        low=std::min(low,v);
+    }
+    return low;
+}
+int fraction_count(int samples,double fraction) {
+    const double value=std::trunc(samples*fraction);
+    if (!std::isfinite(value)) throw std::domain_error("nonfinite candidate count");
+    return static_cast<int>(std::clamp(value,0.,double(std::numeric_limits<int>::max())));
+}
+}
+void MPPI::bind_group_planner(GroupPlanner& planner,GroupEvaluator evaluate) {
+    if (!evaluate) throw std::invalid_argument("group interpolation callback required");
+    group_planner_=&planner;
+    group_evaluator_=std::move(evaluate);
+    group_started_=false;
+    group.reset();
+}
+
+ModelBatch MPPI::make_candidates(const State& state,double steer,const Noise& noise,bool has_obstacles) const {
+    const auto& p=params;
+    ModelBatch cand(noise.shape());
+    const auto horizon = u.shape()[0];
+    for (int k = 0; k < p.samples; ++k) {
+        for (std::size_t t = 0; t < horizon; ++t) {
+            for (std::size_t c = 0; c < 2; ++c) {
+                const Noise::Shape index{static_cast<std::size_t>(k), t, c};
+                cand.at(index) = u.at({t, c}) + noise.at(index);
+            }
+        }
+    }
+
+    // Fresh replaces both channels. PP and offsets below replace only steering.
+    const int fresh = std::min(p.samples - 1, fraction_count(p.samples, p.exploration_fraction));
+    for (int k = p.samples - fresh; k < p.samples; ++k) {
+        for (std::size_t t = 0; t < horizon; ++t) {
+            for (std::size_t c = 0; c < 2; ++c) {
+                const Noise::Shape index{static_cast<std::size_t>(k), t, c};
+                cand.at(index) = noise.at(index);
+            }
+        }
+    }
+
+    auto apply_plan = [&](int begin, int end, const Array& plan) {
+        for (int k = begin; k < end; ++k) {
+            for (std::size_t t = 0; t < plan.size(); ++t) {
+                const Noise::Shape index{static_cast<std::size_t>(k), t, 0};
+                cand.at(index) = plan[t] + noise.at(index);
+            }
+        }
+    };
+    const int pp=std::min(p.samples-1,fraction_count(p.samples,p.pp_fraction));
+    if (pp>0) {
+        std::function<double(double)> dref;
+        if (group) dref=[&](double s){
+            auto result=group->evaluate(costs::Field(s));
+            if (!result.shape.empty()) throw std::invalid_argument("expected scalar group reference");
+            return result.values.at(0);
+        };
+        apply_plan(p.samples-pp,p.samples,pp_steering_plan(state,steer,*idx,0.,dref));
+    }
+    const int offsets=fraction_count(p.samples,p.offset_fraction);
+    if (offsets>0 && p.offset_n>0 && (has_obstacles || !p.offset_only_obstacles)) {
+        const int per=std::max(1,offsets/p.offset_n);
+        for (int i=0;i<p.offset_n;++i) {
+            const long long begin=1LL+static_cast<long long>(i)*per;
+            if (begin>=p.samples) break;
+            double offset=-p.offset_max;
+            if (p.offset_n>1) offset=i==p.offset_n-1 ? p.offset_max :
+                offset+i*((2.*p.offset_max)/(p.offset_n-1));
+            apply_plan(begin,std::min<long long>(begin+per,p.samples),pp_steering_plan(state,steer,*idx,offset));
+        }
+    }
+    for (std::size_t k=0;k<cand.shape()[0];++k)
+        for (std::size_t t=0;t<cand.shape()[1];++t) {
+            auto& delta=cand.at({k,t,0}); auto& accel=cand.at({k,t,1});
+            delta=std::min(std::max(delta,-p.steer_max),p.steer_max);
+            accel=std::min(std::max(accel,-p.a_max),p.a_max);
+        }
+    return cand;
+}
+
+MPPIResult MPPI::step(const State& s,const std::vector<Obstacle>& obs,bool shift,
+                      std::optional<double> steer_now,Profile* profile) {
+    return run_step(s,obs,shift,steer_now,profile,nullptr);
+}
+MPPIResult MPPI::step_traced(StepTrace& trace,const State& s,const std::vector<Obstacle>& obs,bool shift,
+                             std::optional<double> steer_now,Profile* profile) {
+    return run_step(s,obs,shift,steer_now,profile,&trace);
+}
+MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bool shift,
+                          std::optional<double> steer_now,Profile* profile,StepTrace* trace) {
+    using Timer=std::chrono::steady_clock;
+    Timer::time_point start,checkpoint;
+    if (profile) { profile->clear(); start=checkpoint=Timer::now(); }
+    auto mark=[&](const char* key) {
+        if (!profile) return;
+        auto now=Timer::now();
+        (*profile)[key]=std::chrono::duration<double,std::milli>(now-checkpoint).count();
+        checkpoint=now;
+    };
+    const auto& p=params;
+    const int speed_idx=p.speed_step<0 ? p.horizon+1+p.speed_step : p.speed_step;
+    if (p.samples<=0 || p.horizon<=0 || speed_idx<0 || speed_idx>p.horizon ||
+        u.shape()!=DenseArray<double,2>::Shape{std::size_t(p.horizon),2})
+        throw std::invalid_argument("invalid step dimensions or speed_step");
+    if (p.grp_plan && !obs.empty() && !group_planner_)
+        throw std::logic_error("grp_plan requires a bound GroupPlanner");
+    const auto K=std::size_t(p.samples),T=std::size_t(p.horizon);
+    const double steer=steer_now.value_or(prev_u.steer);
+    const auto pos=track.project(state.x,state.y,idx ? *idx : track.locate(state.x,state.y));
+    idx=pos.idx;
+    group.reset();
+    if (p.grp_plan && !obs.empty()) {
+        group_started_=true;
+        auto plan=group_planner_->plan(pos.s,pos.d,state.v,obs);
+        if (plan) {
+            plan->car_s=pos.s;
+            group=GroupGuide{pos.s,[g=std::move(*plan),eval=group_evaluator_](const costs::Field& s){return eval(g,s);}};
+        }
+    } else if (p.grp_plan && group_started_) group_planner_->clear_memory();
+    if (shift) {
+        for (std::size_t t=0;t+1<T;++t)
+            for (std::size_t c=0;c<2;++c) u.at({t,c})=u.at({t+1,c});
+    }
+    mark("prepare_ms");
+    if (p.side_keep && p.side_pref_w>0.) update_side_memory(obs);
+    obs_mode=p.obs_fallback && !obs.empty();
+    double kloc=0.;
+    if (!obs_mode && (p.sigma_curv_gain>0. || p.w_dsteer_curv>0.)) {
+        const auto& tr=track.data();
+        for (int i=0;i<25;++i) {
+            const double v=std::abs(tr.kappa[(static_cast<std::size_t>(*idx)+i)%tr.n]);
+            if (std::isnan(v)) {kloc=v; break;}
+            kloc=std::max(kloc,v);
+        }
+    }
+    auto noise=obs_mode ? sample_noise(1.,p.obs_sigma_steer,p.obs_sigma_accel)
+                        : sample_noise(1./(1.+p.sigma_curv_gain*kloc));
+    auto cand=make_candidates(state,steer,noise,!obs.empty());
+    mark("sample_ms");
+    auto paths=rollout(state,steer,cand);
+    mark("rollout_ms");
+    auto stages=stage_costs(paths.traj,paths.steer,*idx,obs,trace ? &trace->components : nullptr);
+    auto smooth=costs::smoothness_cost(cand,prev_u,p.w_dsteer*(1.+p.w_dsteer_curv*kloc),p.w_daccel);
+    Array totals(K),weights(K);
+    for (std::size_t k=0;k<K;++k) totals[k]=numpy_sum(stages.cost.values.data()+k*T,T)+smooth[k];
+    mark("cost_ms");
+    const double low=minimum(totals);
+    for (std::size_t k=0;k<K;++k) weights[k]=std::exp(-(totals[k]-low)/p.lam);
+    const double denom=numpy_sum(weights.data(),K);
+    for (double& w:weights) w/=denom;
+    DenseArray<double,2> mean({T,2});
+    for (std::size_t k=0;k<K;++k)
+        for (std::size_t t=0;t<T;++t)
+            for (std::size_t c=0;c<2;++c) mean.at({t,c})+=weights[k]*cand.at({k,t,c});
+    u=std::move(mean);
+    prev_u={u.at({0,0}),u.at({0,1})};
+    mark("update_ms");
+    ModelBatch control({1,T,2});
+    for (std::size_t t=0;t<T;++t)
+        for (std::size_t c=0;c<2;++c) control.at({0,t,c})=u.at({t,c});
+    auto best=rollout(state,steer,control);
+    auto final=stage_costs(best.traj,best.steer,*idx,obs);
+    const double ttc=minimum(final.ttc.values);
+    const double speed=costs::shield_speed(best.traj.at({0,std::size_t(speed_idx),3}),ttc,p.ttc_floor,p.shield_speed);
+    mark("final_ms");
+    if (profile) (*profile)["total_ms"]=std::chrono::duration<double,std::milli>(Timer::now()-start).count();
+    MPPIResult result{prev_u.steer,prev_u.accel,speed,Trajectory(T+1),Array(T),ttc,ttc<p.ttc_floor,low};
+    for (std::size_t t=0;t<=T;++t) {
+        for (std::size_t c=0;c<4;++c) result.traj[t][c]=best.traj.at({0,t,c});
+        if (t<T) result.steer_plan[t]=best.steer.at({0,t});
+    }
+    if (trace) {
+        trace->noise=std::move(noise); trace->candidates=std::move(cand);
+        trace->stages=std::move(stages.cost); trace->ttc=std::move(stages.ttc);
+        trace->smoothness=std::move(smooth); trace->totals=std::move(totals); trace->weights=std::move(weights);
+    }
+    return result;
+}
+}  // namespace mppi_racer

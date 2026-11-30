@@ -56,26 +56,6 @@ double maximum(double a,double b) { return std::isnan(a) || a>b ? a : b; }
 double minimum(double a,double b) { return std::isnan(a) || a<b ? a : b; }
 double clip(double x,double lo,double hi) { return minimum(maximum(x,lo),hi); }
 
-// NumPy's contiguous float64 sum: eight accumulators in blocks up to 128.
-double sum(const double* a,std::size_t n) {
-    if (n<8) {
-        double result=0.;
-        for (std::size_t i=0;i<n;++i) result+=a[i];
-        return result;
-    }
-    if (n>128) {
-        const auto half=(n/2)/8*8;
-        return sum(a,half)+sum(a+half,n-half);
-    }
-    std::array<double,8> r;
-    std::copy_n(a,8,r.begin());
-    std::size_t i=8;
-    for (;i+8<=n;i+=8) for (std::size_t j=0;j<8;++j) r[j]+=a[i+j];
-    double result=((r[0]+r[1])+(r[2]+r[3]))+((r[4]+r[5])+(r[6]+r[7]));
-    for (;i<n;++i) result+=a[i];
-    return result;
-}
-
 template<class Fn>
 Field reduce_last(const Field& f, Fn fn) {
     if (f.shape.empty()) return Field(fn(f.values.data(),1));
@@ -152,7 +132,7 @@ Field obstacle_cost(const Field& ahead,const Field& behind,const Field& gd,doubl
         const double s=maximum(a,b);
         return (s<ms ? wn*sq(clip(1.-d/md,0.,1.)) : 0.)+wc*((s<inflate)&&(d<inflate));
     },ahead,behind,gd);
-    return reduce_last(terms,sum);
+    return reduce_last(terms,numpy_sum);
 }
 Field time_to_collision(const Field& ahead,const Field& gd,const Field& v,const Field& vs,const Field* behind) {
     const double inf=std::numeric_limits<double>::infinity();
@@ -183,7 +163,7 @@ Array smoothness_cost(const ModelBatch& u,Control previous,double ws,double wa) 
             terms[j]=ws*sq(next.steer-prev.steer)+wa*sq(next.accel-prev.accel);
             prev=next;
         }
-        out[i]=sum(terms.data(),t);
+        out[i]=numpy_sum(terms.data(),t);
     }
     return out;
 }

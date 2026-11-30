@@ -9,7 +9,7 @@ target_include_directories(mppi_contract INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/
 target_compile_features(mppi_contract INTERFACE cxx_std_17)
 
 find_package(Eigen3 3.4 REQUIRED NO_MODULE)
-add_library(mppi_core STATIC src/numeric.cpp src/track.cpp src/periodic_spline.cpp src/model.cpp src/costs.cpp src/command.cpp src/mppi.cpp src/mppi_stage.cpp)
+add_library(mppi_core STATIC src/numeric.cpp src/track.cpp src/periodic_spline.cpp src/model.cpp src/costs.cpp src/command.cpp src/mppi.cpp src/mppi_stage.cpp src/mppi_step.cpp)
 target_link_libraries(mppi_core PUBLIC mppi_contract PRIVATE Eigen3::Eigen)
 target_compile_options(mppi_core PRIVATE -fno-fast-math -ffp-contract=off)
 
@@ -114,4 +114,23 @@ if(BUILD_TESTING)
     target_compile_definitions(mppi_internal_tests PRIVATE INTERNAL_FIXTURE="${internal_fixture}" VECTOR_DIR="${vectors_dir}")
     target_compile_options(mppi_internal_tests PRIVATE -fno-fast-math -ffp-contract=off)
     gtest_discover_tests(mppi_internal_tests)
+
+    set(step_fixture "${CMAKE_CURRENT_BINARY_DIR}/step_reference.json")
+    set(step_generator "${CMAKE_CURRENT_SOURCE_DIR}/tools/step_reference.py")
+    set(plant_knots plant_knots_0.bin plant_knots_1.bin plant_knots_2.bin)
+    add_custom_command(OUTPUT "${step_fixture}" ${plant_knots}
+        COMMAND "${CMAKE_COMMAND}" -E env "NUMBA_CACHE_DIR=${CMAKE_CURRENT_BINARY_DIR}/numba_cache"
+                "${Python3_EXECUTABLE}" -B "${step_generator}" "${step_fixture}"
+        DEPENDS "${step_generator}" "${costs_generator}" "${py_ref}/mppi_racer/mppi.py"
+                "${py_ref}/mppi_racer/model.py" "${py_ref}/mppi_racer/track.py"
+                "${py_ref}/mppi_racer/costs.py" "${py_ref}/mppi_racer/group_plan.py"
+                "${vectors_dir}/clear.json" "${vectors_dir}/obstacle.json" "${py_ref}/test/test_mppi.py" VERBATIM)
+    add_executable(step_tests test/step_test.cpp test/vector_io.cpp "${step_fixture}" ${plant_knots})
+    # Reuse the Phase 1 parameter loader generated for the internal tests.
+    add_dependencies(step_tests mppi_internal_tests)
+    target_include_directories(step_tests PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}")
+    target_link_libraries(step_tests PRIVATE mppi_core GTest::gtest_main nlohmann_json::nlohmann_json)
+    target_compile_definitions(step_tests PRIVATE STEP_FIXTURE="${step_fixture}" VECTOR_DIR="${vectors_dir}")
+    target_compile_options(step_tests PRIVATE -fno-fast-math -ffp-contract=off)
+    gtest_discover_tests(step_tests)
 endif()

@@ -1,5 +1,6 @@
 #pragma once
 #include "costs.hpp"
+#include "mppi_racer/interfaces.hpp"
 #include "injection.hpp"
 #include "mppi_racer/params.hpp"
 #include <cstdint>
@@ -19,10 +20,18 @@ struct GroupGuide {
 struct StageTrace {
     std::map<std::string,costs::Field> terms;
     std::vector<bool> side_active;
+    std::optional<Frenet> projection;
 };
 struct StageResult { costs::Field cost,ttc; };
 
-class MPPI {
+struct StepTrace {
+    Noise noise{{0,0,2}}, candidates{{0,0,2}};
+    StageTrace components;
+    costs::Field stages{0.}, ttc{0.};
+    Array smoothness, totals, weights;
+};
+
+class MPPI : public Planner {
 public:
     MPPI(const TrackGeometry& geometry, MPPIParams params={}, std::optional<std::uint64_t> seed={},
          Clock clock={});
@@ -37,6 +46,14 @@ public:
     std::vector<SideRecord> side_memory;
     NoiseSource noise_source;
 
+    // Non-owning B planner; the owner keeps it alive across callbacks.
+    using GroupEvaluator = std::function<costs::Field(const GroupPlan&,const costs::Field&)>;
+    void bind_group_planner(GroupPlanner& planner, GroupEvaluator evaluate);
+    MPPIResult step(const State&,const std::vector<Obstacle>&,bool shift=true,
+                    std::optional<double> steer_now={},Profile* profile=nullptr) override;
+    MPPIResult step_traced(StepTrace&,const State&,const std::vector<Obstacle>&,bool shift=true,
+                           std::optional<double> steer_now={},Profile* profile=nullptr);
+
     Noise sample_noise(double steer_scale=1.,std::optional<double> sigma_steer={},
                        std::optional<double> sigma_accel={});
     static Noise interpolate_noise(Noise knots,std::size_t horizon,double steer_sigma,double accel_sigma);
@@ -49,6 +66,11 @@ public:
     StageResult stage_costs(const ModelBatch& traj,const DenseArray<double,2>& steer,int idx0,
                             const std::vector<Obstacle>& obstacles,StageTrace* trace=nullptr) const;
 private:
+    MPPIResult run_step(const State&,const std::vector<Obstacle>&,bool,std::optional<double>,Profile*,StepTrace*);
+    ModelBatch make_candidates(const State&,double,const Noise&,bool has_obstacles) const;
+    GroupPlanner* group_planner_=nullptr;
+    bool group_started_=false;
+    GroupEvaluator group_evaluator_;
     Clock clock_;
     std::mt19937_64 rng_;
     std::normal_distribution<double> normal_;

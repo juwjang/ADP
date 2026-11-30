@@ -1,4 +1,6 @@
 #include "numeric.hpp"
+#include <array>
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -8,6 +10,26 @@
 #endif
 
 namespace mppi_racer {
+// NumPy's contiguous float64 sum: eight accumulators in blocks up to 128.
+double numpy_sum(const double* a,std::size_t n) {
+    if (n<8) {
+        double result=0.;
+        for (std::size_t i=0;i<n;++i) result+=a[i];
+        return result;
+    }
+    if (n>128) {
+        const auto half=(n/2)/8*8;
+        return numpy_sum(a,half)+numpy_sum(a+half,n-half);
+    }
+    std::array<double,8> r;
+    std::copy_n(a,8,r.begin());
+    std::size_t i=8;
+    for (;i+8<=n;i+=8) for (std::size_t j=0;j<8;++j) r[j]+=a[i+j];
+    double result=((r[0]+r[1])+(r[2]+r[3]))+((r[4]+r[5])+(r[6]+r[7]));
+    for (;i<n;++i) result+=a[i];
+    return result;
+}
+
 int modulo(int value, int divisor) {
     if (!divisor) throw std::domain_error("zero modulus");
     if (divisor == -1) return 0;
