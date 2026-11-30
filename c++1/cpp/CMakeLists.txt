@@ -9,7 +9,7 @@ target_include_directories(mppi_contract INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/
 target_compile_features(mppi_contract INTERFACE cxx_std_17)
 
 find_package(Eigen3 3.4 REQUIRED NO_MODULE)
-add_library(mppi_core STATIC src/numeric.cpp)
+add_library(mppi_core STATIC src/numeric.cpp src/track.cpp src/periodic_spline.cpp)
 target_link_libraries(mppi_core PUBLIC mppi_contract PRIVATE Eigen3::Eigen)
 target_compile_options(mppi_core PRIVATE -fno-fast-math -ffp-contract=off)
 
@@ -38,4 +38,16 @@ if(BUILD_TESTING)
     target_compile_options(foundation_tests PRIVATE -fno-fast-math -ffp-contract=off)
     include(GoogleTest)
     gtest_discover_tests(foundation_tests)
+
+    set(track_fixture "${CMAKE_CURRENT_BINARY_DIR}/track_reference.json")
+    set(track_generator "${CMAKE_CURRENT_SOURCE_DIR}/tools/track_reference.py")
+    add_custom_command(OUTPUT "${track_fixture}"
+        COMMAND Python3::Interpreter -B "${track_generator}" "${track_fixture}"
+        DEPENDS "${track_generator}" ../python_reference/mppi_racer/track.py VERBATIM)
+    add_executable(track_tests test/track_test.cpp test/vector_io.cpp "${track_fixture}")
+    target_include_directories(track_tests PRIVATE src)
+    target_link_libraries(track_tests PRIVATE mppi_core GTest::gtest_main nlohmann_json::nlohmann_json)
+    target_compile_definitions(track_tests PRIVATE TRACK_FIXTURE="${track_fixture}")
+    target_compile_options(track_tests PRIVATE -fno-fast-math -ffp-contract=off)
+    gtest_discover_tests(track_tests)
 endif()

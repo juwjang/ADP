@@ -57,3 +57,24 @@ ctest --test-dir "$build_dir" --output-on-failure
 기본값 테스트는 원본 Python 파일을 AST로 읽어 빌드 디렉터리에 검사용 C++를 생성한다.
 GoogleTest·nlohmann/json·Python 인터프리터는 BUILD_TESTING에서만 필요하다.
 Eigen은 수치 타깃의 비공개 의존성이며 행 우선 Map을 테스트한다.
+
+## Phase 1 Track
+
+A 내부의 `src/track.hpp`에서 TrackGeometry가 공용 Track 데이터와 투영 인덱스 표를
+소유한다. `data()` 참조의 수명은 TrackGeometry 인스턴스와 같다.
+
+| Python 함수 | C++ 구현 및 연산 방식 |
+|---|---|
+| Track.__init__, interp | TrackGeometry 생성자가 마지막→첫 점까지의 현 길이를 누적하고 nearest-even으로 점 수를 구한다. 끝점을 제외한 격자에서 속도·폭을 선형 보간한다. 중복점은 예외 처리한다. |
+| CubicSpline(periodic) | PeriodicSpline이 절점의 1계 도함수를 미지수로 한 주기 선형계에서 마지막 미지수를 소거한다. 삼중 대각 계를 x·y와 보정열에 대해 선형 시간에 풀고 주기 Hermite 다항식으로 위치·도함수를 계산한다. 독립점 2개인 경우에는 SciPy의 별도 식을 사용한다. psi는 atan2, 곡률은 두 도함수의 외적을 접선 길이의 세제곱으로 나눈 값이다. |
+| locate, project | locate는 전체 검색, project는 [-3,+12] 후보 캐시 또는 지정 창 검색이다. 후보 순서와 엄격한 거리 감소 비교로 동점을 처리한다. 스칼라 결과는 idx,s,d이며 배열 입력은 같은 rank에서 단일 길이 축을 broadcast한다. |
+| s_diff | 양의 모듈러로 [-L/2,L/2)를 계산한다. 스칼라와 배열 입력을 제공한다. |
+| _segments_cross, sight_distance | 스칼라 외적으로 분모 임계값과 닫힌 구간 교차를 판정한다. 선분 목록에 대한 bool 배열도 제공한다. 시야는 같은 순서의 좌우 경계 선분을 순회하며 첫 교차에서 중단한다. |
+
+테스트 빌드는 설치된 NumPy·SciPy와 Phase 1 Python 원본을 사용해
+`tools/track_reference.py`로 빌드 디렉터리에 track_reference.json을 생성한다.
+기존 handover 벡터와 독립적이다. Release 빌드 후 최대 성분별 절대오차는 다음으로 재현한다.
+
+```sh
+"$build_dir/track_tests" --gtest_filter=TrackOracle.SplineAndResampledFields
+```
