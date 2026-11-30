@@ -9,7 +9,7 @@ target_include_directories(mppi_contract INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/
 target_compile_features(mppi_contract INTERFACE cxx_std_17)
 
 find_package(Eigen3 3.4 REQUIRED NO_MODULE)
-add_library(mppi_core STATIC src/numeric.cpp src/track.cpp src/periodic_spline.cpp src/model.cpp)
+add_library(mppi_core STATIC src/numeric.cpp src/track.cpp src/periodic_spline.cpp src/model.cpp src/costs.cpp)
 target_link_libraries(mppi_core PUBLIC mppi_contract PRIVATE Eigen3::Eigen)
 target_compile_options(mppi_core PRIVATE -fno-fast-math -ffp-contract=off)
 
@@ -64,4 +64,22 @@ if(BUILD_TESTING)
     target_compile_definitions(model_tests PRIVATE MODEL_FIXTURE="${model_fixture}")
     target_compile_options(model_tests PRIVATE -fno-fast-math -ffp-contract=off)
     gtest_discover_tests(model_tests)
+
+    set(costs_fixture "${CMAKE_CURRENT_BINARY_DIR}/costs_reference.json")
+    set(costs_generator "${CMAKE_CURRENT_SOURCE_DIR}/tools/costs_reference.py")
+    set(py_ref "${CMAKE_CURRENT_SOURCE_DIR}/../python_reference")
+    set(vectors_dir "${CMAKE_CURRENT_SOURCE_DIR}/../../docs/handover/vectors")
+    add_custom_command(OUTPUT "${costs_fixture}"
+        COMMAND Python3::Interpreter -B "${costs_generator}" "${costs_fixture}"
+        DEPENDS "${costs_generator}" "${py_ref}/mppi_racer/costs.py" "${py_ref}/mppi_racer/model.py"
+                "${py_ref}/mppi_racer/track.py" "${py_ref}/mppi_racer/mppi.py" "${py_ref}/mppi_racer/group_plan.py"
+                "${py_ref}/test/test_costs.py" "${py_ref}/test/test_side_pref.py" "${py_ref}/test/test_wall_hit.py"
+                "${py_ref}/test/test_ttc_overlap.py" "${py_ref}/test/test_shield_fix.py"
+                "${vectors_dir}/clear.json" "${vectors_dir}/obstacle.json" VERBATIM)
+    add_executable(costs_tests test/costs_test.cpp test/vector_io.cpp "${costs_fixture}")
+    target_include_directories(costs_tests PRIVATE src)
+    target_link_libraries(costs_tests PRIVATE mppi_core GTest::gtest_main nlohmann_json::nlohmann_json)
+    target_compile_definitions(costs_tests PRIVATE COSTS_FIXTURE="${costs_fixture}" VECTOR_DIR="${vectors_dir}")
+    target_compile_options(costs_tests PRIVATE -fno-fast-math -ffp-contract=off)
+    gtest_discover_tests(costs_tests)
 endif()

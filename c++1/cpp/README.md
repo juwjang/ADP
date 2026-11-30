@@ -104,3 +104,37 @@ A 내부의 `src/model.hpp`는 State와 C-order DenseArray를 사용한다. 모�
 ```sh
 "$build_dir/model_tests" --gtest_filter=Model.ErrorSummary
 ```
+
+## Phase 1 Costs
+
+A 내부의 `src/costs.hpp`에서 Python 함수와 같은 이름으로 비용을 호출한다.
+`Field`는 공용 Array(double 벡터)에 C-order 형상을 붙인 값 타입이다. 빈 형상은 스칼라이고
+[K,T,0]은 마지막 축 길이가 0인 배열이다. 원소별 연산은 오른쪽 축부터 크기를 맞춘 뒤
+크기가 1인 축에서 같은 원소를 읽는다. smoothness_cost는 Model과 같은 ModelBatch를 받는다.
+
+| 함수 | 연산과 경계 |
+|---|---|
+| tracking_cost, speed_cost | 횡·헤딩 오차 제곱합, 기준속도 오차 및 트랙 곡률 횡가속 초과분. 목표보다 느린 경우에만 선택적 미달 가중치 적용 |
+| lateral_accel_cost | 실제 조향각의 tan과 차량 휠베이스로 횡가속 계산 |
+| bounds_cost, wall_hit_cost | 좌우 초과분 합의 제곱, 또는 원본 순서로 계산한 초과분이 margin보다 클 때의 고정 비용 |
+| obstacle_gaps | 장애물 순서대로 vs·t 및 vd·t 예측. 종방향 앞·뒤는 TrackGeometry::s_diff, 횡방향은 두 가장자리 중 큰 간격 사용 |
+| obstacle_cost, time_to_collision, ttc_cost | 장애물 축에서 비용 합 또는 TTC 최솟값. 빈 축은 각각 0과 +inf. 현재 종방향 양끝 겹침은 등호 포함, 횡 겹침은 엄격한 음수. 유효 접근은 ahead>0, gap_d<0, closing>1e-3 |
+| smoothness_cost | 각 후보의 첫 차분에 prev_u, 이후에는 직전 제어를 사용해 시간축 합산 |
+| shield_speed, shield_command | TTC<floor일 때만 속도 제한. fix 활성 및 v<safe일 때 계획 속도를 고려 |
+| side_room, side_targets | 장애물 중심의 nearest-even 인덱스에서 양측 여유 계산. 좌우 동점은 왼쪽. 선택적 sign과 목표 clip 처리 |
+| side_pref_cost | ahead<window 및 behind<0인 장애물 중 첫 최솟값을 선택. 비용과 유한성 마스크를 각각 반환. 빈 장애물 argmin은 호출자 가드가 필요 |
+
+`tools/costs_reference.py`는 원본 시험의 직접 호출 입력·출력과 경계 사례를 빌드 디렉터리에
+기록한다. `costs_tests --gtest_filter=CostVectors.ErrorSummary`는 원소별 최대 절대오차를
+표시한다. clear/obstacle은 저장된 후보와 평균 제어열로 C++ Model·Track을 실행해 검사하며,
+그룹의 목표 d만 Python GroupPlanner에서 준비한다. boundaries는 shield 임계값 3건을 사용한다.
+
+다음 test_side_pref.py 시험은 실제 MPPI.step·측면 기억이 구현된 다음 연결한다.
+
+- test_option_off_and_no_obstacles_is_identical_to_baseline
+- test_option_off_with_obstacle_is_identical_to_baseline
+- test_option_on_changes_cost_when_obstacle_is_near
+- test_side_keep_off_is_identical_to_step1
+- test_side_keep_remembers_side_after_obstacle_disappears_then_expires
+- test_side_keep_hysteresis_keeps_side_unless_other_side_much_wider
+- test_side_pref_clip_off_is_identical_and_on_changes_cost_in_narrow_bounds

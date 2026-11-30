@@ -1,0 +1,42 @@
+#pragma once
+
+#include "model.hpp"
+#include "track.hpp"
+
+namespace mppi_racer::costs {
+
+// C-order buffer. A scalar has shape {}, an empty obstacle axis has extent zero.
+using Shape = std::vector<std::size_t>;
+struct Field {
+    Shape shape;
+    Array values;
+    Field(double scalar) : values{scalar} {}
+    Field(Shape shape, Array values);
+    explicit Field(Shape shape);
+};
+
+Field tracking_cost(const Field& d, const Field& heading_err, double w_d, double w_heading);
+Field speed_cost(const Field& v, const Field& v_ref, const Field& kappa, double w_speed,
+                 double a_lat_max, double w_alat, std::optional<double> w_under={}, double vref_gain=1.);
+Field bounds_cost(const Field& d, const Field& left, const Field& right, double half_width, double margin, double w);
+Field wall_hit_cost(const Field& d, const Field& left, const Field& right, double half_width, double margin, double w);
+Field lateral_accel_cost(const Field& v, const Field& steer, double wheelbase, double a_lat_max, double w);
+struct Gaps { Field ahead, behind, gap_d; };
+Gaps obstacle_gaps(const Field& s, const Field& d, const Field& t, const std::vector<Obstacle>& obstacles,
+                   const TrackGeometry& track, double half_width, double half_length);
+Field obstacle_cost(const Field& ahead, const Field& behind, const Field& gap_d, double margin_s,
+                    double margin_d, double w_collision, double w_near, double inflate=0.);
+Field time_to_collision(const Field& ahead, const Field& gap_d, const Field& v, const Field& obstacle_vs,
+                        const Field* behind=nullptr);
+Field ttc_cost(const Field& ttc, double threshold, double w);
+Array smoothness_cost(const ModelBatch& controls, Control prev_u, double w_dsteer, double w_daccel);
+double shield_speed(double speed_cmd, double min_ttc, double ttc_floor, double safe_speed);
+double shield_command(double v, double v_plan, double safe_speed, int fix=0);
+struct SideRoom { Array left, right; };
+SideRoom side_room(const std::vector<Obstacle>& obstacles, const Track& track, double bounds_margin);
+Field side_targets(const std::vector<Obstacle>& obstacles, const Track& track, double half_width,
+                   double margin_d, double extra, double bounds_margin, const Field* sign=nullptr);
+struct SidePreference { Field cost; Shape mask_shape; std::vector<bool> has; };
+SidePreference side_pref_cost(const Field& ahead, const Field& behind, const Field& d, const Array& targets,
+                             double window, double w, const Field* lo=nullptr, const Field* hi=nullptr);
+}  // namespace mppi_racer::costs
