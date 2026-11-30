@@ -63,8 +63,7 @@ ModelBatch MPPI::make_candidates(const State& state,double steer,const Noise& no
     if (pp>0) {
         std::function<double(double)> dref;
         if (group) dref=[&](double s){
-            auto result=group->evaluate(costs::Field(s));
-            if (!result.shape.empty()) throw std::invalid_argument("expected scalar group reference");
+            auto result=group->evaluate_checked(costs::Field(s),"PP scalar");
             return result.values.at(0);
         };
         apply_plan(p.samples-pp,p.samples,pp_steering_plan(state,steer,*idx,0.,dref));
@@ -171,7 +170,7 @@ MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bo
     for (std::size_t t=0;t<T;++t)
         for (std::size_t c=0;c<2;++c) control.at({0,t,c})=u.at({t,c});
     auto best=rollout(state,steer,control);
-    auto final=stage_costs(best.traj,best.steer,*idx,obs);
+    auto final=stage_costs(best.traj,best.steer,*idx,obs,nullptr,"final costs");
     const double ttc=minimum(final.ttc.values);
     const double speed=costs::shield_speed(best.traj.at({0,std::size_t(speed_idx),3}),ttc,p.ttc_floor,p.shield_speed);
     mark("final_ms");

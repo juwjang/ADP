@@ -261,6 +261,69 @@ TEST(Step,SingletonGroupAndMemory) {
     EXPECT_EQ(r.traj.size(),2u); EXPECT_EQ(r.steer_plan.size(),1u); EXPECT_EQ(b.calls,1);
     m.step(vehicle(),{}); EXPECT_EQ(b.clears,1); EXPECT_EQ(m.side_memory.size(),1u);
 }
+
+struct EvaluatorPath {
+    const char* name;
+    const char* diagnostic;
+    std::vector<costs::Shape> requests;
+    const char* expected_shape;
+    std::size_t expected_count;
+};
+void PrintTo(const EvaluatorPath& path, std::ostream* out) { *out << path.name; }
+enum class InvalidResponse { WrongShape, ShortBuffer, LongBuffer };
+
+class GroupEvaluatorResponse : public ::testing::TestWithParam<EvaluatorPath> {
+protected:
+    void check_rejection(InvalidResponse fault) {
+        const auto& path = GetParam();
+        auto track = circle();
+        MPPIParams p;
+        p.samples = 4;
+        p.horizon = 3;
+        p.grp_plan = 1;
+        p.pp_fraction = 0.5;
+        ReplayPlanner planner;
+        planner.recorded = GroupPlan{};
+        MPPI m(track,p,0);
+        std::vector<costs::Shape> requests;
+        m.bind_group_planner(planner,[&](const GroupPlan&,const costs::Field& request) {
+            requests.push_back(request.shape);
+            costs::Field response(request.shape);
+            if (requests.size() == path.requests.size()) {
+                if (fault == InvalidResponse::WrongShape) response.shape = {response.values.size()};
+                if (fault == InvalidResponse::ShortBuffer) response.values.pop_back();
+                if (fault == InvalidResponse::LongBuffer) response.values.push_back(0.);
+            }
+            return response;
+        });
+
+        std::string expected = std::string("group evaluator (") + path.diagnostic + "): expected ";
+        if (fault == InvalidResponse::WrongShape) {
+            expected += std::string("shape ") + path.expected_shape + ", got [" +
+                        std::to_string(path.expected_count) + "]";
+        } else {
+            const auto count = fault == InvalidResponse::ShortBuffer ? path.expected_count - 1 : path.expected_count + 1;
+            expected += std::to_string(path.expected_count) + " elements, got " + std::to_string(count);
+        }
+        try {
+            m.step(vehicle(),{{3.,3.3,-.2,.2,0.,0.}});
+            FAIL() << "step accepted an invalid evaluator response";
+        } catch (const std::invalid_argument& error) {
+            EXPECT_EQ(expected,error.what());
+        }
+        EXPECT_EQ(requests,path.requests);
+    }
+};
+
+TEST_P(GroupEvaluatorResponse, WrongShape) { check_rejection(InvalidResponse::WrongShape); }
+TEST_P(GroupEvaluatorResponse, ShortBuffer) { check_rejection(InvalidResponse::ShortBuffer); }
+TEST_P(GroupEvaluatorResponse, LongBuffer) { check_rejection(InvalidResponse::LongBuffer); }
+INSTANTIATE_TEST_SUITE_P(Step, GroupEvaluatorResponse, ::testing::Values(
+    EvaluatorPath{"PPScalar", "PP scalar", {{}}, "{}", 1},
+    EvaluatorPath{"Candidates", "candidate costs", {{},{},{},{4,3}}, "[4,3]", 12},
+    EvaluatorPath{"Final", "final costs", {{},{},{},{4,3},{1,3}}, "[1,3]", 3}),
+    [](const ::testing::TestParamInfo<EvaluatorPath>& info) { return info.param.name; });
+
 TEST(Step,ExtremeAndNonfiniteTotals) {
     auto tr=circle(4.,2.,120); MPPIParams p;p.samples=2;p.horizon=1;p.lam=1e-300;
     const auto expected=vectors::load(STEP_FIXTURE).at("extreme");

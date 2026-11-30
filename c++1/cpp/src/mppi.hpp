@@ -16,6 +16,7 @@ struct SideRecord { Obstacle obs; double sign,time; };
 struct GroupGuide {
     double car_s;
     std::function<costs::Field(const costs::Field&)> evaluate;
+    costs::Field evaluate_checked(const costs::Field& request, const char* path) const;
 };
 struct StageTrace {
     std::map<std::string,costs::Field> terms;
@@ -64,7 +65,8 @@ public:
     ModelRollout rollout(State state,double steer_now,const ModelBatch& controls) const;
     void update_side_memory(const std::vector<Obstacle>& obstacles);
     StageResult stage_costs(const ModelBatch& traj,const DenseArray<double,2>& steer,int idx0,
-                            const std::vector<Obstacle>& obstacles,StageTrace* trace=nullptr) const;
+                            const std::vector<Obstacle>& obstacles,StageTrace* trace=nullptr,
+                            const char* evaluation_path="candidate costs") const;
 private:
     MPPIResult run_step(const State&,const std::vector<Obstacle>&,bool,std::optional<double>,Profile*,StepTrace*);
     ModelBatch make_candidates(const State&,double,const Noise&,bool has_obstacles) const;

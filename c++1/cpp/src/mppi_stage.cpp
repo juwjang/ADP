@@ -1,9 +1,36 @@
 #include "mppi.hpp"
 #include <cmath>
+#include <string>
 
 namespace mppi_racer {
+namespace {
+std::string format_shape(const costs::Shape& shape) {
+    if (shape.empty()) return "{}";
+    std::string result = "[";
+    for (std::size_t i = 0; i < shape.size(); ++i) {
+        if (i) result += ",";
+        result += std::to_string(shape[i]);
+    }
+    return result + "]";
+}
+}
+
+costs::Field GroupGuide::evaluate_checked(const costs::Field& request, const char* path) const {
+    auto response = evaluate(request);
+    if (response.shape != request.shape) {
+        throw std::invalid_argument(std::string("group evaluator (") + path + "): expected shape " +
+                                    format_shape(request.shape) + ", got " + format_shape(response.shape));
+    }
+    if (response.values.size() != request.values.size()) {
+        throw std::invalid_argument(std::string("group evaluator (") + path + "): expected " +
+                                    std::to_string(request.values.size()) + " elements, got " +
+                                    std::to_string(response.values.size()));
+    }
+    return response;
+}
+
 StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>& steer,int idx0,
-                              const std::vector<Obstacle>& obs,StageTrace* trace) const {
+                              const std::vector<Obstacle>& obs,StageTrace* trace,const char* evaluation_path) const {
     using namespace costs;
     const auto& p=params;
     const auto& tr=track.data();
@@ -31,8 +58,7 @@ StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>&
     if (group) {
         auto relative=fr.s;
         for (double& s:relative.values) s=track.s_diff(s,group->car_s);
-        auto reference=group->evaluate(relative);
-        if (reference.shape!=shape) throw std::invalid_argument("wrong group reference shape");
+        auto reference=group->evaluate_checked(relative,evaluation_path);
         for (std::size_t i=0;i<lateral.values.size();++i) lateral.values[i]-=reference.values[i];
     }
     auto cost=tracking_cost(lateral,heading,p.w_d,p.w_heading);
