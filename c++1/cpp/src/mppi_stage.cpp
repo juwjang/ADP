@@ -29,6 +29,17 @@ costs::Field GroupGuide::evaluate_checked(const costs::Field& request, const cha
     return response;
 }
 
+costs::ObstacleMargins MPPI::obstacle_margins(const std::vector<Obstacle>& obs) const {
+    auto room=costs::side_room(obs,track.data(),params.bounds_margin);
+    auto margin=[&](Array& widths) {
+        for (double& width:widths)
+            width=std::clamp(width-2.*params.half_width-params.squeeze_slack,
+                             params.squeeze_floor_d,params.obs_margin_d);
+        return costs::Field({obs.size()},std::move(widths));
+    };
+    return {margin(room.right),margin(room.left)};
+}
+
 StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>& steer,int idx0,
                               const std::vector<Obstacle>& obs,StageTrace* trace,const char* evaluation_path) const {
     using namespace costs;
@@ -89,8 +100,8 @@ StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>&
         if (times.size()!=tmax && times.size()!=1) throw std::invalid_argument("time axis cannot broadcast to trajectory");
         return obstacle_gaps(fr.s,fr.d,Field({times.size()},times),obstacles,track,p.half_width,p.half_length);
     };
-    auto add_side=[&](const auto& obstacles,const Gaps& gaps,const Field* signs) {
-        auto targets=side_targets(obstacles,tr,p.half_width,p.obs_margin_d,p.side_pref_extra,p.bounds_margin,signs);
+    auto add_side=[&](const auto& obstacles,const Gaps& gaps,const Field* signs,const ObstacleMargins* margins) {
+        auto targets=side_targets(obstacles,tr,p.half_width,p.obs_margin_d,p.side_pref_extra,p.bounds_margin,signs,margins);
         std::optional<Field> lo,hi;
         if (p.side_pref_clip) {
             lo=right;
@@ -112,12 +123,21 @@ StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>&
     };
     if (!obs.empty()) {
         auto gaps=gaps_for(obs);
-        add("obstacle_cost",obstacle_cost(gaps.ahead,gaps.behind,gaps.gap_d,p.obs_margin_s,p.obs_margin_d,
-                                          p.w_collision,p.w_near,p.obs_inflate));
+        std::optional<ObstacleMargins> margins;
+        auto obstacle_term=[&](const auto& md) {
+            return obstacle_cost(gaps.ahead,gaps.behind,gaps.gap_d,p.obs_margin_s,md,
+                                 p.w_collision,p.w_near,p.obs_inflate);
+        };
+        if (p.margin_squeeze) {
+            margins=obstacle_margins(obs);
+            add("obstacle_cost",obstacle_term(sample_margins(fr.d,obs,*margins)));
+        } else {
+            add("obstacle_cost",obstacle_term(p.obs_margin_d));
+        }
         Array vs;
         for (const auto& o:obs) vs.push_back(o.vs);
         ttc=time_to_collision(gaps.ahead,gaps.gap_d,v,Field({obs.size()},vs),&gaps.behind);
-        if (p.side_pref_w>0. && !p.side_keep) add_side(obs,gaps,nullptr);
+        if (p.side_pref_w>0. && !p.side_keep) add_side(obs,gaps,nullptr,margins ? &*margins : nullptr);
         add("ttc_cost",ttc_cost(ttc,p.ttc_threshold,p.w_ttc));
     }
     if (p.side_pref_w>0. && p.side_keep && !side_memory.empty()) {
@@ -127,7 +147,9 @@ StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>&
             signs.values[remembered.size()]=item.sign;
             remembered.push_back(item.obs);
         }
-        add_side(remembered,gaps_for(remembered),&signs);
+        std::optional<ObstacleMargins> margins;
+        if (p.margin_squeeze) margins=obstacle_margins(remembered);
+        add_side(remembered,gaps_for(remembered),&signs,margins ? &*margins : nullptr);
     }
     if (trace) trace->projection=std::move(fr);
     return {std::move(cost),std::move(ttc)};

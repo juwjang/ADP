@@ -86,6 +86,9 @@ struct MPPIParams {
     double ttc_floor = 0.5;
     double shield_speed = 0.0;
     int speed_step = 1;
+    int margin_squeeze = 0;
+    double squeeze_floor_d = 0.10;
+    double squeeze_slack = 0.04;
 };
 
 }  // namespace mppi_racer

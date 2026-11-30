@@ -64,6 +64,7 @@ public:
     Frenet frenet(const ModelBatch& traj,int idx0) const;
     ModelRollout rollout(State state,double steer_now,const ModelBatch& controls) const;
     void update_side_memory(const std::vector<Obstacle>& obstacles);
+    costs::ObstacleMargins obstacle_margins(const std::vector<Obstacle>& obstacles) const;
     StageResult stage_costs(const ModelBatch& traj,const DenseArray<double,2>& steer,int idx0,
                             const std::vector<Obstacle>& obstacles,StageTrace* trace=nullptr,
                             const char* evaluation_path="candidate costs") const;

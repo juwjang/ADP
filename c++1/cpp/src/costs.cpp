@@ -157,14 +157,36 @@ Gaps obstacle_gaps(const Field& s,const Field& d,const Field& t,const std::vecto
                     column(obs,&Obstacle::d_lo),column(obs,&Obstacle::d_hi),dd,expand_last(d))
     };
 }
+namespace {
+double obstacle_penalty(double a,double b,double d,double ms,double md,double wc,double wn,double inflate) {
+    const double s=maximum(a,b);
+    return (s<ms ? wn*sq(clip(1.-d/md,0.,1.)) : 0.)+wc*((s<inflate)&&(d<inflate));
+}
+}
+
 Field obstacle_cost(const Field& ahead,const Field& behind,const Field& gd,double ms,double md,
                     double wc,double wn,double inflate) {
     auto terms=elementwise([=](double a,double b,double d){
-        const double s=maximum(a,b);
-        return (s<ms ? wn*sq(clip(1.-d/md,0.,1.)) : 0.)+wc*((s<inflate)&&(d<inflate));
+        return obstacle_penalty(a,b,d,ms,md,wc,wn,inflate);
     },ahead,behind,gd);
     return reduce_last(terms,numpy_sum);
 }
+Field obstacle_cost(const Field& ahead,const Field& behind,const Field& gd,double ms,const Field& md,
+                    double wc,double wn,double inflate) {
+    auto terms=elementwise([=](double a,double b,double d,double margin){
+        return obstacle_penalty(a,b,d,ms,margin,wc,wn,inflate);
+    },ahead,behind,gd,md);
+    return reduce_last(terms,numpy_sum);
+}
+
+Field sample_margins(const Field& d,const std::vector<Obstacle>& obs,const ObstacleMargins& margins) {
+    Field center(Shape{obs.size()});
+    for (std::size_t j=0;j<obs.size();++j) center.values[j]=(obs[j].d_lo+obs[j].d_hi)/2.;
+    return elementwise([](double sample,double mid,double right,double left){
+        return sample<mid ? right : left;
+    },expand_last(d),center,margins.right,margins.left);
+}
+
 Field time_to_collision(const Field& ahead,const Field& gd,const Field& v,const Field& vs,const Field* behind) {
     const double inf=std::numeric_limits<double>::infinity();
     auto closing=elementwise(std::minus<double>{},expand_last(v),vs);
@@ -215,7 +237,7 @@ SideRoom side_room(const std::vector<Obstacle>& obs,const Track& tr,double margi
     return room;
 }
 Field side_targets(const std::vector<Obstacle>& obs,const Track& tr,double hw,double md,double extra,
-                   double margin,const Field* sign) {
+                   double margin,const Field* sign,const ObstacleMargins* margins) {
     const Shape shape{obs.size()};
     Field direction(shape),lo(shape),hi(shape);
     auto room=side_room(obs,tr,margin);
@@ -224,6 +246,14 @@ Field side_targets(const std::vector<Obstacle>& obs,const Track& tr,double hw,do
         direction.values[j]=room.left[j]>=room.right[j];
         lo.values[j]=-(tr.d_right[i]-hw-margin);
         hi.values[j]=tr.d_left[i]-hw-margin;
+    }
+    if (margins) {
+        auto target=elementwise([=](double s,double left,double right,double mr,double ml){
+            const double off=hw+(s>0. ? ml : mr)+extra;
+            return s>0. ? left+off : right-off;
+        },sign ? *sign : direction,column(obs,&Obstacle::d_hi),column(obs,&Obstacle::d_lo),
+          margins->right,margins->left);
+        return elementwise(clip,target,lo,hi);
     }
     const double off=hw+md+extra;
     auto target=elementwise([=](double s,double left,double right){return s>0. ? left+off : right-off;},

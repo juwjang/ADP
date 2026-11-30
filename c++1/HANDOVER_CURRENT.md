@@ -1,6 +1,8 @@
 # ADP 담당 A 인수인계 · CPU MPPI C++17
 
-**검토 기준은 2026-11-30의 `이주환@3a9ce7b`이다.** Phase 1의 다섯 수치 모듈을 구현했고 A 독립 시험과 그룹 경계 재생까지 통과했다. 실제 그룹 플래너를 연결하는 5-C2가 다음 단계다. 이번 검토는 별도 Release 빌드로 재현했다. 운영 코드·시험 수정은 0건이다. 경로는 별도 표기가 없으면 ADP 루트 기준이다. 이하 `src/`, `include/`, `test/`, `tools/`는 **`c++1/cpp/` 아래**, Python 함수의 기준은 **`c++1/python_reference/mppi_racer/`**이다.
+**2026-11-30 현재 Phase 2의 A 담당 1–3단계를 완료했다.** A 브랜치 `이주환`의 HEAD는 `f4b4e45`이며, 검증한 `margin_squeeze` 구현·시험 8개 파일과 이 문서는 미커밋 상태다. Phase 1 B `1648c8b`와 결합한 Fresh Release에서 A 178/178, 실제 B 그룹 시험 2/2가 통과했다. 다음 단계는 B의 Phase 2 그룹 개선과 결선해 공동 검증하는 것이다. [검증 결과와 재현 명령](#part-25)
+
+경로는 별도 표기가 없으면 ADP 루트 기준이다. 이하 `src/`, `include/`, `test/`, `tools/`는 **`c++1/cpp/` 아래**, Phase 1 Python 기준은 **`c++1/python_reference/mppi_racer/`**, Phase 2 기준은 **`mppi/phase2/mppi_racer/`**이다.
 
 **읽는 순서** — 통합 담당자는 11–12절과 19–23절, 검증 담당자는 13–17절, 새 세션은 4절과 29–30절부터 읽는다.
 
@@ -12,7 +14,7 @@
 | [2 역할 분담](#part-2) | [12 자료형·소유권](#part-12) | [22 병목과 선행 의존성](#part-22) |
 | [3 시스템 아키텍처](#part-3) | [13 수치 검증 원칙](#part-13) | [23 B와 합의할 사항](#part-23) |
 | [4 개발 환경·실행](#part-4) | [14 단일 벡터](#part-14) | [24 A 독립 후속 작업](#part-24) |
-| [5 저장소 구조](#part-5) | [15 연속 벡터](#part-15) | [25 Phase 2 계획](#part-25) |
+| [5 저장소 구조](#part-5) | [15 연속 벡터](#part-15) | [25 Phase 2 검증 및 재현](#part-25) |
 | [6 Git 기준점](#part-6) | [16 회귀 시험과 시험 목록](#part-16) | [26 최종 성능 검증](#part-26) |
 | [7 커밋 이력](#part-7) | [17 성능과 한계](#part-17) | [27 EL 평가·제출](#part-27) |
 | [8 진행 상태](#part-8) | [18 코드 리뷰](#part-18) | [28 종료·재개](#part-28) |
@@ -92,6 +94,8 @@ PYTHONDONTWRITEBYTECODE=1 NUMBA_CACHE_DIR="$b/pytest-numba" OPENBLAS_NUM_THREADS
 
 ## 6. Git 브랜치 및 기준 커밋
 
+Phase 1 OFF 기준은 A `이주환@f4b4e45fa6e8dec802b5502f3ffcebc5f9e79029`와 B `주성호@1648c8bef7032cfe56c3152f4c86f2842333637b`다. Phase 2 3단계는 같은 B에 A의 미커밋 변경을 빌드했다. 검증한 구현을 식별하는 `git diff -- c++1/cpp | sha256sum` 값은 `2552e03d54d6fc792929f0452792fb961ad6d74db7a1463162f2e590754e8355`다. H1·H2 결선 당시 기준은 A `68f406f`, B `d26fee1`였다. 다음 단락과 7절은 최초 코드 리뷰 당시 기록이다.
+
 `이주환`의 HEAD와 **로컬에 저장된** upstream `origin/이주환`은 모두 `3a9ce7bb034fb9f31cbf87a20c1bb71a947e0850`, ahead/behind는 0/0이다. 실시간 서버 ref 조회나 fetch는 하지 않았다. 분기 기준은 `e2f7cdba51563c6039d60d5ce6d1c95d1143c477`. 검토 시작 시 staged·unstaged·untracked 모두 0개였다. 이번 저장소 산출물은 이 문서 한 개다. 기준에서 HEAD까지 변경 파일은 `c++1/cpp/` 아래에만 있다. `git diff --name-only e2f7cdb..HEAD`로 재확인할 수 있다.
 
 <a id="part-7"></a>
@@ -119,10 +123,11 @@ PYTHONDONTWRITEBYTECODE=1 NUMBA_CACHE_DIR="$b/pytest-numba" OPENBLAS_NUM_THREADS
 |---|---|
 | 구현 완료 | A의 Phase 1 다섯 모듈 및 연결된 `MPPI::step`. `mppi_core` 정적 라이브러리 빌드 성공 |
 | 독립 검증 완료 | 기하·모델·비용·명령·MPPI 상태, 그룹 불필요 경로, 고정 noise/시계 및 자체 seed 재현. 16절의 실제 시험 범위 |
-| 조건부 검증 | 단일 obstacle 및 연속 그룹 ON. B의 결과·응답을 제공하고 A의 요청·후보부터 결과까지 비교 |
-| 미확인·미통합 | 현 작업 트리에는 실제 B GroupPlanner/ROS 노드가 없다. 조회 가능한 `origin/주성호@2b7662c`의 `c++2/`에도 C++ 구현을 확인하지 못했다. B의 별도 로컬 작업 여부는 미확인 |
-| 미검증 | 실제 B의 group_memory, raw 확정부터 /drive 발행까지, C++ Berlin 시뮬 주행, 평가 PC 전체 콜백 40 Hz |
-| 미구현 | A의 C++ Phase 2 적응형 마진. 역사적 Python Phase 2 성적은 C++ 성적으로 사용할 수 없다. |
+| A 회귀 | Phase 1 최적화까지 174건. Phase 2 마진 시험 4건을 추가해 178/178 통과. H1 상태 보존·재투영, H2 공개 헤더 소비자, H3 오류 주입 9건, obstacle·30콜백 그룹 응답 재생 포함 |
+| 실제 그룹 통합 | B `1648c8b`와 현재 A의 `B.ActualStep`·`B.ActualContinuous` 2/2 통과. Phase 2 그룹 개선 결선은 4단계 공동 작업 |
+| B 독립 검증 | B 인계 기록상 raw/merge/cond 7,200콜백, stuck_release 3,600콜백, 그룹 기억 직접 비교 3,150콜백 통과. B 전체 Release 169/169 및 이후 추가 경계 시험 3건 별도 통과. [B 인수인계](https://github.com/juwjang/ADP/blob/d26fee1aea649cf300d3ea3034b80c713c9ddf15/c%2B%2B2/cpp/PHASE1_MODULES.md) |
+| 공동 검증 대기 | ROS에서 트랙 갱신과 raw 후보 전환, 최종 `/drive` 발행, Berlin 주행 및 평가 PC 전체 콜백 40 Hz |
+| A Phase 2 검증 완료 | 적응형 횡 마진 기본 OFF. Phase 1 대비 OFF payload와 ON Python 차등 결과는 [25절](#part-25)에 기록 |
 
 <a id="part-9"></a>
 
@@ -161,6 +166,8 @@ PYTHONDONTWRITEBYTECODE=1 NUMBA_CACHE_DIR="$b/pytest-numba" OPENBLAS_NUM_THREADS
 
 ## 11. 공용 인터페이스 및 실제 시그니처
 
+노드용 진입점은 [runtime.hpp](cpp/include/mppi_racer/runtime.hpp)와 `mppi_core`다. 생성·bind·속도 갱신 예시는 [C++ README](cpp/README.md), B 어댑터 이관은 [21절](#part-21)을 따른다. 아래 표와 시그니처는 기초 계약 및 내부 계산 경계를 설명한다.
+
 네임스페이스는 `mppi_racer`다. `include/mppi_racer/types.hpp`에서 `Array=std::vector<double>`, `Trajectory=std::vector<std::array<double,4>>`이다.
 
 | 자료형 | 실제 필드 순서와 의미 |
@@ -169,7 +176,7 @@ PYTHONDONTWRITEBYTECODE=1 NUMBA_CACHE_DIR="$b/pytest-numba" OPENBLAS_NUM_THREADS
 | State / Control | double x,y,yaw,v (m,rad,m/s) / double steer,accel (rad,m/s²) |
 | Track | double length,spacing, int n, Array s,x,y,vx,d_left,d_right,psi,cos_psi,sin_psi,kappa. 재샘플 표본 |
 | GroupPlan | Array knots_s,knots_d, vector<int> sides, double cost, int n, double car_s. knots_s는 차 기준 거리, sides는 장애물 순서대로 ±1, car_s는 A가 투영 후 설정 |
-| MPPIParams | `params.hpp`의 Python 이름 그대로 83개 int/double 필드. 기본 horizon=30, samples=1024, dt=.05, model_st_substeps=0, grp_plan=0. 연속 벡터는 ST=2, grp_plan=1 등 override 사용. `Parameters.Phase1Dataclass` |
+| MPPIParams | `params.hpp`의 Phase 1의 83개 int/double 필드와 A의 Phase 2 필드 3개(25절). 기본 horizon=30, samples=1024, dt=.05, model_st_substeps=0, grp_plan=0. 연속 벡터는 ST=2, grp_plan=1 등 override 사용. `Parameters.Phase1Dataclass` |
 | MPPIResult | double steer,accel,speed, Trajectory traj, Array steer_plan, double min_ttc, bool shield, double cost |
 | Profile | `interfaces.hpp`의 `std::map<std::string,double>`, 구간별 ms |
 | Command | 해당 이름의 C++ 클래스·공용 구조체는 없다. 아래 내부 free function과 SteeringObserver가 현재 API다. |
@@ -275,6 +282,17 @@ MPPI는 params·u·prev_u·idx·times·RNG·정규분포·측면 기억을 소�
 
 ## 16. 전체 회귀 시험 결과
 
+| 단계 | 검증 결과 | 기존 컨테이너의 임시 빌드 |
+|---|---|---|
+| 환경 복구, `a6ca78d` | A Release 162/162, 6.35초 | `/tmp/adp-a-release-S6jDZt` |
+| H3, `564bf1b`에 반영 | 171/171, 6.82초. PP 스칼라·후보 비용·최종 재평가 각각 shape 오류와 짧은·긴 버퍼를 주입 | `/tmp/adp-h3-release-ATy6jW` |
+| H1·H2, `68f406f`에 반영 | 173/173, 8.79초. `Runtime.PublicConsumer`, `SpeedProfileUpdate.PreservesStateAndReprojectsOnNextCallback` 추가 | `/tmp/adp-h1h2-release-urNrb9` |
+| 같은 A 변경분 + B `d26fee1` | 실제 그룹 `actual_step`·`actual_continuous` 빌드 후 CTest 2/2, 24.22초 | `/tmp/adp-h1h2-integration-Ndxum3/build` |
+| Phase 1 OFF 기준, A `f4b4e45` + B `1648c8b` | A 174/174, 실제 B 그룹 2/2 | `/tmp/adp-off-eNM27s/build` |
+| Phase 2 A 작업 트리 + 같은 B | A 178/178, 실제 B 그룹 2/2. 양쪽 모두 실패 0, skip 0 | `/tmp/adp-phase2verify-Fvn0se/build` |
+
+위 네 차례의 초기 실행도 실패 0, skip 0이다. 마지막 A 빌드의 core 소스 9개 모두 C++17, `-fno-fast-math -ffp-contract=off`를 확인했다. 아래 상세 색인과 측정치는 최초 `3a9ce7b` 리뷰의 162건이다.
+
 기존 빌드와 다른 컨테이너 경로 `/tmp/adp-handover-CVFS3T`에서 GNU 9.5.0으로 configure, build 100% 성공. `CMakeFiles/mppi_core.dir/flags.make` 실측은 `-O3 -DNDEBUG -fno-fast-math -ffp-contract=off -std=c++17`. `ctest -j3 --output-on-failure` **총 162, 통과 162, 실패 0, skip 0, 9.61초**. 최초 실패 없음. 이전 5-C1의 162/162와 건수·판정 일치. 이전 7.32초는 당시 실행 시간이다. 재현 로그는 해당 임시 경로의 config.log, build.log, ctest.log, discovery.json, step.log, continuous.log다.
 
 별도 순수 Python `pytest -q -rs test` 결과는 **119 passed, 1 skipped, 34.60초**. ROS를 source하지 않아 `test_node_publish.py`의 rclpy import에서 skip했다. 세 ROS setup을 읽은 별도 셸에서 그 파일만 실행해 **1 passed, 1.03초**를 확인했다. 이 시험은 fake publisher와 고정 clock으로 비상 정지 시 observer 갱신을 확인한다.
@@ -337,7 +355,7 @@ MPPI는 params·u·prev_u·idx·times·RNG·정규분포·측면 기억을 소�
 
 컨테이너 x86_64, i7-1360P, K=1024/T=30, ST substeps=2. 동일 시험 코드가 입력과 재생 응답을 미리 준비해 30회 워밍업 후 30회씩 3개 시퀀스, 총 90개 일반 step 호출을 측정한다. nearest-rank에서 n=90의 p99가 최댓값이다. 고정 noise·그룹 응답 복사는 포함하고 JSON 파싱·비교·trace 복사, 운영 RNG·실제 그룹 계산, ROS 수신/발행은 제외한다. 이번 표본의 25 ms 초과는 0/90이지만 최대 여유는 약 0.56 ms다. 머신 부하·스케줄링을 통제하지 않아 이전 측정과의 차이를 코드 성능 회귀로 단정할 수 없다.
 
-비용 후보는 코드로 좁힐 수 있다. `model.cpp::st_kernel`은 K×T×substeps 적분과 삼각함수, `mppi.cpp::frenet`은 K×T번 16점 탐색, `costs.cpp::obstacle_gaps/time_to_collision`은 [K,T,M] broadcast·임시 배열·마지막 축 reduction을 수행한다. `mppi_stage.cpp`는 여러 [K,T] 필드와 그룹 상대거리·목표 d, `run_step`은 후보별 비용·가중치 및 평균열 사본을 할당한다. 운영 RNG에는 K×knots×2 정규 난수와 보간 비용이 추가된다. profile은 켜졌을 때만 steady_clock과 map에 6개 구간·total을 기록한다. 이 수치는 구간별 우선 병목 순위를 실측한 결과가 아니다. 할당·RNG·실제 B가 기여하는 비율은 26절에서 측정한다.
+비용 후보는 코드로 좁힐 수 있다. `model.cpp::st_kernel`은 K×T×substeps 적분과 삼각함수, `mppi.cpp::frenet`은 K×T번 16점 탐색, `costs.cpp::obstacle_gaps/time_to_collision`은 [K,T,M] broadcast·임시 배열·마지막 축 reduction을 수행한다. `mppi_stage.cpp`는 여러 [K,T] 필드와 그룹 상대거리·목표 d, `run_step`은 후보별 비용·가중치 및 평균열 사본을 할당한다. 운영 RNG에는 K×knots×2 정규 난수와 보간 비용이 추가된다. profile은 켜졌을 때만 steady_clock과 map에 6개 구간·total을 기록한다. 이 수치는 구간별 우선 병목 순위를 실측한 결과가 아니다. 후속 운영 RNG 측정은 `/tmp/adp-rng-uV0e2W`, 실제 B를 포함한 세부 계측은 `/tmp/adp-detail-q5Rdq3`에 있다. A는 `f4b4e45`에서 `obstacle_gaps`의 [K,T] 경로에 시간별 장애물 예측 재사용을 적용했다. 전후 측정은 `/tmp/adp-gaps-Bp8axN/summary.csv`에 있다. ROS 전체 콜백 측정은 26절의 공동 작업이다.
 
 <a id="part-18"></a>
 
@@ -356,7 +374,7 @@ MPPI는 params·u·prev_u·idx·times·RNG·정규분포·측면 기억을 소�
 
 ## 19. 발견한 문제와 기술적 위험
 
-**Critical 0 · High 3 · Medium 5 · Low 2.** 아래 ID 기준으로 센다. High는 5-C2 전에 다룰 통합 위험이다. M1·M2는 같은 입력을 두 구현에 실행해 확인한 동작 차이다. 나머지는 코드로 확인한 전제·시험 공백 또는 조건부 위험이다. 이번 검토에서 수정을 적용한 건은 없다.
+**최초 리뷰 당시** Critical 0 · High 3 · Medium 5 · Low 2. 아래 ID 기준으로 센다. High는 5-C2 전에 다룰 통합 위험이다. M1·M2는 같은 입력을 두 구현에 실행해 확인한 동작 차이다. 나머지는 코드로 확인한 전제·시험 공백 또는 조건부 위험이다. 아래 표는 최초 발견 기록이다. 이후 H3는 응답을 읽기 전 shape·실제 원소 수 검증으로 닫았고, H1·H2의 A 구현과 회귀도 완료했다. M3의 부분 갱신 위험은 남아 있다. 최종 evaluator 예외 시에는 이미 u·prev_u까지 갱신될 수 있다.
 
 | ID · 분류 | 파일·위치 및 조건 | 영향·검증 근거 | 권장 조치와 시점 |
 |---|---|---|---|
@@ -383,23 +401,27 @@ MPPI는 params·u·prev_u·idx·times·RNG·정규분포·측면 기억을 소�
 
 공용 계약은 `mppi_contract` INTERFACE 타깃이다. 상위 빌드에서 `add_subdirectory(<ADP>/c++1/cpp <binary-dir>)` 후 B의 그룹 구현은 `target_link_libraries(<b-target> PRIVATE mppi_contract)`, 실제 A 수치 구현을 호출하는 결선 타깃은 `mppi_core`를 링크한다. core가 계약을 PUBLIC으로 전달하며 Eigen은 PRIVATE다. GoogleTest·nlohmann/json·Python은 BUILD_TESTING 쪽이다. 패키지 설치/export 또는 ROS ament용 factory는 현재 CMake에 없다. 별도 소비자 프로젝트에서 BUILD_TESTING=OFF 구성을 선택할 수 있다.
 
-B는 `mppi_racer/interfaces.hpp`로 GroupPlanner 파생 클래스를 정의하고 optional plan과 clear_memory를 구현할 수 있다. 실제 결선은 11절의 내부 MPPI·GroupEvaluator가 필요하다. 스택이 유지되는 동안 한 번 bind하며, 그룹 ON+관측 시마다 plan을 호출한다. 이전에 그룹을 사용했고 옵션이 ON인 상태에서 관측이 비면 clear_memory를 호출한다. 빈 관측이 계속되면 반복 호출될 수 있다. A 측면 기억은 별도 시계·TTL로 관리한다. `GroupGuide`나 Python 응답 재생기를 B 운영 코드로 가져가지 않는다.
+노드는 `mppi_racer/runtime.hpp`를 포함한다. `make_planner`로 생성하고 `bind_group_planner`를 한 번 호출한다. `step`, `current_idx`, `speed_profile`, 읽기 전용 Track 및 `locate/project/s_diff`, SteeringObserver의 `estimate/command/target_angle`, `predict_state/lowpass/speed_command/costs::shield_command`를 사용한다.
+
+B의 `adapter/group_evaluator.hpp`는 `costs.hpp`를 `mppi_racer/group_field.hpp`로, `adapter/escape_track.hpp`는 `track.hpp`를 `mppi_racer/track_geometry.hpp`로 교체한다. 임시 복사본에서 두 변경만으로 A의 공개 include 경로를 사용해 컴파일했다. B는 어댑터 타깃의 INTERFACE에서 A의 `src/`를 제거하고 내부 헤더를 사용하는 시험 타깃에만 PRIVATE로 지정한다.
 
 <a id="part-22"></a>
 
-## 22. 개발 병목과 선행 의존성
+## 22. B 노드 결선과 소유권
 
-A의 수치 코드 재작성은 5-C2 진입 요건이 아니다. 현재 병목은 **B의 실제 플래너·보간기와 상태 소유자가 같은 빌드에서 준비되는 것**이다. 받아야 할 산출물은 확인 가능한 B 커밋, 연결할 CMake target, GroupPlanner 객체 생성 방법, 실패/빈 결과 계약, 관측과 트랙 갱신 계약이다. 이를 갖추면 ROS 없이 먼저 실제 B로 obstacle·continuous를 돌릴 수 있다. raw 확정/병합과 최종 발행·정지 해소는 이후 실제 노드·토픽 또는 기록 메시지가 필요하다.
+노드가 고정 주소의 TrackGeometry, B GroupPlanner, MPPI 순서로 생성하고 콜백 종료 후 역순으로 파괴한다. B 그룹은 `const Track&`를 보관하고 escape projector는 geometry를 참조 캡처한다. 둘 다 속도 배열의 원소 포인터를 캐시하지 않는다. B는 waypoint 적용 순서를 보장하고 적용 구간을 제어·tracked·raw 콜백과 직렬화한다. 속도 변경 후 이전 vx 원소 포인터와 iterator는 폐기한다.
 
 <a id="part-23"></a>
 
-## 23. 담당 B와 합의할 사항
+## 23. 공동 인수시험과 남은 정책
 
-1. 트랙/플래너/MPPI의 단일 소유 노드와 수명, callback 직렬화, waypoint 갱신 시 idx와 warm start·RNG·B 기억·raw confirmer 유지 규칙을 합의한다. Python이 vx만 바뀐 때 추적 인덱스를 지우는 경로를 시험에 넣는다.
-2. plan에는 차의 절대 s·d·속도, 원래 순서의 M개 관측을 준다. knot는 차 기준 상대 s, sides는 +1 왼쪽/−1 오른쪽. empty·nullopt·불가해, clear 반복, scalar와 batch의 shape/길이 및 랩 경계에서 보간이 일치해야 한다.
-3. speed_profile, 현재 idx, 투영을 B가 읽을 안정된 API와 CMake 패키징을 결정한다. Command helper·SteeringObserver를 노드에 공급하는 헤더/어댑터 범위도 여기에 포함한다. 본 문서의 제안은 공용 헤더 변경 승인이 아니다.
-4. B publish는 **실제 발행한 조향**으로 observer.command를 호출한다. `node.py:196 publish`는 비상 정지 발행도 처리한다. ROS stamp와 monotonic clock, 누적 shift와 예측 dt, 내부 speed와 최종 명령, 비유한 출력/예외 시 발행 정책을 구분한다.
-5. 5-C2 판정은 동일 관측으로 group knots·sides·cost·n·car_s와 B 기억 스냅샷을 비교한 뒤 A 중간 배열·명령을 비교한다. 5-C1 재생 시험도 대조군으로 보존한다. 실제 B를 연결한 후의 차이는 첫 어긋난 콜백/필드/인덱스로 보고한다.
+그룹 기억과 raw 후보가 있는 상태에서 다음 순서로 확인한다.
+
+1. **Waypoint** — B가 중복 끝점을 제거하고 좌표·폭·순서가 같은 경로인지 확인한다. `track.prepare_speed_profile(vx)`로 준비하고 직렬화 구간에서 `planner->apply_speed_profile(std::move(next))`가 성공하면 갱신 번호를 올린다. 실패 시 트랙·idx·번호는 유지한다. 성공 시 geometry와 Track 주소, u·prev_u·RNG·A 측면 기억·B 그룹 기억·bind 상태를 유지하고 idx만 비운다.
+2. **제어** — 현재 위치에서 다시 투영하여 새 idx와 속도 프로파일을 사용한다. 그룹은 기존 bind로 호출하며, 빈 관측이면 기존 clear_memory 규칙을 따른다. 최종 발행 조향은 observer.command에 기록한다.
+3. **Raw** — 다음 raw 콜백에서 갱신 번호 차이를 확인해 RawConfirmer를 재생성한다. 해당 센서 프레임을 한 번 update한 뒤 confirmed와 published를 병합한다.
+
+A 단위 시험은 속도 적용·재투영을 확인했다. 위 세 ROS 콜백의 연속 검증, 경로 형상 변경, step 예외·비유한 제어 출력의 정지·복구 정책은 후속 작업이다.
 
 <a id="part-24"></a>
 
@@ -408,22 +430,38 @@ A의 수치 코드 재작성은 5-C2 진입 요건이 아니다. 현재 병목�
 | 독립 작업 | 다음 작업에서 남길 증거 |
 |---|---|
 | 실제 Berlin 트랙 검증 | 동일 waypoint 입력을 SciPy/C++에 주고 위치·곡률·투영·랩 경계 및 PP를 비교. 맵 좌표·구간별 특례 없이 최대오차 위치 기록 |
-| 운영 RNG 벤치마크 | fixed noise 해제, seed·분포·후보 0·시퀀스 재현, 다양한 M·K에서 충분히 긴 시간 분포 기록. NumPy seed 동일성은 전제하지 않는다. |
+| 운영 RNG 벤치마크 완료 | Phase 1의 실제 B 측정·세부 계측 및 최적화 전후 비교 경로는 17절. 평가 PC에서의 전체 콜백 측정은 26절 |
 | 메모리·수명 안정성 | 반복 생성/파괴·트랙 갱신·오류 반환을 별도 빌드에서 ASan/UBSan, peak RSS 및 장시간 할당으로 측정 |
 | 독립 폐루프 | 기존 StepPlant에 더해 여러 reference 속도·관측 변화, 실제 lag·가속 제한, 운영 RNG 시나리오에서 이탈·정지·충돌 지표 기록 |
-| Phase 2 사전 설계 | OFF 비트 비교 대상과 좌우별 기준 사례 설계, 83개 Phase 1 필드에 대한 신규 계약 별도 제안. B 그룹 탐색을 중복 구현하지 않는다. |
+| Phase 2 A 독립 검증 완료 | OFF 기준 수집, 마진 이식, OFF·ON 비교와 회귀 결과는 25절 |
 
 <a id="part-25"></a>
 
-## 25. Phase 2 구현 계획
+## 25. Phase 2 단계별 결과와 재현
 
-선행 조건은 Phase 1 실제 A/B 경계 기준선 확보다. Python 대상은 `mppi/phase2/mppi_racer/{mppi,costs,group_plan}.py`. 기존 162시험과 Phase 1 네 벡터를 보존한다.
+| 단계 | 담당·상태 | 산출물 또는 인수 조건 |
+|---|---|---|
+| 1. Phase 1 OFF 기준 고정 | A 완료 | 6절의 고정 A/B를 빌드해 같은 입력으로 두 번 수집. 기준 payload와 수집·비교 도구는 `/tmp/adp-off-eNM27s` |
+| 2. 적응형 횡 마진 이식 | A 구현 완료·미커밋 | `MPPIParams` 기본값은 `margin_squeeze=0`, `squeeze_floor_d=0.10`, `squeeze_slack=0.04`. ON에서만 생성자가 `0 < squeeze_floor_d <= obs_margin_d` 검사 |
+| 3. A 단독 검증 | 완료 | 아래 OFF·ON 비교 및 16절의 Fresh Release 회귀 |
+| 4. B 그룹 개선 결선 | 공동·다음 단계 | 병합·램프·인접 쌍 비용을 켜는 설정을 명시하고 실제 B와 연속 시험. 강제 통로·대칭·랩·clip 상호작용과 최종 명령 비교 |
+| 5. Berlin 평가 | 공동·예정 | 동일 주행 조건에서 성적과 ROS 수신부터 최종 `/drive` 발행까지의 콜백 시간 비교 |
 
-1. A/B가 신규 params 형식과 OFF 기준 빌드·fixed input을 합의한다. A의 margin_squeeze=0, squeeze_floor_d=.10, squeeze_slack=.04. B의 grp_merge=0, grp_ramp_k=0, grp_pair_w=0.0이 소스 기본값이다.
-2. A는 `MPPI.__init__, _obstacle_margins, _stage_costs` 및 비용 인터페이스를 옮긴다. ON일 때 `0<floor<=obs_margin_d`. 각 통로 margin은 `clip(room−2*half_width−slack,floor,obs_margin_d)`. 반환 순서는 **오른쪽, 왼쪽**. 후보 d가 장애물 중심 d보다 **작으면 오른쪽**, 등호부터 왼쪽이다. `obstacle_cost`에 [K,T,M]으로 방송 가능한 근접 마진, `side_targets`에는 회피 방향별 마진을 준다. 기억된 상자 경로도 포함한다. 충돌·TTC 판정과 벽 마진을 바꾸지 않는다.
-3. B는 `GroupPlanner._evaluate`의 같은 쪽 연속 목표 병합, 램프 전이 유효곡률, 인접 쌍 비용을 각각 검증한다. MPPI 그룹 생성/결선에서 세 인자를 전달하는 계약은 공동 작업이다. 기존 grp_clip·grp_clearance와 새 스위치를 별도로 유지한다.
-4. OFF는 **동일 플랫폼·컴파일러·연산 순서·초기 상태·noise·시계·기존 설정**에서 Phase 1 C++과 Phase 2 C++의 후보·비용·가중치·그룹 기억·평균열·궤적·TTC·shield·최종 명령의 바이트를 비교한다. 각 필드의 실데이터를 비교하며 vector 객체 포인터·패딩을 직렬화하지 않는다. 언어 간 비교에는 13절 허용식을 적용한다.
-5. ON은 `mppi/phase2/test/test_margin_squeeze.py, test_group_merge.py, test_group_pair.py, test_combo.py`와 별도 Python 기준을 사용한다. floor·여유 충분·중심 등호·빈 관측·side memory, 강제 통로·대칭·랩·clip 상호작용을 비교한 뒤 실제 B로 공동 연속 시험을 한다. 설정 Y는 실험 override이며 소스 기본값이 아니다. 소표본 주행 결과 해석은 `docs/handover/phase2/PHASE2.md`를 따른다.
+**OFF.** `collect.py`로 새 출력에 수집하고 `compare.py`로 기준의 스키마와 실제 payload를 비교했다. A-replay와 actual-B 각각 clear 1, obstacle 1, 같은 플래너를 유지한 continuous 30프레임이다. A-replay 3,305필드와 actual-B 3,401필드를 합친 **64프레임·6,706필드·242,016,284바이트가 전부 일치**했다. 후보 TTC 배열과 반환 `min_ttc`를 포함한다. 프레임 이름·스키마·payload의 SHA-256은 `d816f04a5c0a63d168478b2474bcbfd910b9f24eb2692d9b2d5c0d70fda1b62a`다. 동결 JSON 3개와 생성한 참조 파일 3개도 기준 해시와 일치했다.
+
+**ON.** `MPPI::obstacle_margins`는 `side_room`에서 얻은 각 통로에 `clip(room - 2*half_width - squeeze_slack, squeeze_floor_d, obs_margin_d)`를 적용한다. `costs::sample_margins`는 후보 d가 장애물 중심보다 작으면 오른쪽, 등호부터 왼쪽 값을 고른다. `costs::side_targets`는 선택한 방향의 마진을 사용한다. `side_keep`에서는 기억된 장애물·방향으로 목표를 계산한다.
+
+`mppi/phase2` Python과 C++에 같은 상태·관측·조향·시각·고정 noise를 주었다(`K=8`, `T=4`, noise seed 2026, `grp_plan=0`). 충분한 여유, 왼쪽 통로, 오른쪽 통로, slack 0.04와 0.12에서의 하한, 빈 관측, 관측 소실까지의 측면 기억을 시험했다. 비대칭 통로에서 중심의 1 ULP 직전·등호·직후는 오른쪽·왼쪽·왼쪽이었고, 기억 시험에서는 통로 여유가 역전되고 관측이 사라진 뒤에도 방향 +1과 목표 0.965 m가 유지됐다.
+
+7개 시나리오·9콜백에서 좌우·후보 마진, 근접 비용, 측면 목표, stage 비용, 고정 noise step의 제어·궤적·TTC·shield를 대조했다. 261필드·3,046개 스칼라의 유한값 최대 절대 오차는 모든 사례에서 0이었다. 13절 허용식을 적용했고 최초 불일치는 없었다. 동일 후보 궤적에서 ON/OFF의 충돌 판정, TTC, 경계 비용과 벽 접촉 비용도 양 언어에서 각각 일치했다.
+
+**재현.** WSL에서 아래 명령을 실행하면 컨테이너에 새 임시 디렉터리를 만들고 Release 빌드부터 다시 수행한다. 검증 당시 A 작업 트리와 위 두 임시 경로가 필요하다. A core 9개 소스는 `-std=c++17`, B 그룹 소스는 `-std=gnu++17`이며 양쪽 모두 `-O3 -DNDEBUG -fno-fast-math -ffp-contract=off`를 확인했다.
+
+```bash
+docker exec -u misys adp_cpp_dev bash /tmp/adp-phase2verify-Fvn0se/reproduce.sh
+```
+
+결과 경로는 `/tmp/adp-phase2verify-Fvn0se`다. WSL에서 `off-result.txt`, `on-result.txt`, `audit.log`, `a.log`, `b.log`를 읽을 수 있다. ON 재현 입력은 `on-input.json`, 양쪽 출력은 `python.json`과 `cpp.json`이다. 기존 컨테이너의 같은 경로 아래 `candidate/`에 새 OFF payload가 있다.
 
 <a id="part-26"></a>
 
@@ -461,15 +499,17 @@ ros2 pkg prefix f110_msgs
 
 ## 29. 남은 작업 우선순위
 
-- [ ] **P0 공동** B의 실제 커밋과 CMake target 수령. H1–H3의 수명·경로 교체·읽기 API·배치 응답 계약 결정.
-- [ ] **P0 5-C2** 실제 B로 group plan과 기억, dref부터 단일/30콜백 결과까지 비교. 재생 대역 시험과 운영 연결 시험을 모두 유지.
+- [x] **A** H3 검증과 H2 공개 API·H1 동일 경로 속도 갱신 커밋. Fresh Release 173/173.
+- [x] **A/B** 실제 B 그룹 단일 스텝·30콜백 시험 재실행, 2/2 통과.
+- [ ] **P0 B/공동** 공개 어댑터 이관, 노드 소유권·콜백 직렬화·갱신 번호 구현 후 23절 실행.
 - [ ] **P1 B/공동** raw 후보 병합과 TTL·정지 해소·shield 해제·observer publish·stale pose·clock jitter 및 ROS 최종 명령 비교.
-- [ ] **P1 A** 예외와 동적 설정 계약 결정, 검토 ID별 회귀 설계. Berlin·운영 RNG·장시간 메모리 측정.
+- [ ] **P1 A** 예외와 동적 설정 계약 결정, 검토 ID별 회귀 설계. Berlin 트랙 기하 검증과 장시간 메모리 측정.
 - [ ] **P1 공동** 평가 환경 전체 콜백 지연 측정 및 실제 주행. 5-C1 통과를 완료 근거로 대체하지 않는다.
-- [ ] **후속** Phase 1 기준점 고정 후 Phase 2 OFF 바이트 및 ON 개별·통합 검증. 최종 이미지와 제출물 재현 확인.
+- [x] **A** Phase 2 1–3단계 완료. 기준선 고정, 기본 OFF 이식, OFF 바이트 동일성·ON Python 동등성·전체 회귀 확인.
+- [ ] **공동** 4단계 B 그룹 개선 결선·연속 검증 후 5단계 Berlin 주행·ROS 전체 콜백 비교. 최종 이미지와 제출물 재현 확인.
 
 <a id="part-30"></a>
 
 ## 30. 새로운 ChatGPT/Codex 세션용 재개 프롬프트
 
-> ADP 담당 A 인계를 이어간다. 먼저 c++1/HANDOVER_CURRENT.md와 c++1/cpp/README.md를 읽고 WSL 경로, 브랜치, HEAD, 작업 트리, adp_cpp_dev의 bind mount를 확인하라. 이 문서의 기준은 3a9ce7b이다. 현재 HEAD가 다르면 변경분부터 대조하라. A Phase 1은 5-C1까지, 162 CTest와 조건부 30콜백까지 통과했다. B의 실제 커밋·필요 헤더·타깃과 트랙/그룹 객체 수명, speed_profile·idx·dref 계약을 확인하고 19절 발견 사항을 검토하라. 실제 B를 받았으면 5-C2의 실제 plan·기억부터 비교하고, 받지 못했으면 24절에서 승인받은 독립 작업만 수행하라. 수치 허용식·원본 Python·기존 벡터·race_stack을 보존하고, B 로직을 임의로 만들거나 Phase 2 변경을 섞지 마라. 작업 범위를 먼저 확인하고 결과를 구현/독립 검증/조건부 검증/미검증으로 보고하라. 별도 요청 없는 commit·push는 하지 마라.
+> 6절의 Phase 1 기준 A f4b4e45와 B 1648c8b, 현재 HEAD와 작업 트리를 확인하라. A의 미커밋 margin_squeeze 구현·시험 8개 파일과 인수인계 문서를 보존하라. Phase 2 1–3단계의 회귀 기준은 A 178/178, 실제 Phase 1 B 그룹 2/2다. 25절에서 OFF 기준·ON 입력·재현 명령을 확인하라. 다음 공동 작업은 B의 Phase 2 그룹 개선 커밋과 ON 설정을 기록하고 A와 결선하는 4단계다. 노드 인수시험은 21–23절, Berlin 주행·전체 콜백 평가는 26절을 따른다. 수치 허용식·Python 원본·동결 벡터를 보존하고 staging·commit·push는 이주환이 수행한다.

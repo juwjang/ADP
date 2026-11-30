@@ -288,6 +288,93 @@ TEST(MPPIInternal, SideMemoryPythonSequence) {
 TEST(MPPIInternal, StageComponentsAndGroupInput) { Errors e; check_stage("group",e); }
 TEST(MPPIInternal, TerminalOnlyScalesFinalTracking) { Errors e; check_stage("empty",e); }
 TEST(MPPIInternal, SideMaskAndTrackingSubtraction) { Errors e; check_stage("multi",e); check_stage("memory",e); }
+TEST(MarginSqueeze, ConstructorValidatesFloorOnlyWhenEnabled) {
+    MPPIParams p;
+    for (double floor : {0., -.1, .5, double(NAN)}) {
+        p.squeeze_floor_d=floor;
+        p.margin_squeeze=0;
+        EXPECT_NO_THROW((MPPI(track(),p)));
+        p.margin_squeeze=1;
+        EXPECT_THROW((MPPI(track(),p)),std::invalid_argument);
+    }
+    p.squeeze_floor_d=p.obs_margin_d;
+    EXPECT_NO_THROW((MPPI(track(),p)));
+}
+
+TEST(MarginSqueeze, WideCorridorKeepsBothTargets) {
+    MPPIParams p; p.margin_squeeze=1; p.obs_margin_d=.4;
+    MPPI m(track(),p);
+    std::vector<Obstacle> obs{{5.,5.3,-.15,.15,0.,0.}};
+    auto margins=m.obstacle_margins(obs);
+    EXPECT_EQ(margins.right.values,Array{.4});
+    EXPECT_EQ(margins.left.values,Array{.4});
+    for (double sign : {-1.,1.}) {
+        Field direction(sign);
+        auto fixed=costs::side_targets(obs,track().data(),p.half_width,.4,.15,p.bounds_margin,&direction);
+        auto adaptive=costs::side_targets(obs,track().data(),p.half_width,.4,.15,p.bounds_margin,&direction,&margins);
+        EXPECT_EQ(adaptive.values,fixed.values);
+    }
+}
+
+TEST(MarginSqueeze, PerObstacleFloorSlackAndCenterTie) {
+    TrackGeometry tr({0,4,4,0},{0,0,4,4},Array(4,3.),Array(4,1.03),Array(4,.762));
+    MPPIParams p; p.margin_squeeze=1; p.obs_margin_d=.4;
+    std::vector<Obstacle> obs{{5.,5.3,-.15,.15,0.,0.},{7.,7.3,-.8,.8,0.,0.}};
+    MPPI m(tr,p);
+    auto margins=m.obstacle_margins(obs);
+    same(margins.right.values.at(0),.162); same(margins.left.values.at(0),.4);
+    same(margins.right.values.at(1),.1); same(margins.left.values.at(1),.1);
+    auto selected=costs::sample_margins(Field({2,2},{-.2,0.,.2,-.2}),obs,margins);
+    ASSERT_EQ(selected.shape,(Shape{2,2,2}));
+    const Array expected{.162,.1,.4,.1,.4,.1,.162,.1};
+    for (std::size_t i=0;i<expected.size();++i) same(selected.values.at(i),expected[i]);
+    p.squeeze_slack=.08;
+    same(MPPI(tr,p).obstacle_margins(obs).right.values.at(0),.122);
+    auto empty=costs::sample_margins(Field(Shape{2,2}),{},m.obstacle_margins({}));
+    EXPECT_EQ(empty.shape,(Shape{2,2,0})); EXPECT_TRUE(empty.values.empty());
+}
+
+TEST(MarginSqueeze, LiveCostAndRememberedDirection) {
+    TrackGeometry tr({0,4,4,0},{0,0,4,4},Array(4,3.),Array(4,1.03),Array(4,.762));
+    MPPIParams p; p.margin_squeeze=1; p.obs_margin_d=.6; p.horizon=1;
+    p.side_pref_w=10.; p.side_pref_extra=0.;
+    const auto& data=tr.data();
+    ModelBatch path({1,2,4});
+    const int idx=8;
+    for (std::size_t t=0;t<2;++t) {
+        path.at({0,t,0})=data.x[idx]+.39*data.sin_psi[idx];
+        path.at({0,t,1})=data.y[idx]-.39*data.cos_psi[idx];
+        path.at({0,t,2})=data.psi[idx];
+    }
+    DenseArray<double,2> steer({1,1});
+    const auto pos=tr.project(path.at({0,1,0}),path.at({0,1,1}),idx);
+    const std::vector<Obstacle> obs{{pos.s+.3,pos.s+.6,-.15,.15,0.,0.}};
+    MPPI live(tr,p);
+    StageTrace trace;
+    const auto live_stage=live.stage_costs(path,steer,idx,obs,&trace);
+    auto off=p;
+    off.margin_squeeze=0;
+    off.squeeze_slack=10.;
+    StageTrace off_trace;
+    auto fixed=MPPI(tr,off).stage_costs(path,steer,idx,obs,&off_trace);
+    EXPECT_EQ(live_stage.ttc.values,fixed.ttc.values);
+    EXPECT_EQ(trace.terms.at("bounds_cost").values,off_trace.terms.at("bounds_cost").values);
+    const double gap=-.15-pos.d-p.half_width;
+    ASSERT_GT(gap,0.); ASSERT_LT(gap,.162);
+    same(off_trace.terms.at("obstacle_cost").values[0],p.w_near*std::pow(1.-gap/.6,2));
+    same(trace.terms.at("obstacle_cost").values[0],p.w_near*std::pow(1.-gap/.162,2));
+    same(trace.terms.at("side_raw").values[0],p.side_pref_w*std::pow(pos.d-(.15+p.half_width+.43),2));
+
+    p.side_keep=1;
+    MPPI remembered(tr,p);
+    auto empty=remembered.stage_costs(path,steer,idx,{},&trace);
+    EXPECT_FALSE(trace.terms.count("side_raw")); same(empty.ttc.values[0],INFINITY);
+    remembered.side_memory.push_back({obs[0],-1.,0.});
+    auto only_memory=remembered.stage_costs(path,steer,idx,{},&trace);
+    EXPECT_FALSE(trace.terms.count("obstacle_cost")); same(only_memory.ttc.values[0],INFINITY);
+    same(trace.terms.at("side_raw").values[0],p.side_pref_w*std::pow(pos.d-(-.15-p.half_width-.162),2));
+}
+
 TEST(MPPIInternal, EmptySingleMultipleObstacles) { Errors e; for (auto s:{"empty","single","multi"}) check_stage(s,e); }
 TEST(MPPIInternal, SingletonAxes) {
     auto p=options(); p.horizon=p.samples=1; MPPI m(track(),p);

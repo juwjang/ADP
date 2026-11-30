@@ -18,6 +18,8 @@ Gaps obstacle_gaps(const Field& s, const Field& d, const Field& t, const std::ve
                    const TrackGeometry& track, double half_width, double half_length);
 Field obstacle_cost(const Field& ahead, const Field& behind, const Field& gap_d, double margin_s,
                     double margin_d, double w_collision, double w_near, double inflate=0.);
+Field obstacle_cost(const Field& ahead, const Field& behind, const Field& gap_d, double margin_s,
+                    const Field& margin_d, double w_collision, double w_near, double inflate=0.);
 Field time_to_collision(const Field& ahead, const Field& gap_d, const Field& v, const Field& obstacle_vs,
                         const Field* behind=nullptr);
 Field ttc_cost(const Field& ttc, double threshold, double w);
@@ -25,8 +27,11 @@ Array smoothness_cost(const ModelBatch& controls, Control prev_u, double w_dstee
 double shield_speed(double speed_cmd, double min_ttc, double ttc_floor, double safe_speed);
 struct SideRoom { Array left, right; };
 SideRoom side_room(const std::vector<Obstacle>& obstacles, const Track& track, double bounds_margin);
+struct ObstacleMargins { Field right, left; };
+Field sample_margins(const Field& d, const std::vector<Obstacle>& obstacles, const ObstacleMargins& margins);
 Field side_targets(const std::vector<Obstacle>& obstacles, const Track& track, double half_width,
-                   double margin_d, double extra, double bounds_margin, const Field* sign=nullptr);
+                   double margin_d, double extra, double bounds_margin, const Field* sign=nullptr,
+                   const ObstacleMargins* margins=nullptr);
 struct SidePreference { Field cost; Shape mask_shape; std::vector<bool> has; };
 SidePreference side_pref_cost(const Field& ahead, const Field& behind, const Field& d, const Array& targets,
                              double window, double w, const Field* lo=nullptr, const Field* hi=nullptr);
