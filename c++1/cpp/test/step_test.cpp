@@ -1,3 +1,4 @@
+#include "group_replay.hpp"
 #include "mppi.hpp"
 #include "command.hpp"
 #include "numeric.hpp"
@@ -64,16 +65,7 @@ MPPIParams params(const Json& j) {
 #include "load_phase1_params.inc"
     return p;
 }
-struct ReplayPlanner : GroupPlanner {
-    std::optional<GroupPlan> recorded;
-    int calls=0, clears=0;
-    double observed_s=0., observed_d=0., observed_v=0.;
-    std::vector<Obstacle> observed_obstacles;
-    std::optional<GroupPlan> plan(double s,double d,double v,const std::vector<Obstacle>& obs) override {
-        ++calls; observed_s=s; observed_d=d; observed_v=v; observed_obstacles=obs; return recorded;
-    }
-    void clear_memory() override {++clears;}
-};
+using test::ReplayPlanner;
 void vector_step(const std::string& name) {
     const auto j=vectors::load(std::filesystem::path(VECTOR_DIR)/(name+".json"));
     const auto extra=vectors::load(STEP_FIXTURE).at(name);

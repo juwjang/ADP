@@ -133,4 +133,23 @@ if(BUILD_TESTING)
     target_compile_definitions(step_tests PRIVATE STEP_FIXTURE="${step_fixture}" VECTOR_DIR="${vectors_dir}")
     target_compile_options(step_tests PRIVATE -fno-fast-math -ffp-contract=off)
     gtest_discover_tests(step_tests)
+
+    set(continuous_fixture "${CMAKE_CURRENT_BINARY_DIR}/continuous_reference.json")
+    set(continuous_generator "${CMAKE_CURRENT_SOURCE_DIR}/tools/continuous_reference.py")
+    set(continuous_vector "${vectors_dir}/continuous.json")
+    add_custom_command(OUTPUT "${continuous_fixture}" "${CMAKE_CURRENT_BINARY_DIR}/continuous_reference.bin"
+        COMMAND "${CMAKE_COMMAND}" -E env "OPENBLAS_NUM_THREADS=1"
+                "NUMBA_CACHE_DIR=${CMAKE_CURRENT_BINARY_DIR}/numba_cache"
+                "${Python3_EXECUTABLE}" -B "${continuous_generator}" "${continuous_vector}" "${continuous_fixture}"
+        DEPENDS "${continuous_generator}" "${continuous_vector}" "${py_ref}/mppi_racer/mppi.py"
+                "${py_ref}/mppi_racer/track.py" "${py_ref}/mppi_racer/model.py"
+                "${py_ref}/mppi_racer/costs.py" "${py_ref}/mppi_racer/group_plan.py" VERBATIM)
+    add_executable(continuous_tests test/continuous_test.cpp test/vector_io.cpp "${continuous_fixture}")
+    add_dependencies(continuous_tests mppi_internal_tests)
+    target_include_directories(continuous_tests PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}")
+    target_link_libraries(continuous_tests PRIVATE mppi_core GTest::gtest_main nlohmann_json::nlohmann_json)
+    target_compile_definitions(continuous_tests PRIVATE CONTINUOUS_FIXTURE="${continuous_fixture}"
+        CONTINUOUS_VECTOR="${continuous_vector}")
+    target_compile_options(continuous_tests PRIVATE -fno-fast-math -ffp-contract=off)
+    gtest_discover_tests(continuous_tests)
 endif()

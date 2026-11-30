@@ -213,7 +213,37 @@ F1Tenth Gym, ROS 노드, 실제 플랫폼의 40 Hz 검증은 별도다.
 
 StepVector는 handover의 noise만 샘플 경계에 주입한다. obstacle의 B 결과와 PP/비용 dref
 질의·응답만 Python 참조에서 재생하고, 후보와 최종 궤적은 C++가 계산한다. final_command는
-벡터 생성기의 고정 lookahead, gain, alpha 조건만 재현한다. 5-C는 실제 B 구현 및
-continuous.json의 30콜백 입력·기억·출력 비교를 담당한다.
+벡터 생성기의 고정 lookahead, gain, alpha 조건만 재현한다. 5-C1은 연속 콜백을 재생하고, 5-C2에서 실제 B 구현을 연결한다.
 재현은 Release 빌드 후 `ctest --test-dir "$build_dir" --output-on-failure`,
 벡터별 오차는 `"$build_dir/step_tests" --gtest_filter='StepVector.*'`를 사용한다.
+
+## Phase 1 연속 콜백 (5-C1)
+
+`Continuous.ThirtyCallbacks`는 `docs/handover/tools/make_vectors.py`의 `run_continuous`와
+같이 한 MPPI 객체를 30회 호출한다. 원본 JSON의 83개 파라미터, 차량 상태, 확정 장애물,
+최종 샘플 noise를 사용한다. 0부터 센 콜백 번호 i에서 시각은 `i * .025`초,
+shift는 `i > 0 && i % 2 == 0`, steer_now는 0이다. 모델 dt는 0.05초다.
+주입을 해제한 뒤 새 동일 seed C++ 객체의 첫 noise와 비교한다.
+
+원본의 prev_u, next_prev_u, mean_controls, projection_index, trajectory, steer, accel, cost,
+min_ttc, shield가 콜백별 판정 기준이다. `tools/continuous_reference.py`는 빌드 디렉터리에만
+JSON 목차와 float64 배열 파일을 생성한다. 같은 Phase 1 Python 객체를 이어서 실행하면서 후보,
+후보별 투영·비용·TTC·가중치, 조향 이력·내부 속도와 그룹 경계의 질의·응답을 기록한다.
+원본의 `numba_fast=false`에 맞게 NumPy rollout을 사용한다. 그룹 대역은 저장된 계획과 Python 보간
+응답을 제공하고, 시험은 A가 실제로 전달한 차량·장애물·상대 s와 계획 필드를 비교한다.
+
+원본의 side_keep와 obs_fallback은 꺼져 있고, 세 번째 콜백부터 끝까지 확정 장애물이 남는다.
+`Continuous.MissingObservationsReleaseShieldAndExpireMemory`는 별도의 Python 기준으로
+순서가 바뀐 두 장애물, 관측 소실, shield 해제, 그룹 clear, 측면 기억 유지·만료를 검사한다.
+raw 후보, B의 group_memory와 ROS 발행은 5-C2 통합 범위다. 연속 벡터에는 final_command나
+후처리 조건이 없다.
+
+```sh
+ctest --test-dir "$build_dir" --output-on-failure
+"$build_dir/continuous_tests" --gtest_filter=Continuous.ThirtyCallbacks
+MPPI_MEASURE_CONTINUOUS=1 "$build_dir/continuous_tests" --gtest_filter=Continuous.ThirtyCallbacks
+```
+
+출력은 항목별 최대 절대오차, 1부터 센 콜백 번호, 0부터 센 배열 인덱스를 기록한다.
+선택적 측정은 입력·보간 응답을 메모리에 준비한 뒤 독립된 30회 워밍업과 30회씩 3개 시퀀스를 실행한다.
+단조 시계로 일반 step 호출 구간만 재며, 고정 noise와 그룹 대역의 응답 복사 시간은 포함된다.
