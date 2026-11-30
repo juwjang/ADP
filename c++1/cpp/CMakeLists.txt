@@ -9,7 +9,7 @@ target_include_directories(mppi_contract INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/
 target_compile_features(mppi_contract INTERFACE cxx_std_17)
 
 find_package(Eigen3 3.4 REQUIRED NO_MODULE)
-add_library(mppi_core STATIC src/numeric.cpp src/track.cpp src/periodic_spline.cpp src/model.cpp src/costs.cpp)
+add_library(mppi_core STATIC src/numeric.cpp src/track.cpp src/periodic_spline.cpp src/model.cpp src/costs.cpp src/command.cpp)
 target_link_libraries(mppi_core PUBLIC mppi_contract PRIVATE Eigen3::Eigen)
 target_compile_options(mppi_core PRIVATE -fno-fast-math -ffp-contract=off)
 
@@ -82,4 +82,17 @@ if(BUILD_TESTING)
     target_compile_definitions(costs_tests PRIVATE COSTS_FIXTURE="${costs_fixture}" VECTOR_DIR="${vectors_dir}")
     target_compile_options(costs_tests PRIVATE -fno-fast-math -ffp-contract=off)
     gtest_discover_tests(costs_tests)
+
+    set(command_fixture "${CMAKE_CURRENT_BINARY_DIR}/command_reference.json")
+    set(command_generator "${CMAKE_CURRENT_SOURCE_DIR}/tools/command_reference.py")
+    add_custom_command(OUTPUT "${command_fixture}"
+        COMMAND Python3::Interpreter -B "${command_generator}" "${command_fixture}"
+        DEPENDS "${command_generator}" "${py_ref}/mppi_racer/command.py" "${py_ref}/mppi_racer/model.py"
+        VERBATIM)
+    add_executable(command_tests test/command_test.cpp test/vector_io.cpp "${command_fixture}")
+    target_include_directories(command_tests PRIVATE src)
+    target_link_libraries(command_tests PRIVATE mppi_core GTest::gtest_main nlohmann_json::nlohmann_json)
+    target_compile_definitions(command_tests PRIVATE COMMAND_FIXTURE="${command_fixture}")
+    target_compile_options(command_tests PRIVATE -fno-fast-math -ffp-contract=off)
+    gtest_discover_tests(command_tests)
 endif()

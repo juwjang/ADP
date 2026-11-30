@@ -138,3 +138,18 @@ A 내부의 `src/costs.hpp`에서 Python 함수와 같은 이름으로 비용을
 - test_side_keep_remembers_side_after_obstacle_disappears_then_expires
 - test_side_keep_hysteresis_keeps_side_unless_other_side_much_wider
 - test_side_pref_clip_off_is_identical_and_on_changes_cost_in_narrow_bounds
+
+## Phase 1 Command
+
+A 내부의 `src/command.hpp`에서 SteeringObserver는 rate, angle, target, 선택적 time을
+인스턴스에 보존한다. now의 단위는 초다. command(target, now)는 이전 목표로 해당 시각까지
+estimate한 뒤 목표를 교체한다. 같은 시각 또는 과거 시각이면 이동량은 0이고 time은 입력한
+시각이 된다. speed_command는 accel >= 0에서 가속 gain을 사용하며, lowpass는
+prev + alpha * (next - prev) 순서를 유지한다. predict_state는 delay <= 0에서 State 값과
+추정각을 그대로 반환하고 양수에서는 기존 조향 지연 모델을 한 번 호출한다.
+
+담당 B 통합 시 관측기 소유·재초기화 시점과 publish/control에서 사용하는 동일한 단조 시계의
+전달 방식을 합의한다. ROS 발행 시 비상정지 명령도 관측기에 전달하는 검사는
+`python_reference/test/test_node_publish.py::test_emergency_stop_updates_observer_command`에 대응한다.
+고정 시각 재생 및 함수별 오차는 빌드 디렉터리의 command_tests에서
+`--gtest_filter=CommandReferenceSummary.MaximumAbsoluteErrors`로 확인할 수 있다.
