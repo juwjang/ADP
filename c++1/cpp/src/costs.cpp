@@ -114,6 +114,37 @@ Field lateral_accel_cost(const Field& v,const Field& steer,double length,double 
 }
 Gaps obstacle_gaps(const Field& s,const Field& d,const Field& t,const std::vector<Obstacle>& obs,
                    const TrackGeometry& track,double hw,double hl) {
+    if (s.shape.size()==2 && d.shape==s.shape && t.shape.size()==1 && t.shape[0]==s.shape[1]) {
+        const auto horizon = s.shape[1];
+        const Shape shape{s.shape[0], horizon, obs.size()};
+        Gaps result{Field(shape), Field(shape), Field(shape)};
+        if (result.ahead.values.empty()) return result;
+
+        // All candidates use the same obstacle positions at each prediction time.
+        struct Bounds { double start, end, lo, hi; };
+        std::vector<Bounds> predicted;
+        predicted.reserve(horizon * obs.size());
+        for (std::size_t step = 0; step < horizon; ++step) {
+            for (const auto& o : obs) {
+                const double ds = o.vs * t.values[step], dd = o.vd * t.values[step];
+                predicted.push_back({o.s_start + ds, o.s_end + ds, o.d_lo + dd, o.d_hi + dd});
+            }
+        }
+        std::size_t index = 0;
+        for (std::size_t k = 0; k < s.shape[0]; ++k) {
+            for (std::size_t step = 0; step < horizon; ++step) {
+                const auto point = k * horizon + step;
+                const double car_s = s.values[point], car_d = d.values[point];
+                const auto* bounds = predicted.data() + step * obs.size();
+                for (std::size_t m = 0; m < obs.size(); ++m, ++index) {
+                    result.ahead.values[index] = track.s_diff(bounds[m].start, car_s) - hl;
+                    result.behind.values[index] = -track.s_diff(bounds[m].end, car_s) - hl;
+                    result.gap_d.values[index] = maximum(bounds[m].lo - car_d, car_d - bounds[m].hi) - hw;
+                }
+            }
+        }
+        return result;
+    }
     const auto ds=elementwise(std::multiplies<double>{},column(obs,&Obstacle::vs),expand_last(t));
     const auto dd=elementwise(std::multiplies<double>{},column(obs,&Obstacle::vd),expand_last(t));
     const auto car_s=expand_last(s);

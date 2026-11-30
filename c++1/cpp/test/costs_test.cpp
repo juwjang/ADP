@@ -4,6 +4,7 @@
 #include "vector_io.hpp"
 #include <gtest/gtest.h>
 #include <cmath>
+#include <cstring>
 #include <iomanip>
 #include <iostream>
 #include <map>
@@ -23,6 +24,48 @@ Field unpack(const Json& j) {
     return {j.at("shape").get<Shape>(),std::move(values)};
 }
 Field vector_field(const Array& values) { return {{values.size()},values}; }
+
+TEST(ObstacleGaps, OperatingShapeMatchesBroadcastBitwise) {
+    TrackGeometry track({0,4,4,0},{0,0,4,4},Array(4,2.),Array(4,1.),Array(4,1.));
+    const double lap = track.data().length;
+    const Array times{0.,.125,.25,.375,.5,.625};
+    const Array positions{0.,lap-.125,.125,lap/2.,-0.,INFINITY};
+    const Array offsets{0.,.125,-.25,-0.,NAN,INFINITY};
+    const std::vector<Obstacle> moving{
+        {.25,.5,.125,.25,1.,-.5}, {lap-.125,.125,-.25,-.125,-.75,.25},
+        {INFINITY,0.,-INFINITY,INFINITY,0.,-0.}, {0.,NAN,0.,.125,INFINITY,NAN}};
+    for (std::size_t k : {0,1,4}) for (std::size_t horizon : {0,6}) {
+        Field s(Shape{k,horizon}), d(s.shape);
+        for (std::size_t i=0; i<s.values.size(); ++i) {
+            const auto j=(i+i/horizon)%times.size();
+            s.values[i]=positions[j];
+            d.values[i]=offsets[j];
+        }
+        Array ts(times.begin(),times.begin()+horizon);
+        for (const auto& obs : {std::vector<Obstacle>{},moving}) {
+            SCOPED_TRACE(::testing::Message() << "K=" << k << " T=" << horizon << " M=" << obs.size());
+            // [1,T] forces the original broadcast path with the same logical times.
+            auto expected=obstacle_gaps(s,d,Field({1,horizon},ts),obs,track,.125,.25);
+            auto actual=obstacle_gaps(s,d,Field({horizon},ts),obs,track,.125,.25);
+            for (auto member : {&Gaps::ahead,&Gaps::behind,&Gaps::gap_d}) {
+                const auto& a=actual.*member;
+                const auto& b=expected.*member;
+                SCOPED_TRACE(member==&Gaps::ahead ? "ahead" : member==&Gaps::behind ? "behind" : "gap_d");
+                ASSERT_EQ(a.shape,(Shape{k,horizon,obs.size()}));
+                ASSERT_EQ(a.shape,b.shape);
+                ASSERT_EQ(a.values.size(),b.values.size());
+                for (std::size_t i=0; i<a.values.size(); ++i) {
+                    if (std::isnan(b.values[i])) ASSERT_TRUE(std::isnan(a.values[i])) << i;
+                    else ASSERT_EQ(std::memcmp(&a.values[i],&b.values[i],sizeof(double)),0) << i;
+                }
+            }
+            if (k && horizon && !obs.empty()) {
+                EXPECT_EQ(actual.ahead.values.front(),0.);
+                EXPECT_EQ(actual.gap_d.values.front(),0.);
+            }
+        }
+    }
+}
 
 std::vector<Obstacle> obstacles(const Field& f) {
     if (f.shape!=Shape{f.values.size()/6,6}) throw std::invalid_argument("obstacle shape");
