@@ -9,6 +9,7 @@ struct Options {
 };
 double dref(const Array&, const Array&, double);
 class GroupPlanner final : public mppi_racer::GroupPlanner {
+ friend struct GroupPlannerTestAccess;
  const Track& tr_; Options p_;
  struct Memory {double s,d; int side;};
  std::vector<Memory> mem_;

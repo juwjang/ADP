@@ -80,3 +80,9 @@ adp-python.log, adp-san-test.log, adp-performance.log.
 Release: /tmp/adp-b-release. sanitizer: /tmp/adp-b-sanitize.
 sanitizer 구성은 Debug 및 -fsanitize=address,undefined -fno-omit-frame-pointer 사용.
 소스/재현 시험은 이 폴더에 보존. main/A 브랜치는 변경하지 않는다.
+
+## 후속 독립 모듈
+raw_confirm / merge / cond_decel / stuck_release 및 그룹 기억 직접 비교는
+[PHASE1_MODULES.md](PHASE1_MODULES.md)를 참조한다.
+이 문서의 이전 미완료 목록 중 그룹 기억/switch-margin/half-even 검증은
+후속 시험에서 보완했다. 운영 그룹 계산은 변경하지 않았다.

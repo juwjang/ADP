@@ -34,10 +34,16 @@ for case in range(90):
   else:
    e={k:np.asarray(r[k]).tolist() for k in ("knots_s","knots_d","sides","cost","n")}
    e["dref"]=ref.dref_profile(r["knots_s"],r["knots_d"],query).tolist();expect.append(e)
+  expect[-1]={"plan":expect[-1],"memory":[m.copy() for m in gp.mem]}
   calls.append(dict(s=cs,d=cd,v=v,obs=obs,clear=clear,query=query))
  data=dict(length=40,spacing=.1,left=tr.d_left.tolist(),right=tr.d_right.tolist(),kappa=tr.kappa.tolist(),options=options,calls=calls)
  actual=json.loads(subprocess.check_output([sys.argv[1]],input=json.dumps(data).encode()))
  for step,(a,e) in enumerate(zip(actual,expect)):
+  assert len(a["memory"])==len(e["memory"]),(case,step,"memory size")
+  for am,em in zip(a["memory"],e["memory"]):
+   assert am["side"]==em["side"],(case,step,"memory side")
+   np.testing.assert_allclose([am["s"],am["d"]],[em["s"],em["d"]],rtol=1e-9,atol=1e-12)
+  a,e=a["plan"],e["plan"]
   assert (a is None)==(e is None),(case,step,"presence")
   if a is None:continue
   for k in e:

@@ -2,6 +2,15 @@
 #include <nlohmann/json.hpp>
 #include <iostream>
 using nlohmann::json;
+namespace mppi_racer::b {
+struct GroupPlannerTestAccess {
+ static json memory(const GroupPlanner& p) {
+  json out=json::array();
+  for(auto m:p.mem_)out.push_back({{"s",m.s},{"d",m.d},{"side",m.side}});
+  return out;
+ }
+};
+}
 int main(){
  try {
  json j;std::cin>>j;mppi_racer::Track t{};t.length=j["length"];t.spacing=j["spacing"];t.n=j["left"].size();
@@ -14,10 +23,11 @@ int main(){
  if(call.value("clear",false))gp.clear_memory();
  std::vector<mppi_racer::Obstacle> obs;for(auto o:call["obs"])obs.push_back({o[0],o[1],o[2],o[3],o[4],o[5]});
  auto r=gp.plan(call["s"],call["d"],call["v"],obs);
- if(!r){result.push_back(nullptr);continue;}
+ if(!r){result.push_back({{"plan",nullptr},{"memory",mppi_racer::b::GroupPlannerTestAccess::memory(gp)}});continue;}
  auto values=call["query"].get<mppi_racer::Array>();
  auto out=mppi_racer::b::evaluate(*r,mppi_racer::costs::Field({values.size()},values));
- result.push_back({{"knots_s",r->knots_s},{"knots_d",r->knots_d},{"sides",r->sides},{"cost",r->cost},{"n",r->n},{"dref",out.values}});
+ json plan={{"knots_s",r->knots_s},{"knots_d",r->knots_d},{"sides",r->sides},{"cost",r->cost},{"n",r->n},{"dref",out.values}};
+ result.push_back({{"plan",plan},{"memory",mppi_racer::b::GroupPlannerTestAccess::memory(gp)}});
  }
  std::cout<<result;
  }catch(const std::exception& e){std::cerr<<e.what();return 1;}
