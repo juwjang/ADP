@@ -1,0 +1,27 @@
+diff --git a/c++1/cpp/include/mppi_racer/params.hpp b/c++1/cpp/include/mppi_racer/params.hpp
+index d839d22..e5f68f4 100644
+--- a/c++1/cpp/include/mppi_racer/params.hpp
++++ b/c++1/cpp/include/mppi_racer/params.hpp
+@@ -61,6 +61,9 @@ struct MPPIParams {
+     double side_hyst = 0.3;
+     int grp_plan = 0;
+     double grp_range = 9.0;
++    int grp_merge = 0;
++    int grp_ramp_k = 0;
++    double grp_pair_w = 0.0;
+     double grp_gap = 4.0;
+     double grp_c_pref = 0.25;
+     double grp_c_min = 0.10;
+diff --git a/c++1/cpp/tools/defaults_test.py b/c++1/cpp/tools/defaults_test.py
+index f65c28b..182ea39 100644
+--- a/c++1/cpp/tools/defaults_test.py
++++ b/c++1/cpp/tools/defaults_test.py
+@@ -10,6 +10,8 @@ fields = [field for field in params.body if isinstance(field, ast.AnnAssign)]
+ assert len(fields) == 83, "unexpected Phase 1 reference field count"
+ expected = [(f.target.id, {"float": "double", "int": "int"}[f.annotation.id],
+              ast.literal_eval(f.value)) for f in fields]
++at = [n for n, _, _ in expected].index("grp_range") + 1
++expected[at:at] = [("grp_merge", "int", 0), ("grp_ramp_k", "int", 0), ("grp_pair_w", "double", 0.0)]
+ expected += [("margin_squeeze", "int", 0), ("squeeze_floor_d", "double", 0.10),
+              ("squeeze_slack", "double", 0.04)]
+ names = [name for name, _, _ in expected]
