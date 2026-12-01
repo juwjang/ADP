@@ -12,6 +12,8 @@ struct NodeConfig {
  raw_min_size=.08,cd_a_dec=2.5,cd_margin=.8,cd_vmin=1.5,cd_lat=.8,vis_cap_scale=1;
  int speed_lookahead_steps=0,seed=0,raw_confirm_frames=3,shield_fix=0;
  bool raw_obstacles=false,cond_decel=false,shield_stuck_escape=false;
+ int grp_merge=0,grp_ramp_k=0;
+ double grp_pair_w=0.0;
  EscapeConfig escape;
  Array vis_s,vis_v;
 };

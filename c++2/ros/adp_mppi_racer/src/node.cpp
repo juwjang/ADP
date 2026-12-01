@@ -24,6 +24,7 @@ public:
 #include "mppi_parameters.inc"
  b::NodeConfig c;
 #define PARAM(x) c.x=declare_parameter(#x,c.x)
+ PARAM(grp_merge);PARAM(grp_ramp_k);PARAM(grp_pair_w);
  PARAM(control_rate);PARAM(k_accel);PARAM(k_brake);PARAM(state_timeout);PARAM(seed);
  PARAM(delay_comp_s);PARAM(steer_lpf_alpha);PARAM(speed_lookahead_steps);PARAM(speed_lookahead_vmin);
  PARAM(start_cap_s);PARAM(start_speed_cap);PARAM(unstick_s);PARAM(unstick_hold_s);PARAM(unstick_speed);

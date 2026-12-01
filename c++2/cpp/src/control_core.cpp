@@ -12,11 +12,12 @@ bool close(const Array& a,const Array& b) {
  for(std::size_t i=0;i<a.size();++i)if(!(std::abs(a[i]-b[i])<=1e-8+1e-5*std::abs(b[i])))return false;
  return true;
 }
-Options options(const MPPIParams& p) {
+Options options(const MPPIParams& p,const NodeConfig& c) {
  Options o;o.half_width=p.half_width;o.range=p.grp_range;o.gap=p.grp_gap;o.c_pref=p.grp_c_pref;o.c_min=p.grp_c_min;
  o.kappa_max=p.grp_kappa_max;o.shift_ay=p.grp_shift_ay;o.release=p.grp_release;o.clip=p.grp_clip;
  o.clip_margin=p.grp_clip_margin;o.switching=p.grp_switch;o.switch_margin=p.grp_switch_margin;
- o.switch_lock=p.grp_switch_lock;o.clearance=p.grp_clearance;o.cl_thr=p.grp_cl_thr;o.cl_w=p.grp_cl_w;return o;
+ o.switch_lock=p.grp_switch_lock;o.clearance=p.grp_clearance;o.cl_thr=p.grp_cl_thr;o.cl_w=p.grp_cl_w;
+ o.merge=c.grp_merge;o.ramp_k=c.grp_ramp_k;o.pair_w=c.grp_pair_w;return o;
 }
 }
 ControlCore::ControlCore(MPPIParams p,NodeConfig c):p_(p),c_(c),steering_(p.steer_rate_max) {
@@ -43,7 +44,7 @@ bool ControlCore::waypoints(Array x,Array y,Array v,Array l,Array r) {
  vx_=std::move(v);++generation_;return true;
  }
  auto track=std::make_unique<TrackGeometry>(x,y,v,l,r);
- auto group=std::make_unique<GroupPlanner>(track->data(),options(p_));
+ auto group=std::make_unique<GroupPlanner>(track->data(),options(p_,c_));
  auto planner=make_planner(*track,p_,std::uint64_t(c_.seed));
  planner->bind_group_planner(*group,evaluate);
  x_=std::move(x);y_=std::move(y);left_=std::move(l);right_=std::move(r);vx_=std::move(v);

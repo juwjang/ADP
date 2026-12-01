@@ -6,6 +6,8 @@ struct Options {
  shift_ay=6, release=3, w_clear=2, kappa_hard=1.35, clip_margin=.1,
  switch_margin=2, switch_lock=0, cl_thr=.15, cl_w=1000;
  int clip=0, switching=0, clearance=0;
+ int merge=0, ramp_k=0;
+ double pair_w=0.0;
 };
 double dref(const Array&, const Array&, double);
 class GroupPlanner final : public mppi_racer::GroupPlanner {

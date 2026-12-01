@@ -67,9 +67,26 @@ std::optional<GroupPlan> GroupPlanner::plan(double cs,double cd,double v,const s
  if(j<count){for(int k=0;k<2;++k){int side=k==0?1:-1;if(!rows[j].target[k] || (use_fixed && rows[j].fixed && rows[j].fixed!=side))continue;combo[j]=side;visit(j+1);}return;}
  GroupPlan out{{0},{cd},combo,0,int(count),0};double ps=0,pd=cd,minc=INFINITY;
  double speed=std::max(v,1.);
+ Array run_targets;std::vector<std::size_t> run_lengths;
+ if(p_.merge) {
+ run_targets.resize(count);run_lengths.resize(count);
+ for(std::size_t begin=0;begin<count;) {
+ std::size_t end=begin+1;while(end<count && combo[end]==combo[begin])++end;
+ double target=rows[begin].target[combo[begin]==1?0:1]->first;
+ for(std::size_t j=begin+1;j<end;++j) {
+ double t=rows[j].target[combo[j]==1?0:1]->first;
+ target=combo[begin]>0?std::max(target,t):std::min(target,t);
+ }
+ for(std::size_t j=begin;j<end;++j){run_targets[j]=target;run_lengths[j]=end-begin;}
+ begin=end;
+ }
+ }
  for(std::size_t i=0;i<count;++i) {
  auto r=rows[i];auto tc=*r.target[combo[i]==1?0:1];double dt=tc.first,c=tc.second;
- minc=std::min(minc,c);double ka=std::max(r.a-.3,ps+.2),kb=r.b+.3,dd=dt-pd,start=ps,viol=0;
+ double own_target=dt;
+ if(p_.merge)dt=run_targets[i];
+ if(!p_.merge)minc=std::min(minc,c);
+ double ka=std::max(r.a-.3,ps+.2),kb=r.b+.3,dd=dt-pd,start=ps,viol=0;
  if(p_.clip) {
  double lo=-INFINITY,hi=INFINITY;
  for(int z=0;z<7;++z){auto lim=limits(cs+ka+(kb-ka)*z/6.);lo=std::max(lo,lim.first);hi=std::min(hi,lim.second);}
@@ -82,12 +99,45 @@ std::optional<GroupPlan> GroupPlanner::plan(double cs,double cd,double v,const s
  bool found=false;for(double x=ps;x<=xmax;x+=.25)if(ramp(cs,ps,pd,ka,dt,x)<=1e-9){start=x;found=true;break;}
  if(!found){if(p_.clip<2)return;double bo=INFINITY;for(double x=ps;x<=std::max(xmax,ps);x+=.25){double ov=ramp(cs,ps,pd,ka,dt,x);if(ov<bo-1e-9){start=x;bo=ov;}}viol+=bo;}
  }
+ if(p_.merge) {
+ if(run_lengths[i]>1)c+=combo[i]*(dt-own_target);
+ minc=std::min(minc,c);
+ }
  double ds=std::max(ka-start,.2),ks=pi*pi*std::abs(dd)/(2*ds*ds),k=tr_.kappa[index(.5*(r.o.s_start+r.o.s_end))];
  double ke=1-k*dt<.1?INFINITY:std::abs(k/(1-k*dt));if(ke>p_.kappa_max)return;
  double pen=std::max(speed*speed*ks/p_.shift_ay-1,0.)+std::max(ks/p_.kappa_max-1,0.)+std::max((ke+ks)/p_.kappa_hard-1,0.);
+ if(p_.ramp_k) {
+ double ke_ramp=0;
+ auto sample=[&](double x) {
+ double w=std::clamp((x-start)/ds,0.,1.),cw=std::cos(pi*w);
+ double d=pd+dd*.5*(1-cw),road=tr_.kappa[index(cs+x)];
+ double eff=1-road*d<.1?INFINITY:road/(1-road*d);
+ double d2=dd*(pi*pi/(2*ds*ds))*cw;
+ ke_ramp=std::max(ke_ramp,std::abs(eff+d2));
+ };
+ // np.arange uses the rounded difference (start + step) - start.
+ const double step=(start+.1)-start;
+ const auto samples=static_cast<std::size_t>(std::ceil((ka-start)/.1));
+ for(std::size_t z=0;z<samples;++z)sample(start+z*step);
+ sample(ka);
+ pen=std::max(speed*speed*ks/p_.shift_ay-1,0.)+std::max(ks/p_.kappa_max-1,0.)+std::max(ke_ramp/p_.kappa_hard-1,0.);
+ }
  out.cost+=std::abs(dd)+p_.w_clear*std::max(p_.c_pref-c,0.)+2*pen+6*viol;
  if(start>ps+1e-6){out.knots_s.push_back(start);out.knots_d.push_back(pd);}
  out.knots_s.insert(out.knots_s.end(),{ka,kb});out.knots_d.insert(out.knots_d.end(),{dt,dt});ps=kb;pd=dt;
+ }
+ if(p_.pair_w!=0.0 && p_.c_pref>0.0) {
+ for(std::size_t i=0;i+1<count;++i) {
+ const auto& a=rows[i];const auto& b=rows[i+1];double width;
+ if(combo[i]==-1 && combo[i+1]==1 && a.o.d_lo>b.o.d_hi)width=a.o.d_lo-b.o.d_hi;
+ else if(combo[i]==1 && combo[i+1]==-1 && a.o.d_hi<b.o.d_lo)width=b.o.d_lo-a.o.d_hi;
+ else continue;
+ double c_pair=(width-2*p_.half_width)/2;
+ double deficit=std::clamp((p_.c_pref-c_pair)/p_.c_pref,0.,1.);
+ double sep=std::max(b.a-a.b,0.);
+ double proximity=p_.gap>0?std::clamp(1-sep/p_.gap,0.,1.):double(sep==0);
+ out.cost+=p_.pair_w*deficit*proximity;
+ }
  }
  out.knots_s.push_back(ps+p_.release);out.knots_d.push_back(0);
  for(std::size_t i=1;i<out.knots_s.size();++i)out.knots_s[i]=std::max(out.knots_s[i],out.knots_s[i-1]+.05);
