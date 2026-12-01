@@ -6,6 +6,8 @@
 #include <utility>
 
 namespace mppi_racer {
+// Distance visible along the track centerline from each sampled point.
+Array sight_distance(const Track& track, double max_dist = 15.0, int k_step = 5);
 
 class TrackGeometry;
 

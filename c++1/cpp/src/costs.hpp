@@ -13,7 +13,14 @@ Field speed_cost(const Field& v, const Field& v_ref, const Field& kappa, double 
 Field bounds_cost(const Field& d, const Field& left, const Field& right, double half_width, double margin, double w);
 Field wall_hit_cost(const Field& d, const Field& left, const Field& right, double half_width, double margin, double w);
 Field lateral_accel_cost(const Field& v, const Field& steer, double wheelbase, double a_lat_max, double w);
+struct FootprintExtents { Field s_min, s_max, d_min, d_max; };
+FootprintExtents footprint_extents(const Field& heading, double front, double rear, double half_width, double margin);
+Field footprint_bounds_cost(const Field& d, const Field& left, const Field& right,
+                            const FootprintExtents& ext, double margin, double w, bool hit);
 struct Gaps { Field ahead, behind, gap_d; };
+Gaps footprint_obstacle_gaps(const Field& s, const Field& d, const Field& t,
+                             const std::vector<Obstacle>& obstacles, const TrackGeometry& track,
+                             const FootprintExtents& ext);
 Gaps obstacle_gaps(const Field& s, const Field& d, const Field& t, const std::vector<Obstacle>& obstacles,
                    const TrackGeometry& track, double half_width, double half_length);
 Field obstacle_cost(const Field& ahead, const Field& behind, const Field& gap_d, double margin_s,

@@ -20,6 +20,11 @@ struct MPPIParams {
     double a_max = 8.0;
     double half_width = 0.155;
     double half_length = 0.29;
+    int footprint = 0;
+    double fp_front = 0.435;
+    double fp_rear = 0.105;
+    double fp_half_width = 0.1016;
+    double fp_margin = 0.03;
     double w_d = 10.0;
     double w_heading = 2.0;
     double w_speed = 1.0;

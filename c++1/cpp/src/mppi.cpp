@@ -42,6 +42,12 @@ void MPPI::apply_speed_profile(PreparedSpeedProfile profile) {
 MPPI::MPPI(const TrackGeometry& geometry,MPPIParams p,std::optional<std::uint64_t> seed,Clock clock)
     : track(geometry), params(p), u({extent(p.horizon),2}), times(extent(p.horizon)),
       clock_(clock ? std::move(clock) : Clock(monotonic_seconds)), rng_(seed ? *seed : std::random_device{}()) {
+    if ((p.footprint<0 || p.footprint>2) ||
+        !std::isfinite(p.fp_front) || !std::isfinite(p.fp_rear) ||
+        !std::isfinite(p.fp_half_width) || !std::isfinite(p.fp_margin) ||
+        p.fp_front<0. || p.fp_rear<0. || p.fp_half_width<0. || p.fp_margin<0. ||
+        !(p.fp_front>p.fp_rear))
+        throw std::invalid_argument("invalid footprint parameters");
     if (!(p.exploration_fraction>=0 && p.exploration_fraction<=1))
         throw std::invalid_argument("exploration_fraction must be in [0, 1]");
     if (p.margin_squeeze && !(0. < p.squeeze_floor_d && p.squeeze_floor_d <= p.obs_margin_d))

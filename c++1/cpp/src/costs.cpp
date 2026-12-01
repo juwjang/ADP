@@ -107,6 +107,53 @@ Field wall_hit_cost(const Field& d,const Field& l,const Field& r,double hw,doubl
         return w*((x-(left-hw-margin)>margin) || (-x-(right-hw-margin)>margin));
     },d,l,r);
 }
+FootprintExtents footprint_extents(const Field& heading,double front,double rear,double hw,double margin) {
+    FootprintExtents out{Field(heading.shape),Field(heading.shape),Field(heading.shape),Field(heading.shape)};
+    const double xs[2]={front+margin,rear-margin}, ys[2]={hw+margin,-hw-margin};
+    for (std::size_t i=0;i<heading.values.size();++i) {
+        const double c=std::cos(heading.values[i]), sn=std::sin(heading.values[i]);
+        double smin=std::numeric_limits<double>::infinity(), smax=-smin, dmin=smin, dmax=-smin;
+        for (double x:xs) for (double y:ys) {
+            const double ds=x*c-y*sn, dd=x*sn+y*c;
+            smin=std::min(smin,ds); smax=std::max(smax,ds);
+            dmin=std::min(dmin,dd); dmax=std::max(dmax,dd);
+        }
+        out.s_min.values[i]=smin; out.s_max.values[i]=smax;
+        out.d_min.values[i]=dmin; out.d_max.values[i]=dmax;
+    }
+    return out;
+}
+Field footprint_bounds_cost(const Field& d,const Field& l,const Field& r,
+                            const FootprintExtents& e,double margin,double w,bool hit) {
+    return elementwise([=](double x,double left,double right,double lo,double hi) {
+        const double lv=x+hi-(left-margin), rv=-(x+lo)-(right-margin);
+        return hit ? w*((lv>margin)||(rv>margin)) : w*sq(maximum(lv,0.)+maximum(rv,0.));
+    },d,l,r,e.d_min,e.d_max);
+}
+Gaps footprint_obstacle_gaps(const Field& s,const Field& d,const Field& t,
+                             const std::vector<Obstacle>& obs,const TrackGeometry& track,
+                             const FootprintExtents& e) {
+    if (s.shape.size()!=2 || d.shape!=s.shape || e.s_min.shape!=s.shape ||
+        e.s_max.shape!=s.shape || e.d_min.shape!=s.shape || e.d_max.shape!=s.shape ||
+        t.shape.size()!=1 || (t.shape[0]!=1 && t.shape[0]!=s.shape[1]))
+        throw std::invalid_argument("wrong footprint gap shapes");
+    const std::size_t horizon=s.shape[1];
+    const Shape shape{s.shape[0],horizon,obs.size()};
+    Gaps out{Field(shape),Field(shape),Field(shape)};
+    for (std::size_t k=0;k<s.shape[0];++k) for (std::size_t h=0;h<horizon;++h) {
+        const std::size_t i=k*horizon+h;
+        for (std::size_t j=0;j<obs.size();++j) {
+            const auto& o=obs[j]; const double time=t.values[t.shape[0]==1 ? 0 : h];
+            const double shift_s=o.vs*time, shift_d=o.vd*time;
+            const std::size_t q=i*obs.size()+j;
+            out.ahead.values[q]=track.s_diff(o.s_start+shift_s,s.values[i])-e.s_max.values[i];
+            out.behind.values[q]=-track.s_diff(o.s_end+shift_s,s.values[i])+e.s_min.values[i];
+            out.gap_d.values[q]=maximum(o.d_lo+shift_d-(d.values[i]+e.d_max.values[i]),
+                                        d.values[i]+e.d_min.values[i]-(o.d_hi+shift_d));
+        }
+    }
+    return out;
+}
 Field lateral_accel_cost(const Field& v,const Field& steer,double length,double limit,double w) {
     return elementwise([=](double speed,double angle){
         return w*sq(maximum(sq(speed)*std::abs(std::tan(angle))/length-limit,0.));
