@@ -11,6 +11,7 @@ struct ControlCoreTestAccess {
  static void planner(ControlCore& c,std::unique_ptr<PlannerRuntime> p){c.planner_=std::move(p);}
 };
 struct GroupPlannerTestAccess {
+ static Options options(const GroupPlanner& g){return g.p_;}
  static std::vector<std::tuple<double,double,int>> snapshot(const GroupPlanner& g) {
   std::vector<std::tuple<double,double,int>> out;
   for(auto m:g.mem_)out.emplace_back(m.s,m.d,m.side);
@@ -105,4 +106,27 @@ TEST(Control, NonfiniteCommandsAndNormalInfiniteTtc) {
   EXPECT_EQ(out->stop,field!=3);EXPECT_EQ(c.faulted(),field!=3);
   if(field!=3){EXPECT_DOUBLE_EQ(out->speed,0);EXPECT_DOUBLE_EQ(out->steer,0);}
  }
+}
+
+TEST(Control, Phase2ParametersReachActualGroup) {
+ for(int mode=0;mode<3;++mode) {
+ MPPIParams p;p.samples=8;p.horizon=5;p.grp_plan=1;
+ p.margin_squeeze=mode?1:0;p.squeeze_floor_d=mode?.05:.10;p.squeeze_slack=.04;
+ p.grp_clearance=1;p.grp_cl_w=mode?50.:1000.;p.grp_c_min=mode?.05:.10;
+ p.bounds_margin=mode?.08:.10;
+ b::NodeConfig n;n.grp_merge=mode?1:0;n.grp_ramp_k=mode?1:0;n.grp_pair_w=mode==2?8.:0.;
+ b::ControlCore c(p,n);Fixture f;ASSERT_TRUE(f.load(c));
+ const auto o=b::GroupPlannerTestAccess::options(*c.group());
+ EXPECT_EQ(o.merge,n.grp_merge);EXPECT_EQ(o.ramp_k,n.grp_ramp_k);EXPECT_DOUBLE_EQ(o.pair_w,n.grp_pair_w);
+ EXPECT_EQ(o.clearance,p.grp_clearance);EXPECT_DOUBLE_EQ(o.cl_w,p.grp_cl_w);EXPECT_DOUBLE_EQ(o.c_min,p.grp_c_min);
+ c.pose(10,0,1.57079632679,0);c.odometry(2.4);c.tracked({{4,4.3,-.05,.25,0,0},{5.5,5.8,-1.05,-.75,0,0}});
+ ASSERT_TRUE(c.control(0));EXPECT_FALSE(c.faulted());
+ EXPECT_FALSE(b::GroupPlannerTestAccess::snapshot(*c.group()).empty());
+ }
+}
+
+TEST(Control, SqueezeValidationReachesAFactory) {
+ Fixture f;MPPIParams p;p.margin_squeeze=1;p.squeeze_floor_d=0.;
+ b::ControlCore invalid(p);EXPECT_FALSE(f.load(invalid));
+ p.margin_squeeze=0;b::ControlCore disabled(p);EXPECT_TRUE(f.load(disabled));
 }

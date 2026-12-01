@@ -1,5 +1,7 @@
 """Isolated ROS domain smoke; circular synthetic path, not Berlin driving."""
-import math,os,signal,subprocess,time
+import math,os,signal,subprocess,time,sys
+from pathlib import Path
+from rcl_interfaces.srv import GetParameters
 import rclpy
 from f110_msgs.msg import Wpnt,WpntArray,ObstacleArray
 from geometry_msgs.msg import PoseStamped
@@ -14,9 +16,14 @@ pose=node.create_publisher(PoseStamped,"/car_state/pose",10)
 odom=node.create_publisher(Odometry,"/car_state/odom",10)
 obs=node.create_publisher(ObstacleArray,"/perception/obstacles",10)
 raw=node.create_publisher(ObstacleArray,"/perception/detection/raw_obstacles",10)
+mode=sys.argv[1] if len(sys.argv)>1 else None
+extra=[]
+if mode:
+ assert mode in ('off','y')
+ extra=['--params-file',str(Path(__file__).resolve().parents[1]/'config'/f'phase2_{mode}.yaml')]
 process=subprocess.Popen(["ros2","run","adp_mppi_racer","mppi_racer_cpp","--ros-args",
  "-p","samples:=64","-p","horizon:=10","-p","raw_obstacles:=1",
- "-p","profile_path:=/tmp/adp-ros-callback.csv"],stdout=open("/tmp/adp-ros-smoke-node.log","w"),stderr=subprocess.STDOUT,start_new_session=True)
+ "-p","profile_path:=/tmp/adp-ros-callback.csv"]+extra,stdout=open("/tmp/adp-ros-smoke-node.log","w"),stderr=subprocess.STDOUT,start_new_session=True)
 try:
  def spin(duration,send=None):
   end=time.monotonic()+duration
@@ -36,6 +43,18 @@ try:
   pose.publish(p);odom.publish(o);obs.publish(ObstacleArray());raw.publish(ObstacleArray())
  spin(1)
  assert process.poll() is None,"node failed at startup"
+ if mode:
+  service=node.create_client(GetParameters,'/mppi_racer_cpp/get_parameters')
+  assert service.wait_for_service(timeout_sec=5.)
+  names=['grp_merge','grp_ramp_k','grp_pair_w','margin_squeeze','squeeze_floor_d','squeeze_slack']
+  expected=[0,0,0.,0,.10,.04] if mode=='off' else [1,1,0.,1,.05,.04]
+  req=GetParameters.Request();req.names=names;future=service.call_async(req)
+  rclpy.spin_until_future_complete(node,future,timeout_sec=5.)
+  assert future.done()
+  for name,value,expect in zip(names,future.result().values,expected):
+   assert value.type==(2 if isinstance(expect,int) else 3),(name,'type')
+   assert (value.integer_value if value.type==2 else value.double_value)==expect,(name,'value')
+  print('PASS ROS parameters',mode,dict(zip(names,expected)))
  wp.publish(waypoints(1.));spin(2,send)
  assert received and any(v>0 for _,v,_ in received),"no normal command"
  assert node.count_publishers("/drive")==1,"duplicate drive publishers"

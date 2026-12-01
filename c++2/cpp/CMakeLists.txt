@@ -96,3 +96,8 @@ if(BUILD_TESTING)
  target_link_libraries(control_core_tests PRIVATE mppi_control GTest::gtest_main)
  add_test(NAME B.ControlCore COMMAND control_core_tests)
 endif()
+
+if(BUILD_TESTING)
+ set(ADP_PHASE2_PYTHON "${ADP_A_SOURCE}/../../mppi/phase2" CACHE PATH "Untouched Phase 2 Python package")
+ add_test(NAME B.Phase2Parity COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/phase2_parity.py" $<TARGET_FILE:group_parity> "${ADP_PHASE2_PYTHON}")
+endif()
