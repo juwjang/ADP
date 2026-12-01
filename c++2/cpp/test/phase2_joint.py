@@ -44,29 +44,12 @@ def reference(data,prefix,mode):
   mem=ctrl._grp_planner.mem if ctrl._grp_planner is not None else []
   w.put('memory',[v for m in mem for v in (m['s'],m['d'],m['side'])]);w.meta.append(w.frame)
  w.finish()
+from strict_trace import compare as strict_compare
+
 def compare(a,b,exact):
- ma=json.loads(a.with_suffix('.json').read_text());mb=json.loads(b.with_suffix('.json').read_text());assert len(ma)==len(mb)
- aa=np.fromfile(a.with_suffix('.bin'),dtype=np.float64);bb=np.fromfile(b.with_suffix('.bin'),dtype=np.float64)
- maxima={};elements=0
- for i,(fa,fb) in enumerate(zip(ma,mb)):
-  assert fa.keys()==fb.keys(),(i,'fields',fa.keys()^fb.keys())
-  for key,da in fa.items():
-   db=fb[key];assert da['shape']==db['shape'] and da['size']==db['size'],(i,key,'shape')
-   av=aa[da['offset']:da['offset']+da['size']];bv=bb[db['offset']:db['offset']+db['size']];elements+=len(av)
-   discrete=key in ('sides','n','shield')
-   if exact:ok=av.view(np.uint64)==bv.view(np.uint64)
-   elif discrete:ok=av==bv
-   else:
-    with np.errstate(invalid='ignore'):ok=(av==bv)|(np.abs(av-bv)<=1e-12+1e-9*np.abs(bv))
-    if key=='memory':ok[2::3]=av[2::3]==bv[2::3]
-   if not np.all(ok):
-    n=int(np.flatnonzero(~ok)[0]);raise AssertionError((str(a),str(b),'callback',i,'field',key,'flat',n,'actual',av[n],'reference',bv[n],'hex',hex(int(av.view(np.uint64)[n])),hex(int(bv.view(np.uint64)[n]))))
-   finite=np.isfinite(av)&np.isfinite(bv)
-   maxima[key]=max(maxima.get(key,0),float(np.max(np.abs(av[finite]-bv[finite]),initial=0)))
- result=dict(callbacks=len(ma),elements=elements,byte_identical=exact,max_abs=maxima)
- if exact:
-  result['payload_sha256']=[hashlib.sha256(path.with_suffix('.bin').read_bytes()).hexdigest() for path in (a,b)]
-  assert result['payload_sha256'][0]==result['payload_sha256'][1],('whole payload differs',str(a),str(b))
+ name=a.name.split('_')[0]
+ result=strict_compare(a,b,dict(clear=1,obstacle=1,continuous=30,narrow=7)[name],exact)
+ result['byte_identical']=exact
  return result
 summary={}
 for name in ('clear','obstacle','continuous','narrow'):
