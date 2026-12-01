@@ -1,0 +1,4 @@
+run_id,kind,received_seq,ingress_ns,clock_domain,accepted,reason,geometry_generation,header_stamp_ns,header_clock_domain
+synthetic-mixed,waypoint,1,11,steady:fixture/boot1,1,geometry_created,1,0,ros:sim
+synthetic-mixed,waypoint,2,12,steady:fixture/boot1,0,invalid,,0,ros:sim
+synthetic-mixed,pose,1,20,steady:fixture/boot1,1,stored,,900000000000,ros:sim

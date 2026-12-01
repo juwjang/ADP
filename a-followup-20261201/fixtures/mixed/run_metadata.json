@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "run_id": "synthetic-mixed",
+  "config_id": "fixture-only",
+  "clock_domain": "steady:fixture/boot1",
+  "writer_status": "finalized",
+  "termination": "completed",
+  "callback_count": 6,
+  "input_counts": {"pose": 1, "odom": 0, "waypoint": 2, "tracked": 0, "raw": 0},
+  "log_dropped_count": 0
+}

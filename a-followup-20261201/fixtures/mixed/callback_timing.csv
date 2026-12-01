@@ -1,0 +1,7 @@
+run_id,callback_id,cb_start_ns,core_start_ns,step_start_ns,step_end_ns,core_end_ns,publish_begin_ns,publish_end_ns,bookkeeping_end_ns,cb_end_ns,published,outcome,reason,stop,pose_seq,waypoint_seq,geometry_generation,log_dropped_count
+synthetic-mixed,1,0,1,,,2,,,,3,0,skipped_not_ready,no_pose,,,,,0
+synthetic-mixed,2,30000000,30000001,30000002,30000003,30000004,55000000,55000001,55000002,55000003,1,published_normal,control,0,1,1,1,0
+synthetic-mixed,3,60000000,60000001,,,60000002,85000000,85000001,85000002,85000003,1,published_stop,stale_pose,1,1,,,0
+synthetic-mixed,4,90000000,90000001,,,90000002,90000003,,,90000004,0,publish_error,writer_error,0,1,,,0
+synthetic-mixed,5,120000000,120000001,,,,,,,120000002,0,exception,uncaught,,,,,0
+synthetic-mixed,6,150000000,150000001,150000002,150000003,150000004,175000000,175000001,175000002,175000003,1,published_normal,control,0,1,1,1,0
