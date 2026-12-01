@@ -5,6 +5,7 @@
 using namespace mppi_racer;
 namespace mppi_racer::b {
 struct ControlCoreTestAccess {
+ static double target(const ControlCore& c){return c.steering_.target_angle();}
  static void evaluator(ControlCore& c,PlannerRuntime::GroupEvaluator fn) {
   c.planner_->bind_group_planner(*c.group_,std::move(fn));
  }
@@ -129,4 +130,45 @@ TEST(Control, SqueezeValidationReachesAFactory) {
  Fixture f;MPPIParams p;p.margin_squeeze=1;p.squeeze_floor_d=0.;
  b::ControlCore invalid(p);EXPECT_FALSE(f.load(invalid));
  p.margin_squeeze=0;b::ControlCore disabled(p);EXPECT_TRUE(f.load(disabled));
+}
+
+// Exercise A's own validation at every evaluation boundary, through ControlCore.
+TEST(Control, H3MalformedResponseMatrixKeepsStopLatched) {
+ for(int stage=0;stage<3;++stage)for(int fault=0;fault<5;++fault) {
+  SCOPED_TRACE(::testing::Message()<<"stage="<<stage<<" fault="<<fault);
+  MPPIParams p;p.samples=8;p.horizon=5;p.grp_plan=1;p.pp_fraction=.25;p.shield_speed=1.5;
+  b::NodeConfig n;n.shield_stuck_escape=true;n.unstick_s=.001;n.unstick_speed=2.;
+  b::ControlCore c(p,n);Fixture f;ASSERT_TRUE(f.load(c));
+  c.pose(10,0,1.57079632679,0);c.odometry(0);c.tracked({{2,2.3,-.15,.15,0,0}});
+  c.published(.2,0.,0.); // A real prior steering target must be replaced by stop.
+  int calls=0,failures=0;
+  b::ControlCoreTestAccess::evaluator(c,[&](const GroupPlan& plan,const costs::Field& q){
+   ++calls;
+   bool hit=stage==0?q.shape.empty():q.shape.size()==2&&(stage==1?q.shape[0]>1:q.shape[0]==1);
+   auto value=b::evaluate(plan,q);
+   if(hit) {
+    ++failures;
+    switch(fault) {
+     case 0: value.shape={value.values.size(),1,1};break;
+     case 1: value.values.pop_back();break;
+     case 2: value.values.push_back(0.);break;
+     case 3: value.values.clear();break;
+     case 4: throw std::runtime_error("injected evaluator exception");
+    }
+   }
+   return value;
+  });
+  auto result=c.control(.025);ASSERT_TRUE(result);EXPECT_TRUE(result->stop);EXPECT_TRUE(c.faulted());
+  EXPECT_EQ(failures,1);EXPECT_DOUBLE_EQ(result->steer,0.);EXPECT_DOUBLE_EQ(result->speed,0.);
+  c.published(float(result->steer),float(result->speed),.025);
+  EXPECT_DOUBLE_EQ(b::ControlCoreTestAccess::target(c),0.);
+  const int before=calls;
+  for(double now:{.05,1.,3.}) {
+   c.pose(10,0,1.57079632679,now);auto stopped=c.control(now);ASSERT_TRUE(stopped);
+   EXPECT_TRUE(stopped->stop);EXPECT_DOUBLE_EQ(stopped->steer,0.);EXPECT_DOUBLE_EQ(stopped->speed,0.);
+   EXPECT_EQ(calls,before);EXPECT_EQ(failures,1);EXPECT_TRUE(c.faulted());
+   c.published(float(stopped->steer),float(stopped->speed),now);
+   EXPECT_DOUBLE_EQ(b::ControlCoreTestAccess::target(c),0.);
+  }
+ }
 }
