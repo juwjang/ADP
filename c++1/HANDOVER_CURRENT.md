@@ -1,6 +1,6 @@
 # ADP 담당 A 인수인계 · CPU MPPI C++17
 
-**2026-11-30 현재 Phase 2의 A 담당 1–3단계를 완료했다.** A 브랜치 `이주환`의 HEAD는 `f4b4e45`이며, 검증한 `margin_squeeze` 구현·시험 8개 파일과 이 문서는 미커밋 상태다. Phase 1 B `1648c8b`와 결합한 Fresh Release에서 A 178/178, 실제 B 그룹 시험 2/2가 통과했다. 다음 단계는 B의 Phase 2 그룹 개선과 결선해 공동 검증하는 것이다. [검증 결과와 재현 명령](#part-25)
+**2026-12-01 기준 Phase 2 Step 4 공동 수치 검증을 완료했다.** 이주환의 A `80ad37c`와 주성호의 B `3325577`을 A 환경에서 결선해 전체 Release 188/188, 실제 GroupPlanner OFF/Y/Y+clip 차등, ROS OFF/Y smoke를 통과했다. 운영·Berlin 주행 승인은 보류 상태다. [고정 커밋](#part-6) · [Step 4 결과와 재현](#step-4) · [Step 5 전 잔여 작업](#part-29)
 
 경로는 별도 표기가 없으면 ADP 루트 기준이다. 이하 `src/`, `include/`, `test/`, `tools/`는 **`c++1/cpp/` 아래**, Phase 1 Python 기준은 **`c++1/python_reference/mppi_racer/`**, Phase 2 기준은 **`mppi/phase2/mppi_racer/`**이다.
 
@@ -94,7 +94,7 @@ PYTHONDONTWRITEBYTECODE=1 NUMBA_CACHE_DIR="$b/pytest-numba" OPENBLAS_NUM_THREADS
 
 ## 6. Git 브랜치 및 기준 커밋
 
-Phase 1 OFF 기준은 A `이주환@f4b4e45fa6e8dec802b5502f3ffcebc5f9e79029`와 B `주성호@1648c8bef7032cfe56c3152f4c86f2842333637b`다. Phase 2 3단계는 같은 B에 A의 미커밋 변경을 빌드했다. 검증한 구현을 식별하는 `git diff -- c++1/cpp | sha256sum` 값은 `2552e03d54d6fc792929f0452792fb961ad6d74db7a1463162f2e590754e8355`다. H1·H2 결선 당시 기준은 A `68f406f`, B `d26fee1`였다. 다음 단락과 7절은 최초 코드 리뷰 당시 기록이다.
+Phase 1 OFF 기준은 A `이주환@f4b4e45fa6e8dec802b5502f3ffcebc5f9e79029`와 B `주성호@1648c8bef7032cfe56c3152f4c86f2842333637b`다. Phase 2 Step 4 결선은 A `80ad37c9aa0b9e618c76e59eeefcb6db3750082c`와 B `3325577bc20257c2d57f977ed04bb8ed22474734`다. B는 `5184c93520ac78f27f7aee4f1a200fde2dc993d6`의 직후 커밋으로 H3 시험과 검증 문서를 추가했다. 앞선 3단계에서는 Phase 1 B에 당시 A의 미커밋 변경을 빌드했다. 검증한 구현을 식별하는 `git diff -- c++1/cpp | sha256sum` 값은 `2552e03d54d6fc792929f0452792fb961ad6d74db7a1463162f2e590754e8355`다. H1·H2 결선 당시 기준은 A `68f406f`, B `d26fee1`였다. 다음 단락과 7절은 최초 코드 리뷰 당시 기록이다.
 
 `이주환`의 HEAD와 **로컬에 저장된** upstream `origin/이주환`은 모두 `3a9ce7bb034fb9f31cbf87a20c1bb71a947e0850`, ahead/behind는 0/0이다. 실시간 서버 ref 조회나 fetch는 하지 않았다. 분기 기준은 `e2f7cdba51563c6039d60d5ce6d1c95d1143c477`. 검토 시작 시 staged·unstaged·untracked 모두 0개였다. 이번 저장소 산출물은 이 문서 한 개다. 기준에서 HEAD까지 변경 파일은 `c++1/cpp/` 아래에만 있다. `git diff --name-only e2f7cdb..HEAD`로 재확인할 수 있다.
 
@@ -124,9 +124,9 @@ Phase 1 OFF 기준은 A `이주환@f4b4e45fa6e8dec802b5502f3ffcebc5f9e79029`와 
 | 구현 완료 | A의 Phase 1 다섯 모듈 및 연결된 `MPPI::step`. `mppi_core` 정적 라이브러리 빌드 성공 |
 | 독립 검증 완료 | 기하·모델·비용·명령·MPPI 상태, 그룹 불필요 경로, 고정 noise/시계 및 자체 seed 재현. 16절의 실제 시험 범위 |
 | A 회귀 | Phase 1 최적화까지 174건. Phase 2 마진 시험 4건을 추가해 178/178 통과. H1 상태 보존·재투영, H2 공개 헤더 소비자, H3 오류 주입 9건, obstacle·30콜백 그룹 응답 재생 포함 |
-| 실제 그룹 통합 | B `1648c8b`와 현재 A의 `B.ActualStep`·`B.ActualContinuous` 2/2 통과. Phase 2 그룹 개선 결선은 4단계 공동 작업 |
+| 실제 그룹 통합 | 3단계에서는 Phase 1 B로 실제 그룹 2/2 통과. 4단계에서는 최신 B로 전체 Release 188/188, B 단독 10/10 및 실제 그룹 Y/Y+clip 차등 통과 |
 | B 독립 검증 | B 인계 기록상 raw/merge/cond 7,200콜백, stuck_release 3,600콜백, 그룹 기억 직접 비교 3,150콜백 통과. B 전체 Release 169/169 및 이후 추가 경계 시험 3건 별도 통과. [B 인수인계](https://github.com/juwjang/ADP/blob/d26fee1aea649cf300d3ea3034b80c713c9ddf15/c%2B%2B2/cpp/PHASE1_MODULES.md) |
-| 공동 검증 대기 | ROS에서 트랙 갱신과 raw 후보 전환, 최종 `/drive` 발행, Berlin 주행 및 평가 PC 전체 콜백 40 Hz |
+| ROS·주행 인수 대기 | OFF/Y smoke에서 정상 발행·단일 publisher·raw 구독·속도 waypoint 갱신 후 발행 지속·stale 정지를 확인했다. 전체 노드 연속 차등, H3 오류 정지 발행, reset·escape, 장시간 센서 부하 및 Berlin 평가가 남았다. |
 | A Phase 2 검증 완료 | 적응형 횡 마진 기본 OFF. Phase 1 대비 OFF payload와 ON Python 차등 결과는 [25절](#part-25)에 기록 |
 
 <a id="part-9"></a>
@@ -282,14 +282,15 @@ MPPI는 params·u·prev_u·idx·times·RNG·정규분포·측면 기억을 소�
 
 ## 16. 전체 회귀 시험 결과
 
-| 단계 | 검증 결과 | 기존 컨테이너의 임시 빌드 |
+| 단계 | 검증 결과 | 검증 당시 빌드 경로(컨테이너) |
 |---|---|---|
 | 환경 복구, `a6ca78d` | A Release 162/162, 6.35초 | `/tmp/adp-a-release-S6jDZt` |
 | H3, `564bf1b`에 반영 | 171/171, 6.82초. PP 스칼라·후보 비용·최종 재평가 각각 shape 오류와 짧은·긴 버퍼를 주입 | `/tmp/adp-h3-release-ATy6jW` |
 | H1·H2, `68f406f`에 반영 | 173/173, 8.79초. `Runtime.PublicConsumer`, `SpeedProfileUpdate.PreservesStateAndReprojectsOnNextCallback` 추가 | `/tmp/adp-h1h2-release-urNrb9` |
 | 같은 A 변경분 + B `d26fee1` | 실제 그룹 `actual_step`·`actual_continuous` 빌드 후 CTest 2/2, 24.22초 | `/tmp/adp-h1h2-integration-Ndxum3/build` |
 | Phase 1 OFF 기준, A `f4b4e45` + B `1648c8b` | A 174/174, 실제 B 그룹 2/2 | `/tmp/adp-off-eNM27s/build` |
-| Phase 2 A 작업 트리 + 같은 B | A 178/178, 실제 B 그룹 2/2. 양쪽 모두 실패 0, skip 0 | `/tmp/adp-phase2verify-Fvn0se/build` |
+| 3단계 당시 A 작업 트리 + Phase 1 B | A 178/178, 실제 B 그룹 2/2. 양쪽 모두 실패 0, skip 0 | `/tmp/adp-phase2verify-Fvn0se/build` |
+| 4단계 Phase 1 / Phase 2 결선 | 전체 183/183 (A 174 + B 9) / 188/188 (A 178 + B 10). B 단독 10/10, H3는 B.ControlCore 안의 GTest에서 15조합 통과 | `/home/misys/shared_dir/adp-joint-20261201/evidence/release1`, 같은 경로의 `release2` |
 
 위 네 차례의 초기 실행도 실패 0, skip 0이다. 마지막 A 빌드의 core 소스 9개 모두 C++17, `-fno-fast-math -ffp-contract=off`를 확인했다. 아래 상세 색인과 측정치는 최초 `3a9ce7b` 리뷰의 162건이다.
 
@@ -425,7 +426,7 @@ A 단위 시험은 속도 적용·재투영을 확인했다. 위 세 ROS 콜백�
 
 <a id="part-24"></a>
 
-## 24. B를 기다리는 동안 A가 가능한 작업
+## 24. A 독립 검증 및 후속 작업
 
 | 독립 작업 | 다음 작업에서 남길 증거 |
 |---|---|
@@ -442,10 +443,12 @@ A 단위 시험은 속도 적용·재투영을 확인했다. 위 세 ROS 콜백�
 | 단계 | 담당·상태 | 산출물 또는 인수 조건 |
 |---|---|---|
 | 1. Phase 1 OFF 기준 고정 | A 완료 | 6절의 고정 A/B를 빌드해 같은 입력으로 두 번 수집. 기준 payload와 수집·비교 도구는 `/tmp/adp-off-eNM27s` |
-| 2. 적응형 횡 마진 이식 | A 구현 완료·미커밋 | `MPPIParams` 기본값은 `margin_squeeze=0`, `squeeze_floor_d=0.10`, `squeeze_slack=0.04`. ON에서만 생성자가 `0 < squeeze_floor_d <= obs_margin_d` 검사 |
+| 2. 적응형 횡 마진 이식 | A 구현 완료 (`80ad37c`) | `MPPIParams` 기본값은 `margin_squeeze=0`, `squeeze_floor_d=0.10`, `squeeze_slack=0.04`. ON에서만 생성자가 `0 < squeeze_floor_d <= obs_margin_d` 검사 |
 | 3. A 단독 검증 | 완료 | 아래 OFF·ON 비교 및 16절의 Fresh Release 회귀 |
-| 4. B 그룹 개선 결선 | 공동·다음 단계 | 병합·램프·인접 쌍 비용을 켜는 설정을 명시하고 실제 B와 연속 시험. 강제 통로·대칭·랩·clip 상호작용과 최종 명령 비교 |
-| 5. Berlin 평가 | 공동·예정 | 동일 주행 조건에서 성적과 ROS 수신부터 최종 `/drive` 발행까지의 콜백 시간 비교 |
+| 4. B 그룹 개선 결선 | 공동 수치 검증 PASS | 실제 A/B 결선의 OFF 바이트, Y/Y+clip Python 차등, 최종 재평가 TTC, 측면 기억 및 ROS OFF/Y smoke. [4단계 결과](#step-4) |
+| 5. Berlin 평가 | 운영 인수 전 착수 보류 | 동일 주행 조건에서 성적과 ROS 수신부터 최종 `/drive` 발행까지의 콜백 시간 비교 |
+
+### 1–3단계 당시 A 독립 검증 (Phase 1 B 결선)
 
 **OFF.** `collect.py`로 새 출력에 수집하고 `compare.py`로 기준의 스키마와 실제 payload를 비교했다. A-replay와 actual-B 각각 clear 1, obstacle 1, 같은 플래너를 유지한 continuous 30프레임이다. A-replay 3,305필드와 actual-B 3,401필드를 합친 **64프레임·6,706필드·242,016,284바이트가 전부 일치**했다. 후보 TTC 배열과 반환 `min_ttc`를 포함한다. 프레임 이름·스키마·payload의 SHA-256은 `d816f04a5c0a63d168478b2474bcbfd910b9f24eb2692d9b2d5c0d70fda1b62a`다. 동결 JSON 3개와 생성한 참조 파일 3개도 기준 해시와 일치했다.
 
@@ -461,7 +464,36 @@ A 단위 시험은 속도 적용·재투영을 확인했다. 위 세 ROS 콜백�
 docker exec -u misys adp_cpp_dev bash /tmp/adp-phase2verify-Fvn0se/reproduce.sh
 ```
 
-결과 경로는 `/tmp/adp-phase2verify-Fvn0se`다. WSL에서 `off-result.txt`, `on-result.txt`, `audit.log`, `a.log`, `b.log`를 읽을 수 있다. ON 재현 입력은 `on-input.json`, 양쪽 출력은 `python.json`과 `cpp.json`이다. 기존 컨테이너의 같은 경로 아래 `candidate/`에 새 OFF payload가 있다.
+결과 경로는 `/tmp/adp-phase2verify-Fvn0se`다. 기존 컨테이너에서 `off-result.txt`, `on-result.txt`, `audit.log`, `a.log`, `b.log`를 읽을 수 있다. ON 재현 입력은 `on-input.json`, 양쪽 출력은 `python.json`과 `cpp.json`이다. 기존 컨테이너의 같은 경로 아래 `candidate/`에 새 OFF payload가 있다.
+
+<a id="step-4"></a>
+
+### 4단계 공동 검증과 재현
+
+| 검증 | A 환경의 독립 실행 결과 |
+|---|---|
+| 공식 OFF | 보존 Phase 1 기준 대 fresh Phase 1, 기준 대 fresh Phase 2, 두 fresh 결선 간 비교에서 각각 64프레임·6,706필드·242,016,284바이트 동일. A-replay와 actual-B가 각각 32프레임이다. |
+| B OFF와 교차 대조 | 기존 grp_plan·grp_clearance를 유지해 39콜백의 명명된 필드 요소 3,827,282개가 uint64 동일. 시나리오별 전체 .bin SHA도 일치했다. A/B 양식 간에는 실제 B를 쓴 공통 32콜백에서 각 결선의 3,770,931개 요소가 일치했다. |
+| 실제 Y/Y+clip | 그룹 응답 재생 없이 Python과 C++가 각각 동일 planner를 유지했다. clear 1, obstacle 1, continuous 30, narrow 7콜백씩 모두 통과했다. 모드별 유한 최대오차는 continuous의 totals에서 9.094947017729282e-13이다. B 기존 보고와 최대오차가 다른 원인은 미확인이다. Y의 pair_w=0.0과 B.Phase2Parity의 pair_w=8.0 시험은 별개다. |
+| 비유한값 비교 | 원본 phase2_joint.py는 기준이 +∞일 때 유한값이나 −∞도 허용할 수 있었다. strict.py는 유한 쌍만 기존 허용식에 넣고 ±∞는 부호 일치, 이산 필드는 정확 일치를 요구한다. 이번 필드에는 NaN을 허용하지 않는다. 경계 시험과 저장 trace 12쌍을 통과했다. |
+| TTC·기억 | 실제 최종 비용 함수의 [1,T] 반환 배열과 Python 배열을 관찰했다. 각 모드에서 1,170개 중 유한 355개 최대오차 0, +∞ 815개 일치. 최솟값도 반환 min_ttc와 같았다. 별도 side_keep=1 입력은 Y/Y+clip 각 10콜백에서 그룹 기억 삭제와 측면 기억 TTL 만료까지 일치했다. |
+| ROS | fresh colcon과 격리 OFF/Y smoke에서 /drive 161/163개를 수신했다. 파라미터 타입·값과 실제 코어 객체 전달을 별도로 확인했다. H3 정지 래치 15조합은 ControlCore 수준이다. |
+
+WSL 증거는 `/home/leejuwhan/shared_dir/adp-joint-20261201/evidence`에 있다. 보존된 로그·payload는 다음 두 명령으로 읽기 전용 검사할 수 있다. A 환경에서 544개 payload·도구 및 41개 로그·결과의 해시를 재확인했다. [검증 보고 및 감사](../joint-verification-20261201/REPORT.md) · [담당 B 전달문](../joint-verification-20261201/HANDOFF_TO_B.md)
+
+```bash
+cd /home/leejuwhan/shared_dir/adp-joint-20261201/evidence
+sha256sum --quiet -c payloads.sha256 && sha256sum --quiet -c logs.sha256
+```
+
+전체 결선을 다시 실행해야 할 때는 WSL에서 다음 명령을 사용한다. `reproduction-01`은 아직 존재하지 않는 출력 이름이어야 한다. `adp_cpp_dev`의 misys 사용자, 두 bind mount, shared_dir의 고정 worktree a1/b1/a2/b2, 보존 공식 기준 사본, 기존 컴파일러·Python 의존성 및 ROS overlay가 필요하다. [전체 재현 스크립트](../joint-verification-20261201/run.sh)
+
+```bash
+docker exec -u misys \
+  -e REF=/home/misys/shared_dir/adp-joint-20261201/evidence/official-reference \
+  adp_cpp_dev bash /home/misys/ADP/joint-verification-20261201/run.sh \
+  /home/misys/shared_dir/adp-joint-20261201/reproduction-01
+```
 
 <a id="part-26"></a>
 
@@ -501,15 +533,16 @@ ros2 pkg prefix f110_msgs
 
 - [x] **A** H3 검증과 H2 공개 API·H1 동일 경로 속도 갱신 커밋. Fresh Release 173/173.
 - [x] **A/B** 실제 B 그룹 단일 스텝·30콜백 시험 재실행, 2/2 통과.
-- [ ] **P0 B/공동** 공개 어댑터 이관, 노드 소유권·콜백 직렬화·갱신 번호 구현 후 23절 실행.
+- [ ] **P0 B/공동** 결선된 노드에서 23절 waypoint·제어·raw 콜백 시퀀스와 전체 Python/C++ 최종 명령을 대조하고, 실제 ROS H3 정지 발행 및 reset·escape 경계를 인수한다.
 - [ ] **P1 B/공동** raw 후보 병합과 TTL·정지 해소·shield 해제·observer publish·stale pose·clock jitter 및 ROS 최종 명령 비교.
 - [ ] **P1 A** 예외와 동적 설정 계약 결정, 검토 ID별 회귀 설계. Berlin 트랙 기하 검증과 장시간 메모리 측정.
 - [ ] **P1 공동** 평가 환경 전체 콜백 지연 측정 및 실제 주행. 5-C1 통과를 완료 근거로 대체하지 않는다.
 - [x] **A** Phase 2 1–3단계 완료. 기준선 고정, 기본 OFF 이식, OFF 바이트 동일성·ON Python 동등성·전체 회귀 확인.
-- [ ] **공동** 4단계 B 그룹 개선 결선·연속 검증 후 5단계 Berlin 주행·ROS 전체 콜백 비교. 최종 이미지와 제출물 재현 확인.
+- [x] **공동** 4단계 고정 A/B Release, OFF, Y/Y+clip 실제 그룹 연속 차등과 ROS 기본 smoke 완료.
+- [ ] **공동** 전체 노드 동등성·오류 정지·복구 정책과 장시간 센서 부하에서의 콜백 지연을 확인하고 Berlin 자료·실행 조건을 합의한 뒤 5단계에 착수한다. 최종 이미지와 제출물 재현은 후속 작업이다.
 
 <a id="part-30"></a>
 
 ## 30. 새로운 ChatGPT/Codex 세션용 재개 프롬프트
 
-> 6절의 Phase 1 기준 A f4b4e45와 B 1648c8b, 현재 HEAD와 작업 트리를 확인하라. A의 미커밋 margin_squeeze 구현·시험 8개 파일과 인수인계 문서를 보존하라. Phase 2 1–3단계의 회귀 기준은 A 178/178, 실제 Phase 1 B 그룹 2/2다. 25절에서 OFF 기준·ON 입력·재현 명령을 확인하라. 다음 공동 작업은 B의 Phase 2 그룹 개선 커밋과 ON 설정을 기록하고 A와 결선하는 4단계다. 노드 인수시험은 21–23절, Berlin 주행·전체 콜백 평가는 26절을 따른다. 수치 허용식·Python 원본·동결 벡터를 보존하고 staging·commit·push는 이주환이 수행한다.
+> 6절의 고정 결선과 25절의 Step 4 결과를 기준으로 재개하라. 공동 수치 검증은 완료됐다. 23·26·29절에서 전체 ROS 노드 차등, 실제 H3 정지 발행, reset·escape와 장시간 센서 부하의 인수 현황을 확인하라. Berlin 공동 평가는 해당 근거와 평가 조건을 합의한 뒤 시작한다. Python 원본·동결 벡터·기존 증거·사용자 파일을 보존하고 staging·commit·push는 이주환이 수행한다.
