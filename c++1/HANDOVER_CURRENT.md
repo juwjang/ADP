@@ -1,6 +1,6 @@
 # ADP 담당 A 인수인계 · CPU MPPI C++17
 
-**2026-12-01 기준 Phase 2 Step 4 공동 수치 검증을 완료했다.** 이주환의 A `80ad37c`와 주성호의 B `3325577`을 A 환경에서 결선해 전체 Release 188/188, 실제 GroupPlanner OFF/Y/Y+clip 차등, ROS OFF/Y smoke를 통과했다. 운영·Berlin 주행 승인은 보류 상태다. [고정 커밋](#part-6) · [Step 4 결과와 재현](#step-4) · [Step 5 전 잔여 작업](#part-29)
+**2026-12-01 기준 Step 4 공동 수치 검증 및 Step 5-1~5-3 사전 준비를 완료했다.** 이주환의 A `80ad37c`와 주성호의 B `3325577`을 A 환경에서 결선해 전체 Release 188/188, 실제 GroupPlanner OFF/Y/Y+clip 차등, ROS OFF/Y smoke를 통과했다. 운영·Berlin 주행 승인은 보류 상태다. [고정 커밋](#part-6) · [Step 4 결과와 재현](#step-4) · [Berlin 사전 검증·착수 조건](#step-5-prep) · [잔여 작업](#part-29)
 
 경로는 별도 표기가 없으면 ADP 루트 기준이다. 이하 `src/`, `include/`, `test/`, `tools/`는 **`c++1/cpp/` 아래**, Phase 1 Python 기준은 **`c++1/python_reference/mppi_racer/`**, Phase 2 기준은 **`mppi/phase2/mppi_racer/`**이다.
 
@@ -356,7 +356,7 @@ MPPI는 params·u·prev_u·idx·times·RNG·정규분포·측면 기억을 소�
 
 컨테이너 x86_64, i7-1360P, K=1024/T=30, ST substeps=2. 동일 시험 코드가 입력과 재생 응답을 미리 준비해 30회 워밍업 후 30회씩 3개 시퀀스, 총 90개 일반 step 호출을 측정한다. nearest-rank에서 n=90의 p99가 최댓값이다. 고정 noise·그룹 응답 복사는 포함하고 JSON 파싱·비교·trace 복사, 운영 RNG·실제 그룹 계산, ROS 수신/발행은 제외한다. 이번 표본의 25 ms 초과는 0/90이지만 최대 여유는 약 0.56 ms다. 머신 부하·스케줄링을 통제하지 않아 이전 측정과의 차이를 코드 성능 회귀로 단정할 수 없다.
 
-비용 후보는 코드로 좁힐 수 있다. `model.cpp::st_kernel`은 K×T×substeps 적분과 삼각함수, `mppi.cpp::frenet`은 K×T번 16점 탐색, `costs.cpp::obstacle_gaps/time_to_collision`은 [K,T,M] broadcast·임시 배열·마지막 축 reduction을 수행한다. `mppi_stage.cpp`는 여러 [K,T] 필드와 그룹 상대거리·목표 d, `run_step`은 후보별 비용·가중치 및 평균열 사본을 할당한다. 운영 RNG에는 K×knots×2 정규 난수와 보간 비용이 추가된다. profile은 켜졌을 때만 steady_clock과 map에 6개 구간·total을 기록한다. 이 수치는 구간별 우선 병목 순위를 실측한 결과가 아니다. 후속 운영 RNG 측정은 `/tmp/adp-rng-uV0e2W`, 실제 B를 포함한 세부 계측은 `/tmp/adp-detail-q5Rdq3`에 있다. A는 `f4b4e45`에서 `obstacle_gaps`의 [K,T] 경로에 시간별 장애물 예측 재사용을 적용했다. 전후 측정은 `/tmp/adp-gaps-Bp8axN/summary.csv`에 있다. ROS 전체 콜백 측정은 26절의 공동 작업이다.
+비용 후보는 코드로 좁힐 수 있다. `model.cpp::st_kernel`은 K×T×substeps 적분과 삼각함수, `mppi.cpp::frenet`은 K×T번 16점 탐색, `costs.cpp::obstacle_gaps/time_to_collision`은 [K,T,M] broadcast·임시 배열·마지막 축 reduction을 수행한다. `mppi_stage.cpp`는 여러 [K,T] 필드와 그룹 상대거리·목표 d, `run_step`은 후보별 비용·가중치 및 평균열 사본을 할당한다. 운영 RNG에는 K×knots×2 정규 난수와 보간 비용이 추가된다. profile은 켜졌을 때만 steady_clock과 map에 6개 구간·total을 기록한다. 이 수치는 구간별 우선 병목 순위를 실측한 결과가 아니다. 후속 운영 RNG 측정은 `/tmp/adp-rng-uV0e2W`, 실제 B를 포함한 세부 계측은 `/tmp/adp-detail-q5Rdq3`에 있다. A는 `f4b4e45`에서 `obstacle_gaps`의 [K,T] 경로에 시간별 장애물 예측 재사용을 적용했다. 당시 전후 측정의 요약 경로는 `/tmp/adp-gaps-Bp8axN/summary.csv`였다. 현재 남은 원시 CSV로 [반복별 요약](../step5-prep-20261201/gaps/summary.csv)을 별도 복원했다. ROS 전체 콜백 측정은 26절의 공동 작업이다.
 
 <a id="part-18"></a>
 
@@ -430,8 +430,8 @@ A 단위 시험은 속도 적용·재투영을 확인했다. 위 세 ROS 콜백�
 
 | 독립 작업 | 다음 작업에서 남길 증거 |
 |---|---|
-| 실제 Berlin 트랙 검증 | 동일 waypoint 입력을 SciPy/C++에 주고 위치·곡률·투영·랩 경계 및 PP를 비교. 맵 좌표·구간별 특례 없이 최대오차 위치 기록 |
-| 운영 RNG 벤치마크 완료 | Phase 1의 실제 B 측정·세부 계측 및 최적화 전후 비교 경로는 17절. 평가 PC에서의 전체 콜백 측정은 26절 |
+| 실제 Berlin 트랙 검증 완료 | 제공된 IQP 입력에 대해 Phase 1/2 A 및 Python의 위치·곡률·투영·랩 경계·PP를 비교했다. [수치와 입력 지문](#step-5-prep) |
+| 운영 RNG 벤치마크 완료 | Phase 1의 실제 B 측정·세부 계측 및 최적화 전후 비교 경로는 17절, 복원된 로그 요약은 [Step 5 준비 결과](#step-5-prep). 평가 PC에서의 전체 콜백 측정은 26절 |
 | 메모리·수명 안정성 | 반복 생성/파괴·트랙 갱신·오류 반환을 별도 빌드에서 ASan/UBSan, peak RSS 및 장시간 할당으로 측정 |
 | 독립 폐루프 | 기존 StepPlant에 더해 여러 reference 속도·관측 변화, 실제 lag·가속 제한, 운영 RNG 시나리오에서 이탈·정지·충돌 지표 기록 |
 | Phase 2 A 독립 검증 완료 | OFF 기준 수집, 마진 이식, OFF·ON 비교와 회귀 결과는 25절 |
@@ -446,7 +446,7 @@ A 단위 시험은 속도 적용·재투영을 확인했다. 위 세 ROS 콜백�
 | 2. 적응형 횡 마진 이식 | A 구현 완료 (`80ad37c`) | `MPPIParams` 기본값은 `margin_squeeze=0`, `squeeze_floor_d=0.10`, `squeeze_slack=0.04`. ON에서만 생성자가 `0 < squeeze_floor_d <= obs_margin_d` 검사 |
 | 3. A 단독 검증 | 완료 | 아래 OFF·ON 비교 및 16절의 Fresh Release 회귀 |
 | 4. B 그룹 개선 결선 | 공동 수치 검증 PASS | 실제 A/B 결선의 OFF 바이트, Y/Y+clip Python 차등, 최종 재평가 TTC, 측면 기억 및 ROS OFF/Y smoke. [4단계 결과](#step-4) |
-| 5. Berlin 평가 | 운영 인수 전 착수 보류 | 동일 주행 조건에서 성적과 ROS 수신부터 최종 `/drive` 발행까지의 콜백 시간 비교 |
+| 5. Berlin 평가 | 사전 준비 완료 · 주행 BLOCKED | 세 군의 설정·배치표 준비. 실제 폐루프 및 ROS 40 Hz 달성 여부는 미측정. [착수 조건](#step-5-prep) |
 
 ### 1–3단계 당시 A 독립 검증 (Phase 1 B 결선)
 
@@ -495,6 +495,24 @@ docker exec -u misys \
   /home/misys/shared_dir/adp-joint-20261201/reproduction-01
 ```
 
+<a id="step-5-prep"></a>
+
+### Step 5-1~5-3 · Berlin 사전 검증과 주행 착수 조건
+
+이주환이 제공한 `C:\Users\leejuwhan\Downloads\berlin-map\berlin`을 사용했다. 보존 위치는 WSL `/home/leejuwhan/shared_dir/adp-step5-prep-20261201/berlin`, 컨테이너에서는 `/home/misys/shared_dir/adp-step5-prep-20261201/berlin`이다. 배포 권한 확인 전에는 지문과 외부 경로를 공유한다.
+
+| 파일 | SHA-256 |
+|---|---|
+| berlin.png | `602a42492f89f615a07b8cb3e1c53fedafacc891d6ee7579f08591ac1e415996` |
+| berlin.yaml | `abaac583c0936cfe65ccfb2b59622fee52303bf77bfd142b14168dada3114f98` |
+| global_waypoints.json | `54383bafeb40ead8dd615671c55285b1dac8821408734181805dcca76b2122ec` |
+| speed_scaling.yaml | `cbd5d487c49a14b62c7989227e915f1fe4bcb5d9383b058f39cd2de1acf817d8` |
+
+- **기하 PASS.** IQP 489행에서 닫힘 중복을 제거한 유효 waypoint 488개, 길이 48.783921070650806 m. Python과 두 고정 A에서 투영 1,955점, spline 491점, PP 91상태×30스텝을 대조했다. 최초 불일치는 없고 곡률 최대 절대오차 5.5511e−17, 나머지 비교 필드는 0이다. 두 C++ 출력은 각 495,657 B로 SHA-256 `b6c33a725093bf3e822dbbbe8ed0b8a90afe7b2e33fe86c346d6aceeb5327728`까지 같다. 실제 Berlin hairpin 시험은 PASS, 역사적 `merge/pkg_h4_merge/mppi_racer/group_plan.py` 원본 부재로 old-merge 시험은 SKIP이다. [필드별 결과](../step5-prep-20261201/geometry-results.json)
+- **BASE/OFF/Y.** Phase 1 기본·BASE 노드에서 129개, Phase 2 기본·OFF·Y에서 135개의 ROS 파라미터를 확인했다. K=1024, T=30, 목표 40 Hz. 세 군의 seed·초기조건·관측 설정을 짝지어 비교할 계획이다. [전체 설정](../step5-prep-20261201/configs/parameters.csv)
+- **과거 성능.** callbacks 24개·spans 12개에서 132행을 복원했다. 100회 warmup 이후 plain 1,000회 또는 split 400회씩 반복별 집계한 steady-clock ms다. 17절의 90회 replay p99 24.445 ms는 다른 측정이다. Berlin 폐루프와 ROS 전체 40 Hz 측정은 0회다. [복원표](../step5-prep-20261201/gaps/summary.csv)
+- **착수 BLOCKED.** PF 선택 상태에서도 Gym의 GT vx/vy와 시뮬레이터 yaw/yaw rate가 EKF를 거쳐 제어·PF에 들어간다. 검출기의 map←scan TF에도 Gym 실제 위치 경로가 있다. 평가용 noisy odom·IMU, PF 기반 검출 TF 및 단일 authority를 상태 추정·Perception 담당자와 확인한다. B의 최종 결선 SHA, 전체 노드 차등·실제 ROS H3 정지·reset/escape·장시간 센서 부하 인수를 기다린다. 5개 요청 40개 랩 배치 중 5개가 4개로 끝났으므로 실제 수와 후보 ID를 짝별로 기록하고 채점 방식을 합의한다. 그 뒤 예비 3군부터 시작한다. [감사 및 실행 계획](../step5-prep-20261201/AUDIT.md) · [담당자 전달문](../step5-prep-20261201/HANDOFF.md)
+
 <a id="part-26"></a>
 
 ## 26. 최종 성능 검증 계획
@@ -535,14 +553,14 @@ ros2 pkg prefix f110_msgs
 - [x] **A/B** 실제 B 그룹 단일 스텝·30콜백 시험 재실행, 2/2 통과.
 - [ ] **P0 B/공동** 결선된 노드에서 23절 waypoint·제어·raw 콜백 시퀀스와 전체 Python/C++ 최종 명령을 대조하고, 실제 ROS H3 정지 발행 및 reset·escape 경계를 인수한다.
 - [ ] **P1 B/공동** raw 후보 병합과 TTL·정지 해소·shield 해제·observer publish·stale pose·clock jitter 및 ROS 최종 명령 비교.
-- [ ] **P1 A** 예외와 동적 설정 계약 결정, 검토 ID별 회귀 설계. Berlin 트랙 기하 검증과 장시간 메모리 측정.
+- [ ] **P1 A** 예외와 동적 설정 계약 결정, 검토 ID별 회귀 설계. 장시간 메모리 측정. Berlin 트랙 기하는 [독립 검증 완료](#step-5-prep).
 - [ ] **P1 공동** 평가 환경 전체 콜백 지연 측정 및 실제 주행. 5-C1 통과를 완료 근거로 대체하지 않는다.
 - [x] **A** Phase 2 1–3단계 완료. 기준선 고정, 기본 OFF 이식, OFF 바이트 동일성·ON Python 동등성·전체 회귀 확인.
 - [x] **공동** 4단계 고정 A/B Release, OFF, Y/Y+clip 실제 그룹 연속 차등과 ROS 기본 smoke 완료.
-- [ ] **공동** 전체 노드 동등성·오류 정지·복구 정책과 장시간 센서 부하에서의 콜백 지연을 확인하고 Berlin 자료·실행 조건을 합의한 뒤 5단계에 착수한다. 최종 이미지와 제출물 재현은 후속 작업이다.
+- [ ] **공동** 전체 노드 동등성·오류 정지·복구 정책과 장시간 센서 부하에서의 콜백 지연을 확인하고 평가용 센서·TF 경로와 배치 미달 처리 기준을 합의한 뒤 예비 주행에 착수한다. 최종 이미지와 제출물 재현은 후속 작업이다.
 
 <a id="part-30"></a>
 
 ## 30. 새로운 ChatGPT/Codex 세션용 재개 프롬프트
 
-> 6절의 고정 결선과 25절의 Step 4 결과를 기준으로 재개하라. 공동 수치 검증은 완료됐다. 23·26·29절에서 전체 ROS 노드 차등, 실제 H3 정지 발행, reset·escape와 장시간 센서 부하의 인수 현황을 확인하라. Berlin 공동 평가는 해당 근거와 평가 조건을 합의한 뒤 시작한다. Python 원본·동결 벡터·기존 증거·사용자 파일을 보존하고 staging·commit·push는 이주환이 수행한다.
+> 6절의 고정 결선과 25절의 Step 4 결과와 [Step 5 준비 감사](../step5-prep-20261201/AUDIT.md)를 기준으로 재개하라. 공동 수치 검증은 완료됐다. 23·26·29절에서 전체 ROS 노드 차등, 실제 H3 정지 발행, reset·escape와 장시간 센서 부하의 인수 현황을 확인하라. Berlin 공동 평가는 해당 근거와 평가 조건을 합의한 뒤 시작한다. Python 원본·동결 벡터·기존 증거·사용자 파일을 보존하고 staging·commit·push는 이주환이 수행한다.
