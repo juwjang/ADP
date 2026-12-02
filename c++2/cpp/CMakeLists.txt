@@ -101,3 +101,18 @@ if(BUILD_TESTING)
  set(ADP_PHASE2_PYTHON "${ADP_A_SOURCE}/../../mppi/phase2" CACHE PATH "Untouched Phase 2 Python package")
  add_test(NAME B.Phase2Parity COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/phase2_parity.py" $<TARGET_FILE:group_parity> "${ADP_PHASE2_PYTHON}")
 endif()
+
+if(BUILD_TESTING)
+ add_test(NAME B.StrictComparator COMMAND "${Python3_EXECUTABLE}" -B -c "import sys;sys.path.insert(0,r'${CMAKE_CURRENT_SOURCE_DIR}/test');from strict_trace import selftest;selftest()")
+endif()
+
+if(BUILD_TESTING)
+ add_executable(node_parity test/node_parity.cpp)
+ target_link_libraries(node_parity PRIVATE mppi_control nlohmann_json::nlohmann_json)
+ target_compile_options(node_parity PRIVATE -fno-fast-math -ffp-contract=off)
+endif()
+
+if(BUILD_TESTING)
+ add_test(NAME B.EscapeAdditionalEdges COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/escape_edges.py" $<TARGET_FILE:escape_parity>)
+ add_test(NAME B.NodeParity COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/test/run_node_parity.sh" $<TARGET_FILE:node_parity>)
+endif()

@@ -5,6 +5,7 @@
 using namespace mppi_racer;
 using nlohmann::json;
 json number(double v){if(std::isinf(v))return v>0?json("inf"):json("-inf");if(std::isnan(v))return "nan";return v;}
+double input_number(const json& v){if(!v.is_string())return v.get<double>();auto s=v.get<std::string>();if(s=="nan")return NAN;if(s=="inf")return INFINITY;if(s=="-inf")return -INFINITY;throw std::invalid_argument("invalid number");}
 json optional(std::optional<double> v){return v?number(*v):json(nullptr);}
 int main() {
  json j;std::cin>>j;
@@ -32,7 +33,7 @@ int main() {
   auto st=row["state"];std::vector<Obstacle> obs;
   for(auto o:row["obs"])obs.push_back({o[0],o[1],o[2],o[3],o[4],o[5]});
   auto r=release.consider(row["now"],{st[0],st[1],st[2],st[3]},row["s"],row["d"],row["steer"],
-   row["shield"],row["accel"],row["ttc"],obs,track,project,row.value("stop",false));
+   row["shield"],input_number(row["accel"]),input_number(row["ttc"]),obs,track,project,row.value("stop",false));
   release.observe(row.value("observe",r.value_or(0.)));
   auto q=release.state();json details=json::object();
   if(!q.last_details.reason.empty())details["reason"]=q.last_details.reason;

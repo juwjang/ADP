@@ -1,7 +1,8 @@
 """Isolated ROS domain smoke; circular synthetic path, not Berlin driving."""
 import math,os,signal,subprocess,time,sys
 from pathlib import Path
-from rcl_interfaces.srv import GetParameters
+from rcl_interfaces.srv import GetParameters,SetParameters
+from rcl_interfaces.msg import Parameter,ParameterValue
 import rclpy
 from f110_msgs.msg import Wpnt,WpntArray,ObstacleArray
 from geometry_msgs.msg import PoseStamped
@@ -21,6 +22,8 @@ extra=[]
 if mode:
  assert mode in ('off','y')
  extra=['--params-file',str(Path(__file__).resolve().parents[1]/'config'/f'phase2_{mode}.yaml')]
+if os.environ.get('ADP_TIMING_PATH'):
+ extra+=['-p','timing_path:='+os.environ['ADP_TIMING_PATH'],'-p','detail_log_path:='+os.environ['ADP_TIMING_PATH']+'.detail.csv','-p','report_enabled:=true']
 process=subprocess.Popen(["ros2","run","adp_mppi_racer","mppi_racer_cpp","--ros-args",
  "-p","samples:=64","-p","horizon:=10","-p","raw_obstacles:=1",
  "-p","profile_path:=/tmp/adp-ros-callback.csv"]+extra,stdout=open("/tmp/adp-ros-smoke-node.log","w"),stderr=subprocess.STDOUT,start_new_session=True)
@@ -43,6 +46,7 @@ try:
   pose.publish(p);odom.publish(o);obs.publish(ObstacleArray());raw.publish(ObstacleArray())
  spin(1)
  assert process.poll() is None,"node failed at startup"
+ assert not received,"published before required inputs"
  if mode:
   service=node.create_client(GetParameters,'/mppi_racer_cpp/get_parameters')
   assert service.wait_for_service(timeout_sec=5.)
@@ -55,13 +59,21 @@ try:
    assert value.type==(2 if isinstance(expect,int) else 3),(name,'type')
    assert (value.integer_value if value.type==2 else value.double_value)==expect,(name,'value')
   print('PASS ROS parameters',mode,dict(zip(names,expected)))
+ change=node.create_client(SetParameters,'/mppi_racer_cpp/set_parameters');assert change.wait_for_service(timeout_sec=5.)
+ req=SetParameters.Request();req.parameters=[Parameter(name='dt',value=ParameterValue(type=3,double_value=.1))]
+ future=change.call_async(req);rclpy.spin_until_future_complete(node,future,timeout_sec=5.)
+ assert future.done() and not future.result().results[0].successful,'mutable dt accepted'
  wp.publish(waypoints(1.));spin(2,send)
  assert received and any(v>0 for _,v,_ in received),"no normal command"
  assert node.count_publishers("/drive")==1,"duplicate drive publishers"
  assert node.count_subscribers("/perception/detection/raw_obstacles")==1
  before=len(received);wp.publish(waypoints(2.));spin(1,send)
  assert len(received)>before and any(v>0 for _,v,_ in received[before:]),"update stopped control"
- spin(1)
+ spin(1,lambda:pose.publish(p))
+ assert received[-1][1:]==(0.,0.),"stale odom did not stop"
+ spin(.3,send)
+ assert any(v>0 for _,v,_ in received[-5:]),"fresh inputs did not restore non-latched stale stop"
+ spin(1,lambda:odom.publish(o))
  assert received[-1][1:]==(0.,0.),"stale pose did not stop"
  print("PASS: actual topics, normal drive, one publisher, raw subscription, speed update, stale stop")
  print("drive messages",len(received))

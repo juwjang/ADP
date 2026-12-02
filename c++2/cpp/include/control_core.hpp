@@ -17,6 +17,12 @@ struct NodeConfig {
  EscapeConfig escape;
  Array vis_s,vis_v;
 };
+struct ControlTrace {
+ Profile profile;bool capture_stages=false;std::map<std::string,double> stages;
+ State state{};double s=0,d=0,accel=0,min_ttc=0;bool shield=false;std::size_t n_obs=0;
+ std::int64_t step_begin_ns=0,step_end_ns=0,post_end_ns=0;
+ const char* status="not_ready";
+};
 struct Drive {double steer=0,speed=0;bool stop=false;};
 class ControlCore {
  friend struct ControlCoreTestAccess;
@@ -33,18 +39,21 @@ class ControlCore {
  std::optional<State> pose_;std::optional<double> velocity_,pose_time_,last_step_,first_,moved_,until_;
  double since_shift_=0,last_accel_=0,last_steer_=0;
  std::size_t generation_=0,raw_generation_=0;
- bool fault_=false;
+ bool fault_=false,geometry_fault_=false;
+ std::optional<double> odom_time_,tracked_time_,published_speed_,published_time_;
  void refresh();
  Drive emit(double,double,double,bool=false);
 public:
  ControlCore(MPPIParams={},NodeConfig={});
  bool waypoints(Array x,Array y,Array vx,Array left,Array right);
  void pose(double x,double y,double yaw,double time);
- void odometry(double speed){velocity_=speed;}
- void tracked(std::vector<Obstacle> obs);
+ void odometry(double speed,std::optional<double> now={}){velocity_=speed;odom_time_=now;}
+ void tracked(std::vector<Obstacle> obs,std::optional<double> now={});
+ // Internal acceptance API only: no operational ROS reset service.
+ bool reset_explicit(double now);
  void raw(double now,const std::vector<std::array<double,4>>&);
- std::optional<Drive> control(double now);
- void published(double steer,double speed,double now) {steering_.command(steer,now);if(release_)release_->observe(speed);}
+ std::optional<Drive> control(double now,ControlTrace* trace=nullptr);
+ void published(double steer,double speed,double now) {published_speed_=speed;published_time_=now;steering_.command(steer,now);if(release_)release_->observe(speed);}
  bool faulted()const{return fault_;}
  std::size_t generation()const{return generation_;}
  const TrackGeometry* geometry()const{return track_.get();}
