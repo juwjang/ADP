@@ -133,7 +133,7 @@ shift/이전 명령/observer/escape/시간 누계를 초기화하고 generation�
 수행하여 그 callback 비용에 포함한다. 마지막 pending 행은 정상 종료 시 flush한다.
 강제 종료 시 마지막 행 소실 가능성을 기록해야 한다. 계측 함수 반환/스케줄러 overhead 자체까지 측정한 것은 아니다.
 ROS header 시간과 steady 시간을 빼지 않는다. 수신 시각은 B subscription callback 진입이며
-센서 취득 시각/DDS ready 시각이 아니다. input ingress→publish는 실제 소비한 최신 callback 표본 기준이다.
+센서 취득 시각/DDS ready 시각이 아니다. input ingress→publish는 마지막 수신 callback 표본 기준이다. 실제 accepted/consumed 버전은 기록하지 않으므로 소비 입력 age를 증명하지 않는다. (2026-12-02 코드 감사 정정)
 외부 subscriber의 end-to-end 지연은 측정하지 않았다.
 
 timing_summary.py는 초기화/첫 100 발행 warmup/steady/전체/normal/stopped를 분리하고
