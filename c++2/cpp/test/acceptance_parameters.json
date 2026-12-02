@@ -1,0 +1,554 @@
+{
+  "a_lat_max": {
+    "type": 3,
+    "value": 8.0
+  },
+  "a_max": {
+    "type": 3,
+    "value": 8.0
+  },
+  "bounds_margin": {
+    "type": 3,
+    "value": 0.08
+  },
+  "cd_a_dec": {
+    "type": 3,
+    "value": 2.5
+  },
+  "cd_lat": {
+    "type": 3,
+    "value": 0.8
+  },
+  "cd_margin": {
+    "type": 3,
+    "value": 0.8
+  },
+  "cd_vmin": {
+    "type": 3,
+    "value": 1.5
+  },
+  "cond_decel": {
+    "type": 2,
+    "value": 0
+  },
+  "control_rate": {
+    "type": 3,
+    "value": 40.0
+  },
+  "delay_comp_s": {
+    "type": 3,
+    "value": 0.0
+  },
+  "detail_log_path": {
+    "type": 4,
+    "value": "/tmp/adp-parameter-detail.csv"
+  },
+  "dt": {
+    "type": 3,
+    "value": 0.05
+  },
+  "escape_accel_min": {
+    "type": 3,
+    "value": 1.0
+  },
+  "escape_ahead_min": {
+    "type": 3,
+    "value": 0.4
+  },
+  "escape_corridor_min": {
+    "type": 3,
+    "value": 0.4
+  },
+  "escape_hold_s": {
+    "type": 3,
+    "value": 2.0
+  },
+  "escape_pred_gap_min": {
+    "type": 3,
+    "value": 0.35
+  },
+  "escape_predict_s": {
+    "type": 3,
+    "value": 0.1
+  },
+  "escape_speed": {
+    "type": 3,
+    "value": 0.3
+  },
+  "escape_speed_min": {
+    "type": 3,
+    "value": 0.1
+  },
+  "escape_stationary_s_max": {
+    "type": 3,
+    "value": 0.05
+  },
+  "escape_ttc_min": {
+    "type": 3,
+    "value": 0.08
+  },
+  "escape_v_max": {
+    "type": 3,
+    "value": 0.1
+  },
+  "escape_wall_min": {
+    "type": 3,
+    "value": 0.03
+  },
+  "exploration_fraction": {
+    "type": 3,
+    "value": 0.2
+  },
+  "grp_c_min": {
+    "type": 3,
+    "value": 0.05
+  },
+  "grp_c_pref": {
+    "type": 3,
+    "value": 0.25
+  },
+  "grp_cl_thr": {
+    "type": 3,
+    "value": 0.15
+  },
+  "grp_cl_w": {
+    "type": 3,
+    "value": 50.0
+  },
+  "grp_clearance": {
+    "type": 2,
+    "value": 1
+  },
+  "grp_clip": {
+    "type": 2,
+    "value": 0
+  },
+  "grp_clip_margin": {
+    "type": 3,
+    "value": 0.1
+  },
+  "grp_gap": {
+    "type": 3,
+    "value": 4.0
+  },
+  "grp_kappa_max": {
+    "type": 3,
+    "value": 1.1
+  },
+  "grp_merge": {
+    "type": 2,
+    "value": 1
+  },
+  "grp_pair_w": {
+    "type": 3,
+    "value": 0.0
+  },
+  "grp_plan": {
+    "type": 2,
+    "value": 1
+  },
+  "grp_ramp_k": {
+    "type": 2,
+    "value": 1
+  },
+  "grp_range": {
+    "type": 3,
+    "value": 9.0
+  },
+  "grp_release": {
+    "type": 3,
+    "value": 3.0
+  },
+  "grp_shift_ay": {
+    "type": 3,
+    "value": 6.0
+  },
+  "grp_switch": {
+    "type": 2,
+    "value": 1
+  },
+  "grp_switch_lock": {
+    "type": 3,
+    "value": 3.0
+  },
+  "grp_switch_margin": {
+    "type": 3,
+    "value": 2.0
+  },
+  "half_length": {
+    "type": 3,
+    "value": 0.29
+  },
+  "half_width": {
+    "type": 3,
+    "value": 0.155
+  },
+  "horizon": {
+    "type": 2,
+    "value": 30
+  },
+  "k_accel": {
+    "type": 3,
+    "value": 2.5
+  },
+  "k_brake": {
+    "type": 3,
+    "value": 6.0
+  },
+  "lam": {
+    "type": 3,
+    "value": 1.0
+  },
+  "log_path": {
+    "type": 4,
+    "value": ""
+  },
+  "margin_squeeze": {
+    "type": 2,
+    "value": 1
+  },
+  "model_st_substeps": {
+    "type": 2,
+    "value": 2
+  },
+  "noise_knots": {
+    "type": 2,
+    "value": 6
+  },
+  "obs_fallback": {
+    "type": 2,
+    "value": 0
+  },
+  "obs_inflate": {
+    "type": 3,
+    "value": 0.0
+  },
+  "obs_margin_d": {
+    "type": 3,
+    "value": 0.4
+  },
+  "obs_margin_s": {
+    "type": 3,
+    "value": 0.4
+  },
+  "obs_sigma_accel": {
+    "type": 3,
+    "value": 2.5
+  },
+  "obs_sigma_steer": {
+    "type": 3,
+    "value": 0.12
+  },
+  "obs_yaw_understeer": {
+    "type": 3,
+    "value": 0.05
+  },
+  "offset_fraction": {
+    "type": 3,
+    "value": 0.0
+  },
+  "offset_max": {
+    "type": 3,
+    "value": 1.0
+  },
+  "offset_n": {
+    "type": 2,
+    "value": 6
+  },
+  "offset_only_obstacles": {
+    "type": 2,
+    "value": 1
+  },
+  "pp_fraction": {
+    "type": 3,
+    "value": 0.25
+  },
+  "pp_ld_gain": {
+    "type": 3,
+    "value": 0.25
+  },
+  "pp_ld_min": {
+    "type": 3,
+    "value": 0.8
+  },
+  "profile_a_acc": {
+    "type": 3,
+    "value": 4.0
+  },
+  "profile_a_dec": {
+    "type": 3,
+    "value": 4.0
+  },
+  "profile_a_lat": {
+    "type": 3,
+    "value": 6.0
+  },
+  "profile_brake_thr": {
+    "type": 3,
+    "value": 1.0
+  },
+  "profile_dist": {
+    "type": 3,
+    "value": 12.0
+  },
+  "profile_path": {
+    "type": 4,
+    "value": "/tmp/adp-ros-callback.csv"
+  },
+  "qos_overrides./parameter_events.publisher.depth": {
+    "type": 2,
+    "value": 1000
+  },
+  "qos_overrides./parameter_events.publisher.durability": {
+    "type": 4,
+    "value": "volatile"
+  },
+  "qos_overrides./parameter_events.publisher.history": {
+    "type": 4,
+    "value": "keep_last"
+  },
+  "qos_overrides./parameter_events.publisher.reliability": {
+    "type": 4,
+    "value": "reliable"
+  },
+  "raw_confirm_frames": {
+    "type": 2,
+    "value": 3
+  },
+  "raw_min_size": {
+    "type": 3,
+    "value": 0.0
+  },
+  "raw_obstacles": {
+    "type": 2,
+    "value": 1
+  },
+  "report_enabled": {
+    "type": 1,
+    "value": true
+  },
+  "samples": {
+    "type": 2,
+    "value": 1024
+  },
+  "seed": {
+    "type": 2,
+    "value": 2026
+  },
+  "shield_fix": {
+    "type": 2,
+    "value": 0
+  },
+  "shield_speed": {
+    "type": 3,
+    "value": 1.5
+  },
+  "shield_stop_dist": {
+    "type": 3,
+    "value": 0.0
+  },
+  "shield_stuck_escape": {
+    "type": 2,
+    "value": 1
+  },
+  "side_hyst": {
+    "type": 3,
+    "value": 0.3
+  },
+  "side_keep": {
+    "type": 2,
+    "value": 0
+  },
+  "side_keep_ttl": {
+    "type": 3,
+    "value": 1.5
+  },
+  "side_pref_clip": {
+    "type": 2,
+    "value": 0
+  },
+  "side_pref_extra": {
+    "type": 3,
+    "value": 0.15
+  },
+  "side_pref_w": {
+    "type": 3,
+    "value": 0.0
+  },
+  "side_pref_window": {
+    "type": 3,
+    "value": 6.0
+  },
+  "sigma_accel": {
+    "type": 3,
+    "value": 1.0
+  },
+  "sigma_curv_gain": {
+    "type": 3,
+    "value": 3.0
+  },
+  "sigma_steer": {
+    "type": 3,
+    "value": 0.08
+  },
+  "speed_lookahead_steps": {
+    "type": 2,
+    "value": 6
+  },
+  "speed_lookahead_vmin": {
+    "type": 3,
+    "value": 1.0
+  },
+  "speed_profile_mode": {
+    "type": 2,
+    "value": 0
+  },
+  "speed_step": {
+    "type": 2,
+    "value": 1
+  },
+  "squeeze_floor_d": {
+    "type": 3,
+    "value": 0.05
+  },
+  "squeeze_slack": {
+    "type": 3,
+    "value": 0.04
+  },
+  "start_cap_s": {
+    "type": 3,
+    "value": 0.0
+  },
+  "start_speed_cap": {
+    "type": 3,
+    "value": 3.0
+  },
+  "state_timeout": {
+    "type": 3,
+    "value": 0.5
+  },
+  "steer_lpf_alpha": {
+    "type": 3,
+    "value": 0.5
+  },
+  "steer_max": {
+    "type": 3,
+    "value": 0.4189
+  },
+  "steer_rate_max": {
+    "type": 3,
+    "value": 3.2
+  },
+  "timing_path": {
+    "type": 4,
+    "value": "/tmp/adp-parameter-timing.csv"
+  },
+  "ttc_floor": {
+    "type": 3,
+    "value": 0.5
+  },
+  "ttc_threshold": {
+    "type": 3,
+    "value": 1.5
+  },
+  "unstick_hold_s": {
+    "type": 3,
+    "value": 2.0
+  },
+  "unstick_s": {
+    "type": 3,
+    "value": 0.0
+  },
+  "unstick_speed": {
+    "type": 3,
+    "value": 1.0
+  },
+  "use_sim_time": {
+    "type": 1,
+    "value": false
+  },
+  "v_max": {
+    "type": 3,
+    "value": 10.0
+  },
+  "vis_cap_file": {
+    "type": 4,
+    "value": ""
+  },
+  "vis_cap_scale": {
+    "type": 3,
+    "value": 1.0
+  },
+  "vref_gain": {
+    "type": 3,
+    "value": 1.0
+  },
+  "w_alat": {
+    "type": 3,
+    "value": 5.0
+  },
+  "w_alat_car": {
+    "type": 3,
+    "value": 20.0
+  },
+  "w_bounds": {
+    "type": 3,
+    "value": 500.0
+  },
+  "w_collision": {
+    "type": 3,
+    "value": 1000.0
+  },
+  "w_d": {
+    "type": 3,
+    "value": 30.0
+  },
+  "w_daccel": {
+    "type": 3,
+    "value": 0.05
+  },
+  "w_dsteer": {
+    "type": 3,
+    "value": 20.0
+  },
+  "w_dsteer_curv": {
+    "type": 3,
+    "value": 0.0
+  },
+  "w_heading": {
+    "type": 3,
+    "value": 2.0
+  },
+  "w_near": {
+    "type": 3,
+    "value": 30.0
+  },
+  "w_speed": {
+    "type": 3,
+    "value": 2.0
+  },
+  "w_speed_under": {
+    "type": 3,
+    "value": -1.0
+  },
+  "w_terminal": {
+    "type": 3,
+    "value": 0.0
+  },
+  "w_ttc": {
+    "type": 3,
+    "value": 20.0
+  },
+  "wall_hit_w": {
+    "type": 3,
+    "value": 0.0
+  },
+  "wheelbase": {
+    "type": 3,
+    "value": 0.33
+  },
+  "yaw_understeer": {
+    "type": 3,
+    "value": 0.0
+  }
+}

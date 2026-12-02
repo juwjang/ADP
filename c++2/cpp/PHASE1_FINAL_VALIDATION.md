@@ -57,3 +57,9 @@ ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 ctest --test-dir /tmp/
 
 다음 작업은 원래 요청의 우선순위 1부터 이어간다. 현재 시험을 전체 노드 동등성,
 리셋 안전성 또는 creep 활성 상태의 모든 내부 상태 조합 검증으로 확대 해석하지 않는다.
+
+
+## 후속 인수 작업
+
+최신 구현·실행 증거 및 실제 남은 조건은 [FINAL_NODE_ACCEPTANCE.md](FINAL_NODE_ACCEPTANCE.md)를 참조한다.
+위 H3-only 기록은 이전 커밋의 체크포인트이며 최신 작업 전체 범위를 뜻하지 않는다.
