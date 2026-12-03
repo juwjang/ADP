@@ -1,0 +1,338 @@
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'angle_step', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'max_particles', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'max_viz_particles', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'squash_factor', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'max_range', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'theta_discretization', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'range_method', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'rangelib_variant', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'fine_timing', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'publish_odom', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'viz', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'z_short', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'z_max', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'z_rand', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'z_hit', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'sigma_hit', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'motion_dispersion_x', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'motion_dispersion_y', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'motion_dispersion_theta', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'scan_topic', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'odometry_topic', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+[INFO] [1796263063.922654137] [particle_filter]: Get map service not available, waiting...
+[INFO] [1796263065.572799055] [particle_filter]: Initializing range method: rm
+[INFO] [1796263065.601712498] [particle_filter]: Done loading map
+[INFO] [1796263065.602843098] [particle_filter]: Precomputing sensor model
+[INFO] [1796263067.080450806] [particle_filter]: GLOBAL INITIALIZATION
+[INFO] [1796263067.109714807] [particle_filter]: Finished initializing, waiting on messages...
+[INFO] [1796263067.111330847] [particle_filter]: ...Received first Odometry message
+[INFO] [1796263067.114942170] [particle_filter]: ...Received first LiDAR message
+[INFO] [1796263067.116111968] [particle_filter]: 120
+/home/misys/forza_ws/race_stack/install/particle_filter/lib/python3.10/site-packages/particle_filter/particle_filter.py:671: RuntimeWarning: invalid value encountered in divide
+  self.weights /= np.sum(self.weights)
+[WARN] [1796263074.746175215] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263074.802328844] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263074.860975593] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263074.923453350] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263074.978778696] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263075.035842172] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263075.092306851] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263075.155175664] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263075.213042891] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263075.270275795] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263075.328934197] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263075.389345790] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263075.443128613] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263075.494737402] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263075.552869664] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263075.608346118] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263075.661344984] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263075.718934697] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263075.773679972] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263075.829062765] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263075.892372972] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263075.953563368] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263076.007122719] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263076.063170484] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263076.115573505] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263076.179095370] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263076.232192998] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263076.286327596] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263076.336539831] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[INFO] [1796263076.338705543] [particle_filter]: SETTING POSE
+[INFO] [1796263076.338994482] [particle_filter]: [6.009, -11.03]
+[INFO] [1796263095.974405624] [particle_filter]: SETTING POSE
+[INFO] [1796263095.974967382] [particle_filter]: [6.009, -11.03]
+[INFO] [1796263117.183218304] [particle_filter]: SETTING POSE
+[INFO] [1796263117.183866903] [particle_filter]: [6.009, -11.03]
+[INFO] [1796263137.885267579] [particle_filter]: SETTING POSE
+[INFO] [1796263137.886074824] [particle_filter]: [5.966638680572343, -11.32699413902693]
+[INFO] [1796263159.396400451] [particle_filter]: SETTING POSE
+[INFO] [1796263159.397404435] [particle_filter]: [6.305994139026931, -11.072361319427657]
+[INFO] [1796263180.629793276] [particle_filter]: SETTING POSE
+[INFO] [1796263180.630336730] [particle_filter]: [5.712005860973069, -10.987638680572342]
+[INFO] [1796263203.180624020] [particle_filter]: SETTING POSE
+[INFO] [1796263203.181339319] [particle_filter]: [5.938397800953905, -11.52499023171155]
+[INFO] [1796263224.330778169] [particle_filter]: SETTING POSE
+[INFO] [1796263224.331290457] [particle_filter]: [6.503990231711552, -11.100602199046094]
+[INFO] [1796263244.823926307] [particle_filter]: SETTING POSE
+[INFO] [1796263244.824372661] [particle_filter]: [5.514009768288449, -10.959397800953905]
+[INFO] [1796263266.658324846] [particle_filter]: SETTING POSE
+[INFO] [1796263266.658644560] [particle_filter]: [5.86779560190781, -12.019980463423103]
+[INFO] [1796263287.419292903] [particle_filter]: SETTING POSE
+[INFO] [1796263287.419704496] [particle_filter]: [6.998980463423104, -11.17120439809219]
+[WARN] [1796263287.430024195] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263287.443376975] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263287.461827373] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263287.485844014] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263287.503271169] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263287.527234031] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263287.546443227] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[INFO] [1796263310.474426104] [particle_filter]: SETTING POSE
+[INFO] [1796263310.475317399] [particle_filter]: [5.019019536576897, -10.888795601907809]
+[INFO] [1796263332.793787899] [particle_filter]: SETTING POSE
+[INFO] [1796263332.794216578] [particle_filter]: [5.938397800953905, -11.52499023171155]
+[INFO] [1796263353.719745366] [particle_filter]: SETTING POSE
+[INFO] [1796263353.720080032] [particle_filter]: [6.503990231711552, -11.100602199046094]
+[INFO] [1796263375.947631617] [particle_filter]: SETTING POSE
+[INFO] [1796263375.948476922] [particle_filter]: [5.514009768288449, -10.959397800953905]
+[INFO] [1796263399.066717454] [particle_filter]: SETTING POSE
+[INFO] [1796263399.067364270] [particle_filter]: [6.009, -11.03]
+[WARN] [1796263431.042193286] [particle_filter]: odometry jump ignored: 3.06 m, -150 deg in one step
+[WARN] [1796263435.284880882] [particle_filter]: odometry jump ignored: 0.59 m, 42 deg in one step
+[WARN] [1796263437.937885760] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263438.871040830] [particle_filter]: odometry jump ignored: 0.50 m, -35 deg in one step
+[WARN] [1796263438.965379851] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263439.058559888] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263439.160060998] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263439.247246846] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263439.326611274] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263439.418156540] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263439.505493899] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263439.593445657] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263439.661161233] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263439.732703177] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263439.799964962] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263439.867466974] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263440.905575161] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263440.925461569] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263440.946346173] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263440.981576658] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263441.015479886] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263441.040852680] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263441.064235813] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263441.090774924] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263441.116424506] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263441.146871555] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263441.178064487] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263441.200392000] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263441.243717967] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263441.284704742] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263441.336527369] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263441.404986809] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263441.470359026] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263441.577294584] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263441.667637590] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263441.757913095] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263441.853671232] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263441.961259016] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263442.065246667] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263442.141766752] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263442.210894253] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263442.280000783] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263442.351741214] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263442.429459072] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263443.682987509] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263443.743204297] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263443.801821607] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263443.865679392] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263443.931401351] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263443.992174617] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263444.049496044] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263444.106439963] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263444.158224920] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263444.208669306] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263444.259094118] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263444.306431823] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263444.358266879] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263444.409744041] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263444.460696938] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263444.511883398] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263444.569732263] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263444.618830431] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263444.665834689] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263444.715638668] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263452.992229563] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263453.056958450] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263453.113972446] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263453.175411470] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263453.235801253] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263453.308085681] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263453.384775941] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263453.449890979] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263453.514502120] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263453.567079964] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263453.611823770] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263453.663974211] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263453.716693823] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263453.764066928] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263453.810702745] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263453.860248552] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263453.906095070] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263453.956055436] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263454.004468475] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263454.055688346] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263454.100058054] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263454.143531991] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263454.191584411] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263454.242623664] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263454.294207525] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263454.341540863] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263454.395854382] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263454.437606809] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263454.481051214] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263454.524059989] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[INFO] [1796263454.526020694] [particle_filter]: SETTING POSE
+[INFO] [1796263454.526301908] [particle_filter]: [6.009, -11.03]
+[WARN] [1796263464.943264359] [particle_filter]: odometry jump ignored: 3.71 m, -102 deg in one step
+[WARN] [1796263499.052540226] [particle_filter]: odometry jump ignored: 4.65 m, -34 deg in one step
+[WARN] [1796263525.031558620] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263525.078942015] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263525.130215599] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263525.179762592] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263525.232471303] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263525.284641338] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263525.332835828] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263525.384908474] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263525.440477985] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263525.493955848] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263525.541658200] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263525.594049685] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263525.646908322] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263525.694832449] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263525.744648194] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263525.800689903] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263525.853701730] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263525.914784002] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263525.973080272] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263526.023170002] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263526.068412767] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263526.116102341] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[INFO] [1796263526.676553566] [particle_filter]: SETTING POSE
+[INFO] [1796263526.677184866] [particle_filter]: [6.009, -11.03]
+[WARN] [1796263533.047982821] [particle_filter]: odometry jump ignored: 8.38 m, -101 deg in one step
+Traceback (most recent call last):
+  File "/home/misys/forza_ws/race_stack/install/particle_filter/lib/particle_filter/particle_filter", line 33, in <module>
+    sys.exit(load_entry_point('particle-filter==0.2.0', 'console_scripts', 'particle_filter')())
+  File "/home/misys/forza_ws/race_stack/install/particle_filter/lib/python3.10/site-packages/particle_filter/particle_filter.py", line 780, in main
+    rclpy.spin(pf)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 229, in spin
+    executor.spin_once()
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 812, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 809, in _spin_once_impl
+    raise handler.exception()
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/task.py", line 309, in _execute_coroutine_step
+    result = coro.send(None)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 488, in handler
+    await call_coroutine(entity, arg)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 407, in _execute_subscription
+    await await_or_execute(sub.callback, msg)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 110, in await_or_execute
+    return callback(*args)
+  File "/home/misys/forza_ws/race_stack/install/particle_filter/lib/python3.10/site-packages/particle_filter/particle_filter.py", line 394, in odomCB
+    self.update()
+  File "/home/misys/forza_ws/race_stack/install/particle_filter/lib/python3.10/site-packages/particle_filter/particle_filter.py", line 745, in update
+    self.publish_tf(self.inferred_pose, self.last_stamp)
+  File "/home/misys/forza_ws/race_stack/install/particle_filter/lib/python3.10/site-packages/particle_filter/particle_filter.py", line 263, in publish_tf
+    self.pub_tf.sendTransform(t)
+  File "/opt/ros/humble/lib/python3.10/site-packages/tf2_ros/transform_broadcaster.py", line 77, in sendTransform
+    self.pub_tf.publish(TFMessage(transforms=transform))
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 70, in publish
+    self.__publisher.publish(msg)
+rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:389
+[ros2run]: Process exited with failure 1
