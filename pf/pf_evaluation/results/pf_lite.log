@@ -1,0 +1,239 @@
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'angle_step', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'max_particles', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'max_viz_particles', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'squash_factor', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'max_range', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'theta_discretization', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'range_method', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'rangelib_variant', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'fine_timing', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'publish_odom', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'viz', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'z_short', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'z_max', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'z_rand', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'z_hit', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'sigma_hit', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'motion_dispersion_x', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'motion_dispersion_y', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'motion_dispersion_theta', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'scan_topic', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:440: UserWarning: when declaring parameter named 'odometry_topic', declaring a parameter only providing its name is deprecated. You have to either:
+	- Pass a name and a default value different to "PARAMETER NOT SET" (and optionally a descriptor).
+	- Pass a name and a parameter type.
+	- Pass a name and a descriptor with `dynamic_typing=True
+  warnings.warn(
+[INFO] [1796263542.737964245] [particle_filter]: Get map service not available, waiting...
+[INFO] [1796263544.085147773] [particle_filter]: Initializing range method: glt
+[INFO] [1796263546.726283019] [particle_filter]: Done loading map
+[INFO] [1796263546.727241148] [particle_filter]: Precomputing sensor model
+[INFO] [1796263548.771802352] [particle_filter]: GLOBAL INITIALIZATION
+[INFO] [1796263548.810220733] [particle_filter]: Finished initializing, waiting on messages...
+[INFO] [1796263548.811712534] [particle_filter]: ...Received first LiDAR message
+[INFO] [1796263548.813209947] [particle_filter]: 120
+[INFO] [1796263548.815554134] [particle_filter]: ...Received first Odometry message
+/home/misys/forza_ws/race_stack/install/particle_filter/lib/python3.10/site-packages/particle_filter/particle_filter.py:671: RuntimeWarning: invalid value encountered in divide
+  self.weights /= np.sum(self.weights)
+[WARN] [1796263553.915809928] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[INFO] [1796263555.443923822] [particle_filter]: SETTING POSE
+[INFO] [1796263555.444282625] [particle_filter]: [6.009, -11.03]
+[INFO] [1796263577.722651986] [particle_filter]: SETTING POSE
+[INFO] [1796263577.723625497] [particle_filter]: [6.009, -11.03]
+[INFO] [1796263598.237982883] [particle_filter]: SETTING POSE
+[INFO] [1796263598.238929031] [particle_filter]: [6.009, -11.03]
+[INFO] [1796263618.242067683] [particle_filter]: SETTING POSE
+[INFO] [1796263618.243146650] [particle_filter]: [5.966638680572343, -11.32699413902693]
+[INFO] [1796263640.678608088] [particle_filter]: SETTING POSE
+[INFO] [1796263640.678968029] [particle_filter]: [6.305994139026931, -11.072361319427657]
+[INFO] [1796263661.671664401] [particle_filter]: SETTING POSE
+[INFO] [1796263661.672132889] [particle_filter]: [5.712005860973069, -10.987638680572342]
+[INFO] [1796263684.242046868] [particle_filter]: SETTING POSE
+[INFO] [1796263684.243056441] [particle_filter]: [5.938397800953905, -11.52499023171155]
+[INFO] [1796263706.824984878] [particle_filter]: SETTING POSE
+[INFO] [1796263706.825717182] [particle_filter]: [6.503990231711552, -11.100602199046094]
+[INFO] [1796263727.898495273] [particle_filter]: SETTING POSE
+[INFO] [1796263727.898907712] [particle_filter]: [5.514009768288449, -10.959397800953905]
+[INFO] [1796263750.263091860] [particle_filter]: SETTING POSE
+[INFO] [1796263750.264856868] [particle_filter]: [5.86779560190781, -12.019980463423103]
+[INFO] [1796263772.600365443] [particle_filter]: SETTING POSE
+[INFO] [1796263772.601307111] [particle_filter]: [6.998980463423104, -11.17120439809219]
+[WARN] [1796263772.617985293] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263772.641698848] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263772.675373673] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263772.702575239] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263772.719968029] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263772.735326856] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263772.755955069] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263772.774216266] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263772.798737601] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263772.815995232] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263772.841315806] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263772.855018586] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263772.874942631] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263772.900566592] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263772.915867473] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263772.935705136] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263772.956088785] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263772.978304825] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263772.997856836] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.020147786] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.041095824] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.060222284] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.080976861] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.097139565] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.117432021] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.137044237] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.173651424] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.198427505] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.255509445] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.279762200] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.296715859] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.320765965] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.378996030] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.398274717] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.417493306] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.435965422] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.457808556] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.478950437] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.498679278] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.559818545] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.579343673] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.600452243] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.641573322] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.656348977] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.674672674] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.697980531] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.716914732] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.737049001] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.755198685] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.776245707] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.798017670] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.819232468] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.837829004] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.884043741] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.899547418] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.914491351] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.933732352] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.955452934] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796263773.975199278] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[INFO] [1796263793.346489257] [particle_filter]: SETTING POSE
+[INFO] [1796263793.348364797] [particle_filter]: [5.019019536576897, -10.888795601907809]
+[INFO] [1796263813.438966291] [particle_filter]: SETTING POSE
+[INFO] [1796263813.439944941] [particle_filter]: [5.938397800953905, -11.52499023171155]
+[INFO] [1796263834.305495359] [particle_filter]: SETTING POSE
+[INFO] [1796263834.306560324] [particle_filter]: [6.503990231711552, -11.100602199046094]
+[INFO] [1796263855.859195589] [particle_filter]: SETTING POSE
+[INFO] [1796263855.860052695] [particle_filter]: [5.514009768288449, -10.959397800953905]
+[INFO] [1796263876.408384379] [particle_filter]: SETTING POSE
+[INFO] [1796263876.409022367] [particle_filter]: [6.009, -11.03]
+[WARN] [1796263907.212274503] [particle_filter]: odometry jump ignored: 3.81 m, -35 deg in one step
+[WARN] [1796263941.034495753] [particle_filter]: odometry jump ignored: 4.14 m, -32 deg in one step
+[INFO] [1796263948.381427958] [particle_filter]: SETTING POSE
+[INFO] [1796263948.382029047] [particle_filter]: [6.009, -11.03]
+[WARN] [1796263974.951924106] [particle_filter]: odometry jump ignored: 4.90 m, -38 deg in one step
+[WARN] [1796264008.932426937] [particle_filter]: odometry jump ignored: 8.40 m, 29 deg in one step
+[WARN] [1796264021.839169670] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796264021.856234735] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796264021.877644682] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796264021.898914555] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796264021.917376851] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[WARN] [1796264021.941516854] [particle_filter]: Weight sum invalid (nan/inf/zero). Resetting to uniform.
+[INFO] [1796264023.384404761] [particle_filter]: SETTING POSE
+[INFO] [1796264023.385124347] [particle_filter]: [6.009, -11.03]
+Traceback (most recent call last):
+  File "/home/misys/forza_ws/race_stack/install/particle_filter/lib/particle_filter/particle_filter", line 33, in <module>
+    sys.exit(load_entry_point('particle-filter==0.2.0', 'console_scripts', 'particle_filter')())
+  File "/home/misys/forza_ws/race_stack/install/particle_filter/lib/python3.10/site-packages/particle_filter/particle_filter.py", line 780, in main
+    rclpy.spin(pf)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 229, in spin
+    executor.spin_once()
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 812, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 801, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(timeout_sec=timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 784, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 685, in _wait_for_ready_callbacks
+    raise ExternalShutdownException()
+rclpy.executors.ExternalShutdownException
+[ros2run]: Process exited with failure 1
