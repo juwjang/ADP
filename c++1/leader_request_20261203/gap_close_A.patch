@@ -1,0 +1,116 @@
+diff --git a/c++1/cpp/include/mppi_racer/params.hpp b/c++1/cpp/include/mppi_racer/params.hpp
+index d839d22..3be8a4d 100644
+--- a/c++1/cpp/include/mppi_racer/params.hpp
++++ b/c++1/cpp/include/mppi_racer/params.hpp
+@@ -89,6 +89,7 @@ struct MPPIParams {
+     int margin_squeeze = 0;
+     double squeeze_floor_d = 0.10;
+     double squeeze_slack = 0.04;
++    double gap_close = 0.0;   // >0이면 장애물과 벽 사이가 차폭+이 값보다 좁을 때 그 쪽을 막힌 것으로 계산한다. 0=기존 동작
+ };
+ 
+ }  // namespace mppi_racer
+diff --git a/c++1/cpp/src/costs.cpp b/c++1/cpp/src/costs.cpp
+index 664f766..776e067 100644
+--- a/c++1/cpp/src/costs.cpp
++++ b/c++1/cpp/src/costs.cpp
+@@ -236,6 +236,18 @@ SideRoom side_room(const std::vector<Obstacle>& obs,const Track& tr,double margi
+     }
+     return room;
+ }
++std::vector<Obstacle> close_gaps(const std::vector<Obstacle>& obs,const Track& tr,double need) {
++    // 인식 상자는 실제보다 작게 들어올 때가 많아 장애물과 벽 사이가 넓어 보인다.
++    // 차가 지나갈 수 없는 폭(need 미만)이면 그 쪽은 벽 너머까지 장애물로 본다.
++    auto out=obs;
++    for (auto& o:out) {
++        const int i=midpoint_index(o,tr);
++        const double left=tr.d_left.at(i),right=tr.d_right.at(i);
++        if (left-o.d_hi<need) o.d_hi=left+1.;
++        if (o.d_lo+right<need) o.d_lo=-(right+1.);
++    }
++    return out;
++}
+ Field side_targets(const std::vector<Obstacle>& obs,const Track& tr,double hw,double md,double extra,
+                    double margin,const Field* sign,const ObstacleMargins* margins) {
+     const Shape shape{obs.size()};
+diff --git a/c++1/cpp/src/costs.hpp b/c++1/cpp/src/costs.hpp
+index 84e0ac1..7658aa9 100644
+--- a/c++1/cpp/src/costs.hpp
++++ b/c++1/cpp/src/costs.hpp
+@@ -27,6 +27,7 @@ Array smoothness_cost(const ModelBatch& controls, Control prev_u, double w_dstee
+ double shield_speed(double speed_cmd, double min_ttc, double ttc_floor, double safe_speed);
+ struct SideRoom { Array left, right; };
+ SideRoom side_room(const std::vector<Obstacle>& obstacles, const Track& track, double bounds_margin);
++std::vector<Obstacle> close_gaps(const std::vector<Obstacle>& obstacles, const Track& track, double need);
+ struct ObstacleMargins { Field right, left; };
+ Field sample_margins(const Field& d, const std::vector<Obstacle>& obstacles, const ObstacleMargins& margins);
+ Field side_targets(const std::vector<Obstacle>& obstacles, const Track& track, double half_width,
+diff --git a/c++1/cpp/src/mppi_stage.cpp b/c++1/cpp/src/mppi_stage.cpp
+index 88ded38..9068587 100644
+--- a/c++1/cpp/src/mppi_stage.cpp
++++ b/c++1/cpp/src/mppi_stage.cpp
+@@ -41,10 +41,13 @@ costs::ObstacleMargins MPPI::obstacle_margins(const std::vector<Obstacle>& obs)
+ }
+ 
+ StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>& steer,int idx0,
+-                              const std::vector<Obstacle>& obs,StageTrace* trace,const char* evaluation_path) const {
++                              const std::vector<Obstacle>& obs_in,StageTrace* trace,const char* evaluation_path) const {
+     using namespace costs;
+     const auto& p=params;
+     const auto& tr=track.data();
++    std::vector<Obstacle> closed;
++    if (p.gap_close>0.) closed=close_gaps(obs_in,tr,2.*p.half_width+p.gap_close);
++    const auto& obs=p.gap_close>0. ? closed : obs_in;
+     auto fr=frenet(traj,idx0);
+     const auto [kmax,tmax]=fr.idx.shape();
+     const auto& shape=fr.s.shape;
+diff --git a/c++1/cpp/test/mppi_internal_test.cpp b/c++1/cpp/test/mppi_internal_test.cpp
+index 29f317a..cfd22b1 100644
+--- a/c++1/cpp/test/mppi_internal_test.cpp
++++ b/c++1/cpp/test/mppi_internal_test.cpp
+@@ -375,6 +375,33 @@ TEST(MarginSqueeze, LiveCostAndRememberedDirection) {
+     same(trace.terms.at("side_raw").values[0],p.side_pref_w*std::pow(pos.d-(-.15-p.half_width-.162),2));
+ }
+ 
++TEST(GapClose, NarrowWallGapCountsAsBlocked) {
++    TrackGeometry tr({0,4,4,0},{0,0,4,4},Array(4,3.),Array(4,1.03),Array(4,.762));
++    const auto& data=tr.data();
++    // 조각으로 보인 장애물: 왼쪽 벽까지 0.34 m(기준 0.36 m보다 좁음)면 벽까지 막고, 0.39 m면 그대로 둔다
++    auto closed=costs::close_gaps({{5.,5.04,.65,.69,0.,0.},{5.,5.04,.60,.64,0.,0.}},data,.36);
++    same(closed[0].d_hi,2.03); same(closed[0].d_lo,.65);
++    same(closed[1].d_hi,.64); same(closed[1].d_lo,.60);
++    auto right=costs::close_gaps({{5.,5.04,-.50,-.46,0.,0.}},data,.36);
++    same(right[0].d_lo,-1.762); same(right[0].d_hi,-.46);
++    // 그 틈으로 들어가는 경로: 끄면 충돌 예상이 없고, 켜면 충돌 예상 시간이 나온다
++    MPPIParams p; p.horizon=1;
++    ModelBatch path({1,2,4});
++    const int idx=8;
++    for (std::size_t t=0;t<2;++t) {
++        path.at({0,t,0})=data.x[idx]-.86*data.sin_psi[idx];
++        path.at({0,t,1})=data.y[idx]+.86*data.cos_psi[idx];
++        path.at({0,t,2})=data.psi[idx]; path.at({0,t,3})=2.;
++    }
++    DenseArray<double,2> steer({1,1});
++    const auto pos=tr.project(path.at({0,1,0}),path.at({0,1,1}),idx);
++    same(pos.d,.86);
++    const std::vector<Obstacle> obs{{pos.s+.3,pos.s+.34,.65,.69,0.,0.}};
++    EXPECT_TRUE(std::isinf(MPPI(tr,p).stage_costs(path,steer,idx,obs).ttc.values[0]));
++    p.gap_close=.05;
++    EXPECT_TRUE(std::isfinite(MPPI(tr,p).stage_costs(path,steer,idx,obs).ttc.values[0]));
++}
++
+ TEST(MPPIInternal, EmptySingleMultipleObstacles) { Errors e; for (auto s:{"empty","single","multi"}) check_stage(s,e); }
+ TEST(MPPIInternal, SingletonAxes) {
+     auto p=options(); p.horizon=p.samples=1; MPPI m(track(),p);
+diff --git a/c++1/cpp/tools/defaults_test.py b/c++1/cpp/tools/defaults_test.py
+index f65c28b..cc57403 100644
+--- a/c++1/cpp/tools/defaults_test.py
++++ b/c++1/cpp/tools/defaults_test.py
+@@ -12,6 +12,7 @@ expected = [(f.target.id, {"float": "double", "int": "int"}[f.annotation.id],
+              ast.literal_eval(f.value)) for f in fields]
+ expected += [("margin_squeeze", "int", 0), ("squeeze_floor_d", "double", 0.10),
+              ("squeeze_slack", "double", 0.04)]
++expected += [("gap_close", "double", 0.0)]
+ names = [name for name, _, _ in expected]
+ lines = ['#include <gtest/gtest.h>', '#include <type_traits>',
+          '#include "mppi_racer/params.hpp"', 'TEST(Parameters, Phase1Dataclass) {',
