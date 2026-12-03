@@ -1,0 +1,9 @@
+# Test override: apply over the established experiment configuration.
+mppi_racer_cpp:
+  ros__parameters:
+    margin_squeeze: 0
+    squeeze_floor_d: 0.1
+    squeeze_slack: 0.04
+    grp_merge: 0
+    grp_ramp_k: 0
+    grp_pair_w: 0.0
