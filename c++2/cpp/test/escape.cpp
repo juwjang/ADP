@@ -7,6 +7,9 @@ using nlohmann::json;
 json number(double v){if(std::isinf(v))return v>0?json("inf"):json("-inf");if(std::isnan(v))return "nan";return v;}
 double input_number(const json& v){if(!v.is_string())return v.get<double>();auto s=v.get<std::string>();if(s=="nan")return NAN;if(s=="inf")return INFINITY;if(s=="-inf")return -INFINITY;throw std::invalid_argument("invalid number");}
 json optional(std::optional<double> v){return v?number(*v):json(nullptr);}
+namespace mppi_racer::b {struct ShieldStuckReleaseTestAccess {
+ static auto safe(const ShieldStuckRelease& r,const State& st,double s,double d,double steer,const std::vector<Obstacle>& obs,const Track& tr,const Projector& p,double speed){return r.safe(st,s,d,steer,obs,tr,p,speed);}
+};}
 int main() {
  json j;std::cin>>j;
  b::EscapeConfig c;
@@ -32,6 +35,13 @@ int main() {
   if(row.contains("observe_before"))release.observe(row["observe_before"]);
   auto st=row["state"];std::vector<Obstacle> obs;
   for(auto o:row["obs"])obs.push_back({o[0],o[1],o[2],o[3],o[4],o[5]});
+  if(j.value("safe_direct",false)) {
+   auto q=b::ShieldStuckReleaseTestAccess::safe(release,{st[0],st[1],st[2],st[3]},row["s"],row["d"],row["steer"],obs,track,project,row.value("speed",c.speed));
+   json details=json::object();details["reason"]=q.second.reason;
+   for(auto [k,v]:q.second.values)details[k]=number(v);
+   for(auto [k,v]:q.second.flags)details[k]=v;
+   result.push_back({{"ok",q.first},{"details",details}});continue;
+  }
   auto r=release.consider(row["now"],{st[0],st[1],st[2],st[3]},row["s"],row["d"],row["steer"],
    row["shield"],input_number(row["accel"]),input_number(row["ttc"]),obs,track,project,row.value("stop",false));
   release.observe(row.value("observe",r.value_or(0.)));

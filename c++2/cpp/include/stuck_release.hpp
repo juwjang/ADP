@@ -22,6 +22,7 @@ struct EscapeState {
  EscapeDetails last_details;
 };
 class ShieldStuckRelease {
+ friend struct ShieldStuckReleaseTestAccess;
  EscapeConfig c_;
  double hw_,hl_,margin_,wheelbase_,shield_speed_,ttc_floor_;
  EscapeState state_;

@@ -3,6 +3,8 @@
 #include <iostream>
 using namespace mppi_racer;using nlohmann::json;
 namespace mppi_racer::b {struct ControlCoreTestAccess {static std::unique_ptr<PlannerRuntime> take(ControlCore& c){return std::move(c.planner_);}
+ static bool active(const ControlCore& c){return c.release_ && c.release_->state().active;}
+ static double target(const ControlCore& c){return c.steering_.target_angle();}
  static void inject(ControlCore& c,std::unique_ptr<PlannerRuntime> p){c.planner_=std::move(p);}};}
 struct Stub:PlannerRuntime {
  MPPIResult result;json seen;std::unique_ptr<PlannerRuntime> actual;
@@ -28,8 +30,8 @@ int main(){json j;std::cin>>j;MPPIParams p;const auto& cfg=j["params"];
  std::vector<std::array<double,4>> raw;for(auto o:row["raw"])raw.push_back({o[0],o[1],o[2],o[3]});core.raw(now,raw);
  auto v=row["result"];ptr->result.steer=v[0];ptr->result.accel=v[1];ptr->result.speed=v[2];ptr->result.shield=v[3];ptr->result.min_ttc=.25;ptr->result.traj=row["traj"].get<Trajectory>();ptr->seen=nullptr;
  b::ControlTrace trace;trace.capture_stages=true;auto cmd=core.control(now,&trace);json result={{"seen",ptr->seen}};
- if(cmd){result["command"]={cmd->steer,cmd->speed};core.published(cmd->steer,cmd->speed,now);}else result["command"]=nullptr;
+ if(cmd){result["command"]={cmd->steer,cmd->speed};core.published(j.value("wire_feedback",false)?double(float(cmd->steer)):cmd->steer,j.value("wire_feedback",false)?double(float(cmd->speed)):cmd->speed,now);}else result["command"]=nullptr;
  result["stages"]=trace.stages;result["raw_n"]=json::array();if(core.raw_confirmer())for(auto a:core.raw_confirmer()->candidates())result["raw_n"].push_back(a.n);
- result["observer"]=core.observer(now);out.push_back(result);
+ result["active"]=b::ControlCoreTestAccess::active(core);result["target"]=b::ControlCoreTestAccess::target(core);result["status"]=trace.status;result["observer"]=core.observer(now);out.push_back(result);
  }std::cout<<out;
 }
