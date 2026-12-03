@@ -75,3 +75,10 @@ Berlin은 위 안전성·GT-free·계측/평가 계약과 팀 승인 뒤 진행�
 이번 회차는 git fetch로 A 문서 기준을 확인했고 A 브랜치를 병합하지 않았다. 기존 문서를 보존하며 잘못 표현된 입력 소비 의미만 문서에서 정정한다.
 
 [기존 최종 인수 증거](https://github.com/juwjang/ADP/blob/b662e6aa7ca569311388c9d61fcc57b6f575638a/c%2B%2B2/cpp/FINAL_NODE_ACCEPTANCE.md) · [시험 요약·원시 자료 SHA-256](https://github.com/juwjang/ADP/blob/b662e6aa7ca569311388c9d61fcc57b6f575638a/c%2B%2B2/cpp/test/acceptance_results.json) · [실제 138개 파라미터](https://github.com/juwjang/ADP/blob/b662e6aa7ca569311388c9d61fcc57b6f575638a/c%2B%2B2/cpp/test/acceptance_parameters.json)
+
+
+## 2026-12-03 2차 추가 검증 업데이트
+
+기존 본문의 결과는 당시 기록이다. 최신 범위는 [추가 안전성 검증](SAFETY_FOLLOWUP_VALIDATION.md)과 [seed 2029 분석](SEED2029_STOP_ANALYSIS.md)을 따른다. double/wire 각각 4,800콜백 장기 주입 차등과 관찰된 기하142기록을 추가했고, 비유한 tracked/raw 및 escape 설정 결함을 수정했다. 크기 계산의 할당 전 검사를 보강했다. 최종 시험 결과/지문은 [결과 JSON](followup_results.json)에 별도 보존한다.
+
+seed 2029 대상 실행 원본이 없어 인과 분석/replay는 차단이다. 실제 엔진 장기 폐루프 float32 영향, 모든 기하·설정 조합, 외부 validity/TF/reset 및 A/B 계측 합의는 잔여다. Berlin 주행은 실행하지 않았으며 운영 승인 보류를 유지한다.

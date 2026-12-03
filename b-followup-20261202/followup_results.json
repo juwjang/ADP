@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-03",
+  "a_sha": "80ad37c9aa0b9e618c76e59eeefcb6db3750082c",
+  "b_start": "0e3892a10a270a4c28bdba6fc991c839ef6e300b",
+  "release": {
+    "passed": 194,
+    "failed": 0,
+    "seconds": 126.24
+  },
+  "asan_ubsan": {
+    "passed": 5,
+    "failed": 0,
+    "seconds": 12.86
+  },
+  "observer": {
+    "double_callbacks": 4800,
+    "wire_callbacks": 4800,
+    "injected_mppi_result": true,
+    "actual_engine_long_python_replay": false
+  },
+  "geometry": {
+    "records": 142,
+    "direct_probes_including_baselines": 141,
+    "stateful_callbacks": 29
+  },
+  "ros": {
+    "off_messages": 298,
+    "y_messages": 288,
+    "tracked_latched_messages": [
+      41,
+      40
+    ],
+    "h3_stages": [
+      0,
+      1,
+      2
+    ],
+    "explicit_test_reset": "PASS",
+    "domain": 71,
+    "berlin_runs": 0,
+    "output": "Starting >>> adp_mppi_racer\nFinished <<< adp_mppi_racer [0.29s]\n\nSummary: 1 package finished [0.69s]\nPASS ROS parameters off {'grp_merge': 0, 'grp_ramp_k': 0, 'grp_pair_w': 0.0, 'margin_squeeze': 0, 'squeeze_floor_d': 0.1, 'squeeze_slack': 0.04}\nPASS nonfinite raw rejection, tracked stop/latch 41\nPASS: actual topics, normal drive, one publisher, raw subscription, speed update, stale stop\ndrive messages 298\nPASS ROS parameters y {'grp_merge': 1, 'grp_ramp_k': 1, 'grp_pair_w': 0.0, 'margin_squeeze': 1, 'squeeze_floor_d': 0.05, 'squeeze_slack': 0.04}\nPASS nonfinite raw rejection, tracked stop/latch 40\nPASS: actual topics, normal drive, one publisher, raw subscription, speed update, stale stop\ndrive messages 288\nPASS actual ROS H3 stage 0 hits/calls/observer (20, 1, 0.0) latched messages 40\nPASS actual ROS H3 stage 1 hits/calls/observer (23, 1, 0.0) latched messages 40\nPASS actual ROS H3 stage 2 hits/calls/observer (24, 1, 0.0) latched messages 40\nPASS test-only ROS explicit reset and subsequent command\nPASS actual ROS H3 stage 1 hits/calls/observer (23, 1, 0.0) latched messages 33\n"
+  },
+  "seed2029": {
+    "status": "blocked_missing_original_run_inputs",
+    "replayed": false
+  },
+  "logs": {
+    "/tmp/adp-followup2-final-release.log": {
+      "sha256": "a8e271da9803844b3207296da4377efb44842d2e55a566100a12580a32a040d6",
+      "bytes": 61924
+    },
+    "/tmp/adp-followup2-final-san.log": {
+      "sha256": "cce714dfbace3ae434577774319ebd562db0bcd2d56d23ea78bf9db35073e8c4",
+      "bytes": 694
+    },
+    "/tmp/adp-followup2-final-ros.log": {
+      "sha256": "fdcecdfebdfe6fd839e1bb70abd02b543189996d4592b65f016f8eb38ec00bdc",
+      "bytes": 1095
+    },
+    "/tmp/adp-followup2-prefx-tracked.log": {
+      "sha256": "f1ebc61c1533845ab18f94a749973d7fa4841ca6af8ff4b2c73e7ba4747215f6",
+      "bytes": 11760
+    },
+    "/tmp/adp-followup2-prefx-raw.log": {
+      "sha256": "2197dc485a4c1f53d31ab5c276422691fe1b95f436a6745b9652b680297213d0",
+      "bytes": 434
+    },
+    "/tmp/adp-followup2-prefx-config.log": {
+      "sha256": "0a329b2e8508a9d973fc76eef755955136f2158253edda092db596d5f78a6a2c",
+      "bytes": 5100
+    }
+  },
+  "production_source_sha256": {
+    "c++2/cpp/src/control_core.cpp": "5bdeb571f0e8d659dedc8644fbf3d9105b036de542736d6d331f0d1e739fe9ed",
+    "c++2/cpp/src/raw_confirm.cpp": "e2c7e0d4182f80783d49f45616e1f2f6b8e2b35ceb0d315b69cfdaff199f28f7",
+    "c++2/cpp/src/stuck_release.cpp": "816be5fca0b7c198f5671277d545c64760438adc58d43eb94fa3bcb3123989db"
+  },
+  "b_validation_commit": "386725f8cd6c31a5f89c007ce990be18aae30cca"
+}

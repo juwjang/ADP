@@ -1,0 +1,220 @@
+[
+  {
+    "case": 1,
+    "callbacks": 1200,
+    "matched_policy": {
+      "observer": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "target": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "command": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "state": {
+        "max_abs": 4.440892098500626e-16,
+        "sum_abs": 2.615685446016869e-13
+      },
+      "steer_now": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      }
+    },
+    "policy_difference": {
+      "observer": {
+        "max_abs": 9.050265870058638e-09,
+        "sum_abs": 2.828539852339773e-06
+      },
+      "target": {
+        "max_abs": 1.4872682474464938e-08,
+        "sum_abs": 5.361911363854777e-06
+      },
+      "command": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "state": {
+        "max_abs": 8.646939386736108e-09,
+        "sum_abs": 4.662937220789587e-07
+      },
+      "steer_now": {
+        "max_abs": 1.4832553685284466e-08,
+        "sum_abs": 3.02480061678545e-06
+      }
+    },
+    "status_counts": {
+      "stale_pose": 24,
+      "normal": 940,
+      "shield": 236
+    },
+    "policy_status_changes": 0
+  },
+  {
+    "case": 4,
+    "callbacks": 1200,
+    "matched_policy": {
+      "observer": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "target": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "command": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "state": {
+        "max_abs": 2.220446049250313e-16,
+        "sum_abs": 2.611244553918368e-13
+      },
+      "steer_now": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      }
+    },
+    "policy_difference": {
+      "observer": {
+        "max_abs": 9.050265870058638e-09,
+        "sum_abs": 2.828539852339773e-06
+      },
+      "target": {
+        "max_abs": 1.4872682474464938e-08,
+        "sum_abs": 5.361911363854777e-06
+      },
+      "command": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "state": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "steer_now": {
+        "max_abs": 9.050265870058638e-09,
+        "sum_abs": 2.8271832199500135e-06
+      }
+    },
+    "status_counts": {
+      "stale_pose": 24,
+      "normal": 940,
+      "shield": 236
+    },
+    "policy_status_changes": 0
+  },
+  {
+    "case": 18,
+    "callbacks": 1200,
+    "matched_policy": {
+      "observer": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "target": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "command": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "state": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "steer_now": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      }
+    },
+    "policy_difference": {
+      "observer": {
+        "max_abs": 1.4837834960701457e-08,
+        "sum_abs": 5.737111796969309e-06
+      },
+      "target": {
+        "max_abs": 1.4837834960701457e-08,
+        "sum_abs": 5.795552593143872e-06
+      },
+      "command": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "state": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "steer_now": {
+        "max_abs": 1.4837834960701457e-08,
+        "sum_abs": 5.66978484656563e-06
+      }
+    },
+    "status_counts": {
+      "stale_pose": 24,
+      "escape": 144,
+      "normal": 638,
+      "shield": 394
+    },
+    "policy_status_changes": 0
+  },
+  {
+    "case": 19,
+    "callbacks": 1200,
+    "matched_policy": {
+      "observer": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "target": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "command": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "state": {
+        "max_abs": 4.440892098500626e-16,
+        "sum_abs": 2.6068036618198676e-13
+      },
+      "steer_now": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      }
+    },
+    "policy_difference": {
+      "observer": {
+        "max_abs": 1.4837834960701457e-08,
+        "sum_abs": 5.737111796969309e-06
+      },
+      "target": {
+        "max_abs": 1.4837834960701457e-08,
+        "sum_abs": 5.795552593143872e-06
+      },
+      "command": {
+        "max_abs": 0.0,
+        "sum_abs": 0.0
+      },
+      "state": {
+        "max_abs": 1.932701110263224e-09,
+        "sum_abs": 1.6932286550641606e-07
+      },
+      "steer_now": {
+        "max_abs": 1.4837834960701457e-08,
+        "sum_abs": 1.4925249626515873e-06
+      }
+    },
+    "status_counts": {
+      "stale_pose": 24,
+      "escape": 144,
+      "normal": 638,
+      "shield": 394
+    },
+    "policy_status_changes": 0
+  }
+]
