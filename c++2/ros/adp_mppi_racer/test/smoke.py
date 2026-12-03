@@ -4,10 +4,11 @@ from pathlib import Path
 from rcl_interfaces.srv import GetParameters,SetParameters
 from rcl_interfaces.msg import Parameter,ParameterValue
 import rclpy
-from f110_msgs.msg import Wpnt,WpntArray,ObstacleArray
+from f110_msgs.msg import Wpnt,WpntArray,ObstacleArray,Obstacle
 from geometry_msgs.msg import PoseStamped
 from nav_msgs.msg import Odometry
 from ackermann_msgs.msg import AckermannDriveStamped
+prefix=os.environ.get("ADP_TEST_PREFIX","/tmp/adp-ros")
 rclpy.init()
 node=rclpy.create_node("adp_cpp_smoke")
 received=[]
@@ -26,7 +27,7 @@ if os.environ.get('ADP_TIMING_PATH'):
  extra+=['-p','timing_path:='+os.environ['ADP_TIMING_PATH'],'-p','detail_log_path:='+os.environ['ADP_TIMING_PATH']+'.detail.csv','-p','report_enabled:=true']
 process=subprocess.Popen(["ros2","run","adp_mppi_racer","mppi_racer_cpp","--ros-args",
  "-p","samples:=64","-p","horizon:=10","-p","raw_obstacles:=1",
- "-p","profile_path:=/tmp/adp-ros-callback.csv"]+extra,stdout=open("/tmp/adp-ros-smoke-node.log","w"),stderr=subprocess.STDOUT,start_new_session=True)
+ "-p","profile_path:="+prefix+"-callback.csv"]+extra,stdout=open(prefix+"-smoke-node.log","w"),stderr=subprocess.STDOUT,start_new_session=True)
 try:
  def spin(duration,send=None):
   end=time.monotonic()+duration
@@ -63,6 +64,9 @@ try:
  req=SetParameters.Request();req.parameters=[Parameter(name='dt',value=ParameterValue(type=3,double_value=.1))]
  future=change.call_async(req);rclpy.spin_until_future_complete(node,future,timeout_sec=5.)
  assert future.done() and not future.result().results[0].successful,'mutable dt accepted'
+ req.parameters=[Parameter(name='horizon',value=ParameterValue(type=2,integer_value=11))]
+ future=change.call_async(req);rclpy.spin_until_future_complete(node,future,timeout_sec=5.)
+ assert future.done() and not future.result().results[0].successful,'mutable horizon accepted'
  wp.publish(waypoints(1.));spin(2,send)
  assert received and any(v>0 for _,v,_ in received),"no normal command"
  assert node.count_publishers("/drive")==1,"duplicate drive publishers"
@@ -75,6 +79,19 @@ try:
  assert any(v>0 for _,v,_ in received[-5:]),"fresh inputs did not restore non-latched stale stop"
  spin(1,lambda:odom.publish(o))
  assert received[-1][1:]==(0.,0.),"stale pose did not stop"
+ if os.environ.get('ADP_TEST_NONFINITE'):
+  spin(.3,send)
+  bad=Obstacle();bad.s_start=float('inf');bad.s_end=2.3;bad.d_right=-.15;bad.d_left=.15;bad.is_static=True
+  boxes=ObstacleArray();boxes.obstacles=[bad]
+  def invalid_raw():pose.publish(p);odom.publish(o);obs.publish(ObstacleArray());raw.publish(boxes)
+  spin(.3,invalid_raw)
+  assert process.poll() is None and any(v>0 for _,v,_ in received[-5:]),'raw rejection broke normal control'
+  def invalid_tracked():pose.publish(p);odom.publish(o);obs.publish(boxes);raw.publish(ObstacleArray())
+  spin(.3,invalid_tracked)
+  assert received[-1][1:]==(0.,0.),'nonfinite tracked input did not stop'
+  before=len(received);spin(1.,send)
+  assert len(received)>before+20 and all(v==0. and steer==0. for _,v,steer in received[before:]),'fault failed to latch'
+  print('PASS nonfinite raw rejection, tracked stop/latch',len(received)-before)
  print("PASS: actual topics, normal drive, one publisher, raw subscription, speed update, stale stop")
  print("drive messages",len(received))
 finally:

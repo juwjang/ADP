@@ -8,6 +8,7 @@ from f110_msgs.msg import Wpnt,WpntArray,ObstacleArray,Obstacle
 from geometry_msgs.msg import PoseStamped
 from nav_msgs.msg import Odometry
 from ackermann_msgs.msg import AckermannDriveStamped
+prefix=os.environ.get("ADP_TEST_PREFIX","/tmp/adp-ros")
 rclpy.init()
 node=rclpy.create_node("adp_cpp_smoke")
 received=[]
@@ -27,7 +28,7 @@ if mode:
 process=subprocess.Popen(["ros2","run","adp_mppi_racer","mppi_racer_fault_test","--ros-args",
  "-p","samples:=64","-p","horizon:=10","-p",("raw_obstacles:=0" if reset_test else "raw_obstacles:=1"),"-p","grp_plan:=1","-p","pp_fraction:=0.25",
  "-p",f"test_fault_stage:={stage}","-p","shield_stuck_escape:=1","-p","shield_speed:=1.5","-p","unstick_s:=0.001",
- "-p","profile_path:=/tmp/adp-ros-callback.csv"]+extra,stdout=open("/tmp/adp-ros-smoke-node.log","w"),stderr=subprocess.STDOUT,start_new_session=True)
+ "-p","profile_path:="+prefix+"-callback.csv"]+extra,stdout=open(prefix+"-smoke-node.log","w"),stderr=subprocess.STDOUT,start_new_session=True)
 try:
  def spin(duration,send=None):
   end=time.monotonic()+duration

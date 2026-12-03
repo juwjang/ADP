@@ -30,6 +30,14 @@ ControlCore::ControlCore(MPPIParams p,NodeConfig c):p_(p),c_(c),steering_(p.stee
  const auto speed_index=p.speed_step<0?static_cast<long long>(p.horizon)+1+p.speed_step:static_cast<long long>(p.speed_step);
  if(speed_index<0 || speed_index>p.horizon || p.v_max<0 || p.a_max<=0 || p.steer_max<=0 || p.wheelbase<=0 || c.delay_comp_s<0)
  throw std::invalid_argument("invalid control range");
+ // Reject unrepresentable shared-array sizes before the planner allocates anything.
+ const auto k=static_cast<std::size_t>(p.samples),t=static_cast<std::size_t>(p.horizon);
+ const auto max_elements=Array{}.max_size();
+ auto fits=[&](std::initializer_list<std::size_t> shape){
+  std::size_t count=1;
+  for(auto n:shape){if(n && count>max_elements/n)throw std::invalid_argument("unrepresentable planner array");count*=n;}
+ };
+ fits({k,t,2});fits({k,t+1,4});
  for(double value:c.vis_s)if(!std::isfinite(value))throw std::invalid_argument("nonfinite visibility location");
  for(double value:c.vis_v)if(!std::isfinite(value))throw std::invalid_argument("nonfinite visibility speed");
  if(c.shield_stuck_escape) {
@@ -83,7 +91,10 @@ bool ControlCore::reset_explicit(double now) {
 }
 void ControlCore::pose(double x,double y,double yaw,double time){pose_=State{x,y,yaw,0};pose_time_=time;}
 void ControlCore::refresh(){obstacles_=c_.raw_obstacles&&raw_?merge_obstacles(published_,raw_->confirmed(),track_->data()):published_;}
-void ControlCore::tracked(std::vector<Obstacle> obs,std::optional<double> now){tracked_time_=now;published_=std::move(obs);refresh();}
+void ControlCore::tracked(std::vector<Obstacle> obs,std::optional<double> now){tracked_time_=now;
+ for(const auto& o:obs)for(double value:{o.s_start,o.s_end,o.d_lo,o.d_hi,o.vs,o.vd})
+  if(!std::isfinite(value)){tracked_time_.reset();fault_=true;return;}
+ published_=std::move(obs);refresh();}
 void ControlCore::raw(double now,const std::vector<std::array<double,4>>& det) {
  if(!c_.raw_obstacles || !track_)return;
  if(!raw_ || raw_generation_!=generation_) {

@@ -1,4 +1,5 @@
 #include "control_core.hpp"
+#include "mppi_racer/array.hpp"
 #include "group_evaluator.hpp"
 #include <gtest/gtest.h>
 #include <cmath>
@@ -252,4 +253,57 @@ TEST(Control, ResetAfterWarmHistoryMatchesFreshSeededEngine) {
  EXPECT_DOUBLE_EQ(a->steer,b->steer);EXPECT_DOUBLE_EQ(a->speed,b->speed);EXPECT_EQ(a->stop,b->stop);
  EXPECT_EQ(b::GroupPlannerTestAccess::snapshot(*used.group()),b::GroupPlannerTestAccess::snapshot(*fresh.group()));
  used.published(a->steer,a->speed,now);fresh.published(b->steer,b->speed,now);}
+}
+
+TEST(Control, NonfiniteTrackedInputLatchesBeforePlanner) {
+ for(double value:{double(NAN),double(INFINITY),double(-INFINITY)})for(int k=0;k<6;++k){
+  MPPIParams p;p.samples=8;p.horizon=5;b::ControlCore c(p);Fixture f;ASSERT_TRUE(f.load(c));
+  Obstacle o{2.,2.3,-.15,.15,0.,0.};double* fields[]={&o.s_start,&o.s_end,&o.d_lo,&o.d_hi,&o.vs,&o.vd};*fields[k]=value;
+  c.pose(10,0,1.57,0);c.odometry(0.,0.);c.tracked({o},0.);
+  auto out=c.control(0);ASSERT_TRUE(out);EXPECT_TRUE(out->stop);EXPECT_TRUE(c.faulted());
+  EXPECT_DOUBLE_EQ(out->speed,0);EXPECT_DOUBLE_EQ(out->steer,0);
+  c.published(0.,0.,0.);EXPECT_FALSE(c.reset_explicit(0.)); // rejected input is not a fresh valid heartbeat
+  c.tracked({},.025);c.pose(10,0,1.57,.025);EXPECT_TRUE(c.control(.025)->stop);
+ }
+}
+
+TEST(Control, RemainingInputAndConfigurationBoundaries) {
+ // Check impossible products at the shared allocator, without allocating large buffers.
+ using Batch=DenseArray<double,3>;
+ const auto maximum=std::numeric_limits<std::size_t>::max();
+ EXPECT_THROW((Batch({maximum,2,2})),std::length_error);
+ EXPECT_THROW((Batch({maximum/2+1,2,1})),std::length_error);
+ Batch empty({maximum,0,4});EXPECT_THROW(empty.at({0,0,0}),std::out_of_range);
+ MPPIParams huge;huge.samples=std::numeric_limits<int>::max();huge.horizon=std::numeric_limits<int>::max();
+ EXPECT_THROW((b::ControlCore(huge)),std::invalid_argument);
+ Track dto{};EXPECT_THROW((b::GroupPlanner(dto,{})),std::invalid_argument);
+ dto.n=1;dto.length=1;dto.spacing=1;dto.d_left={1};dto.d_right={1};
+ EXPECT_THROW((b::GroupPlanner(dto,{})),std::invalid_argument);
+ dto.kappa={0};EXPECT_NO_THROW((b::GroupPlanner(dto,{})));
+ MPPIParams p;p.samples=8;p.horizon=5;
+ for(int speed:{0,-1,-6,5}){p.speed_step=speed;EXPECT_NO_THROW((b::ControlCore(p)));}
+ for(int speed:{-7,6}){p.speed_step=speed;EXPECT_THROW((b::ControlCore(p)),std::invalid_argument);}
+ p.speed_step=1;
+ for(double bad:{double(NAN),double(INFINITY),double(-INFINITY)}) {
+  for(int field=0;field<5;++field){b::ControlCore c(p);Fixture f;
+   Array* arrays[]={&f.x,&f.y,&f.v,&f.l,&f.r};(*arrays[field])[0]=bad;EXPECT_FALSE(f.load(c));EXPECT_EQ(c.geometry(),nullptr);
+  }
+  for(int field=0;field<4;++field){b::ControlCore c(p);Fixture f;ASSERT_TRUE(f.load(c));
+   double state[]={10.,0.,1.57,0.};state[field]=bad;
+   c.pose(state[0],state[1],state[2],0);c.odometry(state[3]);auto out=c.control(0);ASSERT_TRUE(out);EXPECT_TRUE(out->stop);EXPECT_TRUE(c.faulted());
+  }
+ }
+ for(int field=0;field<5;++field){b::ControlCore c(p);Fixture f;Array* arrays[]={&f.x,&f.y,&f.v,&f.l,&f.r};arrays[field]->pop_back();EXPECT_FALSE(f.load(c));}
+ b::ControlCore empty_core(p);EXPECT_FALSE(empty_core.waypoints({},{},{},{},{}));
+ for(double bad:{0.,-.01,double(NAN),double(INFINITY)}) {
+  auto q=p;q.margin_squeeze=1;q.squeeze_floor_d=bad;b::ControlCore c(q);Fixture f;EXPECT_FALSE(f.load(c));
+ }
+ for(double floor:{.05,.25}){auto q=p;q.margin_squeeze=1;q.squeeze_floor_d=floor;b::ControlCore c(q);Fixture f;EXPECT_TRUE(f.load(c));}
+ b::NodeConfig cfg;cfg.shield_stuck_escape=true;cfg.shield_fix=1;EXPECT_THROW((b::ControlCore(p,cfg)),std::invalid_argument);
+ for(int field=0;field<5;++field){cfg={};cfg.shield_stuck_escape=true;
+  if(field==0)cfg.escape.speed_min=0.;if(field==1)cfg.escape.speed_min=.4;
+  if(field==2)cfg.escape.speed=2.;if(field==3)cfg.escape.ttc_min=.5;if(field==4)cfg.escape.predict_s=0.;
+  EXPECT_THROW((b::ControlCore(p,cfg)),std::invalid_argument);
+ }
+ cfg={};cfg.grp_merge=1;cfg.grp_ramp_k=1;cfg.grp_pair_w=.5;b::ControlCore valid(p,cfg);Fixture f;EXPECT_TRUE(f.load(valid));
 }

@@ -7,6 +7,9 @@
 namespace mppi_racer::b {
 ShieldStuckRelease::ShieldStuckRelease(EscapeConfig c,double hw,double hl,double m,double wb,double ss,double tf)
 :c_(c),hw_(hw),hl_(hl),margin_(m),wheelbase_(wb),shield_speed_(ss),ttc_floor_(tf) {
+ for(double value:{c.hold_s,c.stationary_s_max,c.v_max,c.accel_min,c.ttc_min,c.ahead_min,
+ c.corridor_min,c.wall_min,c.pred_gap_min,c.speed,c.speed_min,c.predict_s,hw,hl,m,wb,ss,tf})
+ if(!std::isfinite(value))throw std::invalid_argument("nonfinite shield-stuck release parameters");
  if(!(0<c.ttc_min && c.ttc_min<tf && 0<c.speed_min && c.speed_min<=c.speed && c.speed<=ss &&
  c.hold_s>0 && c.predict_s>0 && c.ahead_min>0 && c.pred_gap_min>0))
  throw std::invalid_argument("invalid shield-stuck release parameters");

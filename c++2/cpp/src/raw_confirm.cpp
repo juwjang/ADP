@@ -4,6 +4,7 @@
 namespace mppi_racer::b {
 RawConfirmer::RawConfirmer(const Track& t,RawConfig c):track_(t),config_(c) {}
 bool RawConfirmer::valid(const std::array<double,4>& d) const {
+ for(double value:d)if(!std::isfinite(value))return false;
  double size=std::max(d[1]-d[0],d[3]-d[2]);
  if(!(config_.min_size<=size && size<=config_.max_size))return false;
  auto i=detail::index(.5*(d[0]+d[1]),track_);
