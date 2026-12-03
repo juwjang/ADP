@@ -16,6 +16,7 @@ expected[ix:ix] = [("footprint", "int", 0), ("fp_front", "double", 0.435),
                    ("fp_margin", "double", 0.03)]
 expected += [("margin_squeeze", "int", 0), ("squeeze_floor_d", "double", 0.10),
              ("squeeze_slack", "double", 0.04)]
+expected += [("gap_close", "double", 0.0)]
 names = [name for name, _, _ in expected]
 lines = ['#include <gtest/gtest.h>', '#include <type_traits>',
          '#include "mppi_racer/params.hpp"', 'TEST(Parameters, Phase1Dataclass) {',

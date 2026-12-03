@@ -9,7 +9,8 @@ IMU와 Odom 센서 노이즈를 넣었을 때 주행이 어느 정도까지 버�
 | 폴더 | 내용 |
 |---|---|
 | `src/c++1`, `src/c++2` | 시험에 실제로 빌드한 MPPI·계획기·ROS 노드 소스 (팀 브랜치보다 최신) |
-| `config/setting_c.yaml` | 현재 기준 설정. `bounds_margin`이 두 번 적혀 있고 뒤 값 0.08이 적용된다 |
+| `config/setting_c.yaml` | 현재 기준 설정. `bounds_margin`이 두 번 적혀 있고 뒤 값 0.08이 적용된다. 마지막 줄 `gap_close: 0.05`는 12/3에 추가한 틈 닫기다 |
+| `GUIDE.md` | 12/3 갱신 내용과 진행 순서, 참고할 파일 목록. **먼저 읽는다** |
 | `sim/` | 시험 하니스, MPPI launch, 속도 스케일러, 기록 도구 |
 | `gt/speed_estimator.py` | 지금 컨테이너에 적용된 속도 추정기 (PF 보정 포함) |
 | `../jang_work_20261201/gt_removal_patches/` | GT 제거 패치(감지, EKF 설정, launch). 이미 이 브랜치에 있다 |

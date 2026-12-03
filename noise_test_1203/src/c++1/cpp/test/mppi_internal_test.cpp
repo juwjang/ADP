@@ -375,6 +375,33 @@ TEST(MarginSqueeze, LiveCostAndRememberedDirection) {
     same(trace.terms.at("side_raw").values[0],p.side_pref_w*std::pow(pos.d-(-.15-p.half_width-.162),2));
 }
 
+TEST(GapClose, NarrowWallGapCountsAsBlocked) {
+    TrackGeometry tr({0,4,4,0},{0,0,4,4},Array(4,3.),Array(4,1.03),Array(4,.762));
+    const auto& data=tr.data();
+    // 조각으로 보인 장애물: 왼쪽 벽까지 0.34 m(기준 0.36 m보다 좁음)면 벽까지 막고, 0.39 m면 그대로 둔다
+    auto closed=costs::close_gaps({{5.,5.04,.65,.69,0.,0.},{5.,5.04,.60,.64,0.,0.}},data,.36);
+    same(closed[0].d_hi,2.03); same(closed[0].d_lo,.65);
+    same(closed[1].d_hi,.64); same(closed[1].d_lo,.60);
+    auto right=costs::close_gaps({{5.,5.04,-.50,-.46,0.,0.}},data,.36);
+    same(right[0].d_lo,-1.762); same(right[0].d_hi,-.46);
+    // 그 틈으로 들어가는 경로: 끄면 충돌 예상이 없고, 켜면 충돌 예상 시간이 나온다
+    MPPIParams p; p.horizon=1;
+    ModelBatch path({1,2,4});
+    const int idx=8;
+    for (std::size_t t=0;t<2;++t) {
+        path.at({0,t,0})=data.x[idx]-.86*data.sin_psi[idx];
+        path.at({0,t,1})=data.y[idx]+.86*data.cos_psi[idx];
+        path.at({0,t,2})=data.psi[idx]; path.at({0,t,3})=2.;
+    }
+    DenseArray<double,2> steer({1,1});
+    const auto pos=tr.project(path.at({0,1,0}),path.at({0,1,1}),idx);
+    same(pos.d,.86);
+    const std::vector<Obstacle> obs{{pos.s+.3,pos.s+.34,.65,.69,0.,0.}};
+    EXPECT_TRUE(std::isinf(MPPI(tr,p).stage_costs(path,steer,idx,obs).ttc.values[0]));
+    p.gap_close=.05;
+    EXPECT_TRUE(std::isfinite(MPPI(tr,p).stage_costs(path,steer,idx,obs).ttc.values[0]));
+}
+
 TEST(MPPIInternal, EmptySingleMultipleObstacles) { Errors e; for (auto s:{"empty","single","multi"}) check_stage(s,e); }
 TEST(MPPIInternal, SingletonAxes) {
     auto p=options(); p.horizon=p.samples=1; MPPI m(track(),p);

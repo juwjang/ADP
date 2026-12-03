@@ -94,6 +94,7 @@ struct MPPIParams {
     int margin_squeeze = 0;
     double squeeze_floor_d = 0.10;
     double squeeze_slack = 0.04;
+    double gap_close = 0.0;   // >0이면 장애물과 벽 사이가 차폭+이 값보다 좁을 때 그 쪽을 막힌 것으로 계산한다. 0=기존 동작
 };
 
 }  // namespace mppi_racer

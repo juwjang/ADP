@@ -89,3 +89,4 @@ p.speed_step=declare_parameter<int>("speed_step",p.speed_step);
 p.margin_squeeze=declare_parameter<int>("margin_squeeze",0);
 p.squeeze_floor_d=declare_parameter<double>("squeeze_floor_d",0.10);
 p.squeeze_slack=declare_parameter<double>("squeeze_slack",0.04);
+p.gap_close=declare_parameter<double>("gap_close",0.0);

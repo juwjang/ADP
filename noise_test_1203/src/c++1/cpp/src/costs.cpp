@@ -283,6 +283,18 @@ SideRoom side_room(const std::vector<Obstacle>& obs,const Track& tr,double margi
     }
     return room;
 }
+std::vector<Obstacle> close_gaps(const std::vector<Obstacle>& obs,const Track& tr,double need) {
+    // 인식 상자는 실제보다 작게 들어올 때가 많아 장애물과 벽 사이가 넓어 보인다.
+    // 차가 지나갈 수 없는 폭(need 미만)이면 그 쪽은 벽 너머까지 장애물로 본다.
+    auto out=obs;
+    for (auto& o:out) {
+        const int i=midpoint_index(o,tr);
+        const double left=tr.d_left.at(i),right=tr.d_right.at(i);
+        if (left-o.d_hi<need) o.d_hi=left+1.;
+        if (o.d_lo+right<need) o.d_lo=-(right+1.);
+    }
+    return out;
+}
 Field side_targets(const std::vector<Obstacle>& obs,const Track& tr,double hw,double md,double extra,
                    double margin,const Field* sign,const ObstacleMargins* margins) {
     const Shape shape{obs.size()};

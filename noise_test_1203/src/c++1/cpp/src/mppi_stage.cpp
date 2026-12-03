@@ -41,10 +41,13 @@ costs::ObstacleMargins MPPI::obstacle_margins(const std::vector<Obstacle>& obs) 
 }
 
 StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>& steer,int idx0,
-                              const std::vector<Obstacle>& obs,StageTrace* trace,const char* evaluation_path) const {
+                              const std::vector<Obstacle>& obs_in,StageTrace* trace,const char* evaluation_path) const {
     using namespace costs;
     const auto& p=params;
     const auto& tr=track.data();
+    std::vector<Obstacle> closed;
+    if (p.gap_close>0.) closed=close_gaps(obs_in,tr,2.*p.half_width+p.gap_close);
+    const auto& obs=p.gap_close>0. ? closed : obs_in;
     auto fr=frenet(traj,idx0);
     const auto [kmax,tmax]=fr.idx.shape();
     const auto& shape=fr.s.shape;

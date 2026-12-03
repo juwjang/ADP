@@ -42,3 +42,4 @@ mppi_racer:
     grp_alt_diag: 1
     speed_profile_mode: 0
     delay_comp_s: 0.0
+    gap_close: 0.05
