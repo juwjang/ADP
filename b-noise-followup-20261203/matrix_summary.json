@@ -1,0 +1,277 @@
+{
+  "conditions": {
+    "A": {
+      "planned": 5,
+      "attempted": 0,
+      "not_run": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "driven": 0,
+      "without_drive": 0,
+      "completed": 0,
+      "completion_rate_all_attempts": null,
+      "completion_rate_driven": null,
+      "termination_reasons": {},
+      "mean_metrics_driven": {
+        "laps_completed": null,
+        "pf_position_rmse": null,
+        "pf_position_p95": null,
+        "pf_yaw_rmse": null,
+        "ekf_speed_rmse": null,
+        "ekf_speed_p95": null,
+        "model_speed_rmse": null,
+        "drive_hz": null,
+        "callback_p95_ms": null
+      },
+      "best_lap_mean_completed_only": null,
+      "attempts": []
+    },
+    "B": {
+      "planned": 5,
+      "attempted": 0,
+      "not_run": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05"
+      ],
+      "driven": 0,
+      "without_drive": 0,
+      "completed": 0,
+      "completion_rate_all_attempts": null,
+      "completion_rate_driven": null,
+      "termination_reasons": {},
+      "mean_metrics_driven": {
+        "laps_completed": null,
+        "pf_position_rmse": null,
+        "pf_position_p95": null,
+        "pf_yaw_rmse": null,
+        "ekf_speed_rmse": null,
+        "ekf_speed_p95": null,
+        "model_speed_rmse": null,
+        "drive_hz": null,
+        "callback_p95_ms": null
+      },
+      "best_lap_mean_completed_only": null,
+      "attempts": []
+    },
+    "C": {
+      "planned": 5,
+      "attempted": 0,
+      "not_run": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05"
+      ],
+      "driven": 0,
+      "without_drive": 0,
+      "completed": 0,
+      "completion_rate_all_attempts": null,
+      "completion_rate_driven": null,
+      "termination_reasons": {},
+      "mean_metrics_driven": {
+        "laps_completed": null,
+        "pf_position_rmse": null,
+        "pf_position_p95": null,
+        "pf_yaw_rmse": null,
+        "ekf_speed_rmse": null,
+        "ekf_speed_p95": null,
+        "model_speed_rmse": null,
+        "drive_hz": null,
+        "callback_p95_ms": null
+      },
+      "best_lap_mean_completed_only": null,
+      "attempts": []
+    },
+    "D": {
+      "planned": 5,
+      "attempted": 0,
+      "not_run": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05"
+      ],
+      "driven": 0,
+      "without_drive": 0,
+      "completed": 0,
+      "completion_rate_all_attempts": null,
+      "completion_rate_driven": null,
+      "termination_reasons": {},
+      "mean_metrics_driven": {
+        "laps_completed": null,
+        "pf_position_rmse": null,
+        "pf_position_p95": null,
+        "pf_yaw_rmse": null,
+        "ekf_speed_rmse": null,
+        "ekf_speed_p95": null,
+        "model_speed_rmse": null,
+        "drive_hz": null,
+        "callback_p95_ms": null
+      },
+      "best_lap_mean_completed_only": null,
+      "attempts": []
+    },
+    "E": {
+      "planned": 5,
+      "attempted": 0,
+      "not_run": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05"
+      ],
+      "driven": 0,
+      "without_drive": 0,
+      "completed": 0,
+      "completion_rate_all_attempts": null,
+      "completion_rate_driven": null,
+      "termination_reasons": {},
+      "mean_metrics_driven": {
+        "laps_completed": null,
+        "pf_position_rmse": null,
+        "pf_position_p95": null,
+        "pf_yaw_rmse": null,
+        "ekf_speed_rmse": null,
+        "ekf_speed_p95": null,
+        "model_speed_rmse": null,
+        "drive_hz": null,
+        "callback_p95_ms": null
+      },
+      "best_lap_mean_completed_only": null,
+      "attempts": []
+    }
+  },
+  "paired": [
+    {
+      "id": "B01",
+      "mppi_seed": 1,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "B02",
+      "mppi_seed": 2,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "B03",
+      "mppi_seed": 3,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "B04",
+      "mppi_seed": 4,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "B05",
+      "mppi_seed": 5,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "C01",
+      "mppi_seed": 1,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "C02",
+      "mppi_seed": 2,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "C03",
+      "mppi_seed": 3,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "C04",
+      "mppi_seed": 4,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "C05",
+      "mppi_seed": 5,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "D01",
+      "mppi_seed": 1,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "D02",
+      "mppi_seed": 2,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "D03",
+      "mppi_seed": 3,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "D04",
+      "mppi_seed": 4,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "D05",
+      "mppi_seed": 5,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "E01",
+      "mppi_seed": 1,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "E02",
+      "mppi_seed": 2,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "E03",
+      "mppi_seed": 3,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "E04",
+      "mppi_seed": 4,
+      "available": false,
+      "condition_minus_A": {}
+    },
+    {
+      "id": "E05",
+      "mppi_seed": 5,
+      "available": false,
+      "condition_minus_A": {}
+    }
+  ],
+  "limitations": "Five seeds per group. Descriptive run-level means, not pooled-sample RMSE. Missing metrics are null. Partial laps excluded. Paired errors may span different drive durations; inspect retained attempts and collision windows before attributing causality."
+}

@@ -1,0 +1,8 @@
+{
+  "manifest_sha256": "68309cfb37264e16c8c3b2aac75aa6a3c2f06e3092b82f8e0cdc14a4e1807f91",
+  "baseline_smoke_passed": false,
+  "sensor_audit_passed": true,
+  "relay_tests_passed": true,
+  "reason": "Graph/source audit and stationary relay->EKF passed; no-obstacle driving smoke collided on first lap. Baseline gate remains false; all 25 main trials unexecuted.",
+  "zero_relay_smoke_passed": false
+}

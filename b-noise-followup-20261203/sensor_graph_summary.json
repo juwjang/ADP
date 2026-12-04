@@ -1,0 +1,129 @@
+{
+  "scope": "all snapshots with mppi drive publisher in smoke-base-r1",
+  "topics": {
+    "/drive": {
+      "publishers": [
+        "mppi_racer"
+      ],
+      "subscribers": [
+        "b_noise_recorder",
+        "bridge",
+        "speed_estimator",
+        "speedcmp"
+      ]
+    },
+    "/vesc/sensors/imu/raw": {
+      "publishers": [
+        "bridge"
+      ],
+      "subscribers": [
+        "b_noise_recorder",
+        "ekf_filter_node"
+      ]
+    },
+    "/b_noise/imu": {
+      "publishers": [],
+      "subscribers": [
+        "b_noise_recorder"
+      ]
+    },
+    "/estimated_speed/odom": {
+      "publishers": [
+        "speed_estimator"
+      ],
+      "subscribers": [
+        "b_noise_recorder",
+        "ekf_filter_node",
+        "speedcmp"
+      ]
+    },
+    "/early_fusion/odom": {
+      "publishers": [
+        "ekf_filter_node"
+      ],
+      "subscribers": [
+        "b_noise_recorder",
+        "detect",
+        "frenet_odom_republisher",
+        "particle_filter",
+        "speedcmp"
+      ]
+    },
+    "/car_state/odom": {
+      "publishers": [
+        "frenet_odom_republisher"
+      ],
+      "subscribers": [
+        "b_noise_recorder",
+        "mppi_racer",
+        "tracking"
+      ]
+    },
+    "/car_state/odom_GT": {
+      "publishers": [
+        "bridge"
+      ],
+      "subscribers": [
+        "b_noise_recorder",
+        "scorer",
+        "speedcmp"
+      ]
+    },
+    "/car_state/pose_GT": {
+      "publishers": [
+        "bridge"
+      ],
+      "subscribers": [
+        "b_noise_recorder",
+        "ev1_posecmp"
+      ]
+    },
+    "/pf/viz/inferred_pose": {
+      "publishers": [
+        "particle_filter"
+      ],
+      "subscribers": [
+        "b_noise_recorder",
+        "ev1_posecmp",
+        "frenet_odom_republisher",
+        "speed_estimator"
+      ]
+    },
+    "/tf": {
+      "publishers": [
+        "bridge",
+        "ego_robot_state_publisher",
+        "ekf_filter_node",
+        "particle_filter"
+      ],
+      "subscribers": [
+        "b_noise_recorder",
+        "transform_listener_impl_5911a2f6c510",
+        "transform_listener_impl_64a588bebb30"
+      ]
+    }
+  },
+  "observed_tf_frames": [
+    [
+      "car_state/base_link",
+      "car_state/laser"
+    ],
+    [
+      "car_state/front_left_hinge",
+      "car_state/front_left_wheel"
+    ],
+    [
+      "car_state/front_right_hinge",
+      "car_state/front_right_wheel"
+    ],
+    [
+      "map",
+      "car_state/base_link"
+    ],
+    [
+      "map",
+      "laser"
+    ]
+  ],
+  "tf_authority_method": "runtime frame names plus publisher graph and inspected deployed source; no per-message publisher GID in installed rclpy"
+}

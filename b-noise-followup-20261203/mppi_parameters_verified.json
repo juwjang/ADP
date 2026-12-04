@@ -1,0 +1,19 @@
+{
+  "mppi_racer": {
+    "samples": 1024,
+    "horizon": 30,
+    "dt": 0.05,
+    "seed": 1,
+    "gap_close": 0.05,
+    "bounds_margin": 0.08,
+    "model_st_substeps": 2,
+    "steer_lpf_alpha": 0.5,
+    "speed_profile_mode": 0,
+    "grp_merge": 1,
+    "grp_ramp_k": 1,
+    "grp_cl_w": 300.0,
+    "grp_cl_thr": 0.2,
+    "raw_obstacles": 1,
+    "shield_stuck_escape": 1
+  }
+}

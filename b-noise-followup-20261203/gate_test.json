@@ -1,0 +1,12 @@
+[
+  {
+    "optimized": false,
+    "returncode": 1,
+    "stderr": "baseline/sensor/relay gate not passed; see NOISE_TEST_REPORT.md"
+  },
+  {
+    "optimized": true,
+    "returncode": 1,
+    "stderr": "baseline/sensor/relay gate not passed; see NOISE_TEST_REPORT.md"
+  }
+]

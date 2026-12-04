@@ -1,0 +1,295 @@
+[
+  {
+    "run": "smoke-base",
+    "reason": "setup_failed",
+    "laps_completed": 0,
+    "collisions": null,
+    "collision_events": [],
+    "best_lap": null,
+    "laps": [],
+    "window_header_seconds": null,
+    "alignment": "linear GT interpolation; both bracketing GT samples <=50ms; circular yaw; map origins as published; no lag optimization",
+    "signal_counts": {
+      "model": 4163,
+      "ekf": 4107
+    },
+    "errors": {
+      "pf": {
+        "position": {
+          "n": 0,
+          "rmse": null,
+          "p95_abs": null,
+          "max_abs": null
+        },
+        "yaw": {
+          "n": 0,
+          "rmse": null,
+          "p95_abs": null,
+          "max_abs": null
+        }
+      },
+      "model": {
+        "n": 0,
+        "rmse": null,
+        "p95_abs": null,
+        "max_abs": null
+      },
+      "ekf": {
+        "n": 0,
+        "rmse": null,
+        "p95_abs": null,
+        "max_abs": null
+      }
+    },
+    "trial": {
+      "arguments": {
+        "out": "/evidence/smoke-base",
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "kit_sha": "251497251b65fee4d574e0648843b61eba2877a6",
+      "start_wall_ns": 1796303893715067619,
+      "start_steady_ns": 359167266286483,
+      "ekf_sha256": "7010f24fab9b4c68e9219429830a954d71f8de4318ffef6a54186d8eac8a85ef",
+      "returncode": 130,
+      "end_wall_ns": 1796303981392024027,
+      "end_steady_ns": 359254873021294
+    }
+  },
+  {
+    "run": "smoke-base-r1",
+    "reason": "collision",
+    "laps_completed": 0,
+    "collisions": {
+      "obstacle": 0,
+      "wall": 1,
+      "total": 1
+    },
+    "collision_events": [
+      {
+        "t": 7.297,
+        "lap": 0,
+        "kind": "wall",
+        "x": -2.244,
+        "y": -4.649
+      }
+    ],
+    "best_lap": null,
+    "laps": [],
+    "window_header_seconds": [
+      1796304033.272247,
+      1796304046.0804558
+    ],
+    "alignment": "linear GT interpolation; both bracketing GT samples <=50ms; circular yaw; map origins as published; no lag optimization",
+    "signal_counts": {
+      "model": 2079,
+      "ekf": 2065,
+      "gt_odom": 3243,
+      "gt_pose": 3243,
+      "imu": 3243,
+      "pf": 610,
+      "control_pose": 1630,
+      "control_odom": 1630,
+      "drive": 475,
+      "raw": 260,
+      "tracked": 494
+    },
+    "errors": {
+      "pf": {
+        "position": {
+          "n": 192,
+          "rmse": 0.9421111336686866,
+          "p95_abs": 2.5515653530536757,
+          "max_abs": 3.3844199051307444
+        },
+        "yaw": {
+          "n": 192,
+          "rmse": 0.658061671628037,
+          "p95_abs": 1.9377070350078658,
+          "max_abs": 2.3435405481417413
+        }
+      },
+      "model": {
+        "n": 640,
+        "rmse": 1.0615320338851284,
+        "p95_abs": 2.422524018637123,
+        "max_abs": 2.665994662798464
+      },
+      "ekf": {
+        "n": 634,
+        "rmse": 1.0723523169457387,
+        "p95_abs": 2.410470777696368,
+        "max_abs": 2.6496993070247226
+      }
+    },
+    "collision_ros_log_time": 1796304043.6294065,
+    "pre_collision_errors": {
+      "pf": {
+        "position": {
+          "n": 155,
+          "rmse": 0.3469936681139254,
+          "p95_abs": 0.5102467567866921,
+          "max_abs": 0.8270701063778295
+        },
+        "yaw": {
+          "n": 155,
+          "rmse": 0.08872779000411594,
+          "p95_abs": 0.182063808265593,
+          "max_abs": 0.21430474185931114
+        }
+      },
+      "model": {
+        "n": 517,
+        "rmse": 0.23223631237629833,
+        "p95_abs": 0.533328611983201,
+        "max_abs": 1.5426744807746753
+      },
+      "ekf": {
+        "n": 513,
+        "rmse": 0.3183881057899355,
+        "p95_abs": 0.6871002178689454,
+        "max_abs": 1.548294670071644
+      }
+    },
+    "per_second_before_collision": [
+      {
+        "second": 0,
+        "pf_position": {
+          "n": 17,
+          "rmse": 0.2727759428513317,
+          "p95_abs": 0.42030979884547975,
+          "max_abs": 0.5111186600478109
+        }
+      },
+      {
+        "second": 1,
+        "pf_position": {
+          "n": 17,
+          "rmse": 0.364099393055656,
+          "p95_abs": 0.4671910526048366,
+          "max_abs": 0.49639827907075174
+        }
+      },
+      {
+        "second": 2,
+        "pf_position": {
+          "n": 12,
+          "rmse": 0.5808821629344749,
+          "p95_abs": 0.7810033762145221,
+          "max_abs": 0.8270701063778295
+        }
+      },
+      {
+        "second": 3,
+        "pf_position": {
+          "n": 14,
+          "rmse": 0.2582944484099717,
+          "p95_abs": 0.41936763960642154,
+          "max_abs": 0.43516697235378615
+        }
+      },
+      {
+        "second": 4,
+        "pf_position": {
+          "n": 14,
+          "rmse": 0.1993522239324774,
+          "p95_abs": 0.22687700942986821,
+          "max_abs": 0.23409848184591192
+        }
+      },
+      {
+        "second": 5,
+        "pf_position": {
+          "n": 15,
+          "rmse": 0.36255687754526594,
+          "p95_abs": 0.48707234659953824,
+          "max_abs": 0.5098730839604982
+        }
+      },
+      {
+        "second": 6,
+        "pf_position": {
+          "n": 14,
+          "rmse": 0.4306606737787897,
+          "p95_abs": 0.5579453764619444,
+          "max_abs": 0.6679803031449612
+        }
+      },
+      {
+        "second": 7,
+        "pf_position": {
+          "n": 15,
+          "rmse": 0.387956099010585,
+          "p95_abs": 0.47933389045492175,
+          "max_abs": 0.5062300382236835
+        }
+      },
+      {
+        "second": 8,
+        "pf_position": {
+          "n": 16,
+          "rmse": 0.22687647846246545,
+          "p95_abs": 0.30758486778671307,
+          "max_abs": 0.3415293543797629
+        }
+      },
+      {
+        "second": 9,
+        "pf_position": {
+          "n": 15,
+          "rmse": 0.22006371512739972,
+          "p95_abs": 0.3504730011724378,
+          "max_abs": 0.37648026299739407
+        }
+      },
+      {
+        "second": 10,
+        "pf_position": {
+          "n": 6,
+          "rmse": 0.4525365986596676,
+          "p95_abs": 0.4913821825080889,
+          "max_abs": 0.5000576402705162
+        }
+      }
+    ],
+    "drive_hz": 37.003226236862396,
+    "drive_interval_p95_ms": 38.6410395905841,
+    "callback_ms": {
+      "n": 476,
+      "p50": 19.112651495,
+      "p95": 37.580358505,
+      "max": 60.80393196
+    },
+    "observed_obstacle_counts": [
+      0,
+      1,
+      2
+    ],
+    "trial": {
+      "arguments": {
+        "out": "/evidence/smoke-base-r1",
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "kit_sha": "251497251b65fee4d574e0648843b61eba2877a6",
+      "start_wall_ns": 1796304003429338843,
+      "start_steady_ns": 359276901542030,
+      "ekf_sha256": "7010f24fab9b4c68e9219429830a954d71f8de4318ffef6a54186d8eac8a85ef",
+      "returncode": 0,
+      "end_wall_ns": 1796304062147354256,
+      "end_steady_ns": 359335575816783
+    }
+  }
+]

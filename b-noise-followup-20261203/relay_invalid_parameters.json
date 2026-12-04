@@ -1,0 +1,24 @@
+[
+  {
+    "parameters": [
+      "gaussian_std:=-0.1"
+    ],
+    "rejected": true,
+    "returncode": 1
+  },
+  {
+    "parameters": [
+      "noise_seed:=-1"
+    ],
+    "rejected": true,
+    "returncode": 1
+  },
+  {
+    "parameters": [
+      "input_topic:=/same",
+      "output_topic:=/same"
+    ],
+    "rejected": true,
+    "returncode": 1
+  }
+]

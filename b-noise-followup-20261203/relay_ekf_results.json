@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "gaussian_std": 0.0,
+    "constant_bias": 0.0,
+    "noise_seed": 1001,
+    "input_topic": "/vesc/sensors/imu/raw",
+    "output_topic": "/b_noise/imu",
+    "enabled": true,
+    "stats_path": "/evidence/stationary-relay-r1/relay.json"
+  },
+  "received": 4089,
+  "published": 4089,
+  "delay_samples": 4089,
+  "delay_scope": "local callback entry through publish return; not DDS end-to-end",
+  "delay_ms": {
+    "p50": 0.279475,
+    "p95": 0.516122,
+    "p99": 0.637755,
+    "max": 1.38591
+  }
+}

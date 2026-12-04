@@ -1,0 +1,65 @@
+[
+  {
+    "settings": {
+      "gaussian_std": 0.0,
+      "constant_bias": 0.0,
+      "noise_seed": 1001,
+      "input_topic": "/test/in",
+      "output_topic": "/test/out",
+      "enabled": true,
+      "stats_path": ""
+    },
+    "received": 200,
+    "published": 200,
+    "delay_samples": 200,
+    "delay_scope": "local callback entry through publish return; not DDS end-to-end",
+    "delay_ms": {
+      "p50": 0.113673,
+      "p95": 0.233181,
+      "p99": 0.390823,
+      "max": 0.452895
+    }
+  },
+  {
+    "settings": {
+      "gaussian_std": 0.0,
+      "constant_bias": 0.02,
+      "noise_seed": 1001,
+      "input_topic": "/test/in",
+      "output_topic": "/test/out",
+      "enabled": true,
+      "stats_path": ""
+    },
+    "received": 200,
+    "published": 200,
+    "delay_samples": 200,
+    "delay_scope": "local callback entry through publish return; not DDS end-to-end",
+    "delay_ms": {
+      "p50": 0.099643,
+      "p95": 0.166518,
+      "p99": 0.239577,
+      "max": 0.33928
+    }
+  },
+  {
+    "settings": {
+      "gaussian_std": 0.05,
+      "constant_bias": 0.0,
+      "noise_seed": 1001,
+      "input_topic": "/test/in",
+      "output_topic": "/test/out",
+      "enabled": true,
+      "stats_path": ""
+    },
+    "received": 200,
+    "published": 200,
+    "delay_samples": 200,
+    "delay_scope": "local callback entry through publish return; not DDS end-to-end",
+    "delay_ms": {
+      "p50": 0.094337,
+      "p95": 0.144628,
+      "p99": 0.234746,
+      "max": 0.307814
+    }
+  }
+]
