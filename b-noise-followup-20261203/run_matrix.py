@@ -7,6 +7,7 @@ p=argparse.ArgumentParser();p.add_argument('--evidence-root',default='/evidence/
 raw=(root/'trial_manifest.json').read_bytes();manifest=json.loads(raw);gate=json.loads((root/'gate.json').read_text())
 if gate['manifest_sha256']!=hashlib.sha256(raw).hexdigest():raise SystemExit('manifest changed after gate')
 if not all(gate[k] for k in ['baseline_smoke_passed','zero_relay_smoke_passed','sensor_audit_passed','relay_tests_passed']):raise SystemExit('baseline/sensor/relay gate not passed; see NOISE_TEST_REPORT.md')
+if not gate.get('duplicate_matrix_authorized',False):raise SystemExit('duplicate matrix not authorized; confirm scope with team lead')
 out=Path(a.evidence_root);out.mkdir(parents=True,exist_ok=True);results=[]
 for trial in manifest['trials']:
  path=out/trial['id']

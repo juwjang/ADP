@@ -1,0 +1,30 @@
+[
+  {
+    "state": "baseline_failed",
+    "optimized": false,
+    "returncode": 1,
+    "stderr": "baseline/sensor/relay gate not passed; see NOISE_TEST_REPORT.md",
+    "evidence_directory_created": false
+  },
+  {
+    "state": "baseline_failed",
+    "optimized": true,
+    "returncode": 1,
+    "stderr": "baseline/sensor/relay gate not passed; see NOISE_TEST_REPORT.md",
+    "evidence_directory_created": false
+  },
+  {
+    "state": "duplicate_not_authorized",
+    "optimized": false,
+    "returncode": 1,
+    "stderr": "duplicate matrix not authorized; confirm scope with team lead",
+    "evidence_directory_created": false
+  },
+  {
+    "state": "duplicate_not_authorized",
+    "optimized": true,
+    "returncode": 1,
+    "stderr": "duplicate matrix not authorized; confirm scope with team lead",
+    "evidence_directory_created": false
+  }
+]

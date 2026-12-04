@@ -34,7 +34,7 @@ Berlin / pose_source=pf / 배율0.7 / 설정C / gap_close=.05 / bounds_margin=.0
 2. GT 직접 소비 없는 실제 sensor/TF 경로, 단일 drive publisher 확인.
 3. relay 단독 시험 및 noisy topic→EKF 소비 확인.
 4. relay 없는 무장애물3랩 smoke가 충돌 없이 팀장 기준(약11.5초/랩)에 합당하게 재현되어야 한다.
-5. zero relay baseline 확인 후 동일 설정으로25판 실행.
+5. zero relay baseline 확인 후 A의25판과 중복 시험 필요성을 팀장과 합의한다. 명시적 합의 전 duplicate_matrix_authorized=false이며 본시험을 실행하지 않는다.
 
 현재 1~3은 제한된 감사 범위에서 확인했으나 4가 실패했다. zero relay 주행과 본시험은 미실행이다. main gate는 false이며 python -O에서도 실행을 거부한다.
 
@@ -53,7 +53,7 @@ GT는 읽기 전용 기록·채점에만 사용한다. PF/odom 메시지 header 
 bash /tools/run_in_env.sh --out /evidence/smoke-base-r2 --laps 3 --obstacles 0
 # 첫 smoke 통과 후 zero relay 비교
 bash /tools/run_in_env.sh --out /evidence/smoke-zero-relay --laps 3 --obstacles 0 --relay --sigma 0.0 --bias 0.0
-# 근거를 검토하고 gate 갱신 후
+# 기준/zero relay 통과 및 팀장의 중복 시험 합의 확인 후에만
 python3 /tools/run_matrix.py --evidence-root /evidence/matrix
 ```
 

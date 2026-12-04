@@ -37,3 +37,5 @@ python3 run_matrix.py --evidence-root /evidence/matrix
 ```
 
 외부 환경과 기준 smoke가 해결된 뒤에만 새 결과 ID로 baseline을 검증하고 gate 증거를 갱신한다. 단순히 gate Boolean만 true로 바꾸지 않는다. 도구·요약의 공개 범위는 개발용 seed와 팀 저장소 공개 자료에 한정한다.
+
+[기준 주행 실패 심층 분석](BASELINE_FAILURE_ANALYSIS.md): A/B/PF 비교, 사건 순서, 설치본 대조 및 자료 요청. `baseline_diagnose.py`는 보존 원시 기록만 읽으며 시뮬레이션을 실행하지 않는다.

@@ -1,0 +1,600 @@
+{
+  "start_ros": 1796304033.272247,
+  "collision_ros": 1796304043.6294065,
+  "collision_after_first_drive_s": 10.35715937614441,
+  "signals": {
+    "pf": {
+      "n": 155,
+      "hz": 14.950672531980903,
+      "interval_p50_ms": 64.53585624694824,
+      "interval_p95_ms": 89.57592248916625,
+      "interval_max_ms": 151.83186531066895
+    },
+    "ekf": {
+      "n": 513,
+      "hz": 49.51616511616673,
+      "interval_p50_ms": 19.999384880065918,
+      "interval_p95_ms": 29.66188192367551,
+      "interval_max_ms": 46.88262939453125
+    },
+    "model": {
+      "n": 517,
+      "hz": 49.90301015613678,
+      "interval_p50_ms": 19.998908042907715,
+      "interval_p95_ms": 20.322084426879883,
+      "interval_max_ms": 48.40087890625
+    },
+    "drive": {
+      "n": 403,
+      "hz": 38.897215773483325,
+      "interval_p50_ms": 25.28369426727295,
+      "interval_p95_ms": 32.267928123474114,
+      "interval_max_ms": 52.19912528991699
+    }
+  },
+  "bag_topics": {
+    "/scan": {
+      "n": 812,
+      "hz": 78.39695887385776,
+      "interval_p50_ms": 11.148214340209961,
+      "interval_p95_ms": 21.231770515441895,
+      "interval_max_ms": 46.44417762756348
+    },
+    "/car_state/pose": {
+      "n": 155,
+      "hz": 14.950672878032488,
+      "interval_p50_ms": 64.53609466552734,
+      "interval_p95_ms": 89.57599401473998,
+      "interval_max_ms": 151.83186531066895
+    },
+    "/perception/detection/raw_obstacles": {
+      "n": 214,
+      "hz": 21.1507848172614,
+      "interval_p50_ms": 34.056901931762695,
+      "interval_p95_ms": 104.16483879089262,
+      "interval_max_ms": 443.5088634490967
+    },
+    "/sim/obstacles": {
+      "n": 11,
+      "hz": 0.9999946832939536,
+      "interval_p50_ms": 1000.015377998352,
+      "interval_p95_ms": 1000.0959038734436,
+      "interval_max_ms": 1000.0996589660645
+    },
+    "/perception/obstacles": {
+      "n": 210,
+      "hz": 21.24369287169412,
+      "interval_p50_ms": 34.056901931762695,
+      "interval_p95_ms": 87.42585182189941,
+      "interval_max_ms": 443.5088634490967
+    }
+  },
+  "bag_files": [
+    {
+      "file": "bag_0.db3",
+      "sha256": "3f50503cdba222b52d3bee0963ebfce77581f25deec442427213b6bab7e64371"
+    }
+  ],
+  "tf_drop_warnings": [
+    {
+      "t": 0.16295099258422852,
+      "age_s": 0.102
+    },
+    {
+      "t": 1.6644246578216553,
+      "age_s": 0.112
+    },
+    {
+      "t": 2.6663167476654053,
+      "age_s": 0.136
+    },
+    {
+      "t": 3.718019962310791,
+      "age_s": 0.122
+    },
+    {
+      "t": 4.7189319133758545,
+      "age_s": 0.126
+    },
+    {
+      "t": 5.794459581375122,
+      "age_s": 0.131
+    },
+    {
+      "t": 6.795265197753906,
+      "age_s": 0.196
+    },
+    {
+      "t": 7.844756603240967,
+      "age_s": 0.107
+    },
+    {
+      "t": 9.019348621368408,
+      "age_s": 0.105
+    },
+    {
+      "t": 10.068603992462158,
+      "age_s": 0.118
+    }
+  ],
+  "warning_count_is_lower_bound": true,
+  "events": [
+    {
+      "event": "n_obs",
+      "n": 38,
+      "first_t": 9.256953001022339
+    },
+    {
+      "event": "shield",
+      "n": 0,
+      "first_t": null
+    },
+    {
+      "event": "stop",
+      "n": 0,
+      "first_t": null
+    },
+    {
+      "event": "forced_stop",
+      "n": 0,
+      "first_t": null
+    },
+    {
+      "event": "callback_over_40ms",
+      "n": 3,
+      "first_t": 2.812252998352051
+    },
+    {
+      "event": "pf_pos_over_0.3m",
+      "n": 83,
+      "first_t": 0.8108346462249756
+    },
+    {
+      "event": "pf_pos_over_0.5m",
+      "n": 13,
+      "first_t": 0.9448673725128174
+    },
+    {
+      "event": "pf_yaw_over_0.1rad",
+      "n": 38,
+      "first_t": 1.859419584274292
+    },
+    {
+      "event": "ekf_abs_error_over_0.5mps",
+      "n": 60,
+      "first_t": 0.18499326705932617
+    }
+  ],
+  "bins": [
+    {
+      "second": 0,
+      "pf_position": {
+        "n": 17,
+        "rmse": 0.2727759428513317,
+        "p95_abs": 0.42030979884547975,
+        "max_abs": 0.5111186600478109
+      },
+      "pf_yaw": {
+        "n": 17,
+        "rmse": 0.033975801776682385,
+        "p95_abs": 0.055450534326619685,
+        "max_abs": 0.06254513462627281
+      },
+      "ekf_speed": {
+        "n": 49,
+        "rmse": 0.6565801076836453,
+        "p95_abs": 1.0566674394108528,
+        "max_abs": 1.122360325337857
+      },
+      "trace_n": 39,
+      "n_obs_max": 0,
+      "callback_p95_ms": 21.299008195000003,
+      "speed_min": 1.00158155,
+      "speed_max": 5.46998692,
+      "steer_min": -0.17489447,
+      "steer_max": 0.01319328
+    },
+    {
+      "second": 1,
+      "pf_position": {
+        "n": 17,
+        "rmse": 0.364099393055656,
+        "p95_abs": 0.4671910526048366,
+        "max_abs": 0.49639827907075174
+      },
+      "pf_yaw": {
+        "n": 17,
+        "rmse": 0.06701990594711615,
+        "p95_abs": 0.09514100302750375,
+        "max_abs": 0.11462593925384157
+      },
+      "ekf_speed": {
+        "n": 50,
+        "rmse": 0.0707786367814501,
+        "p95_abs": 0.13484804030402778,
+        "max_abs": 0.20311892413823784
+      },
+      "trace_n": 40,
+      "n_obs_max": 0,
+      "callback_p95_ms": 18.433680733,
+      "speed_min": 4.85146761,
+      "speed_max": 6.12739706,
+      "steer_min": -0.09289365,
+      "steer_max": -0.04762936
+    },
+    {
+      "second": 2,
+      "pf_position": {
+        "n": 12,
+        "rmse": 0.5808821629344749,
+        "p95_abs": 0.7810033762145221,
+        "max_abs": 0.8270701063778295
+      },
+      "pf_yaw": {
+        "n": 12,
+        "rmse": 0.04427390238136925,
+        "p95_abs": 0.07000318532462656,
+        "max_abs": 0.07880503969850183
+      },
+      "ekf_speed": {
+        "n": 49,
+        "rmse": 0.22592847288470663,
+        "p95_abs": 0.3855379449565339,
+        "max_abs": 0.48913052521035993
+      },
+      "trace_n": 38,
+      "n_obs_max": 0,
+      "callback_p95_ms": 34.32916953549999,
+      "speed_min": 6.02522707,
+      "speed_max": 7.2239027,
+      "steer_min": -0.06279605,
+      "steer_max": 0.02926622
+    },
+    {
+      "second": 3,
+      "pf_position": {
+        "n": 14,
+        "rmse": 0.2582944484099717,
+        "p95_abs": 0.41936763960642154,
+        "max_abs": 0.43516697235378615
+      },
+      "pf_yaw": {
+        "n": 14,
+        "rmse": 0.06378748393791403,
+        "p95_abs": 0.13713714160190074,
+        "max_abs": 0.15458967759019004
+      },
+      "ekf_speed": {
+        "n": 49,
+        "rmse": 0.5084521679743179,
+        "p95_abs": 0.7100714338676372,
+        "max_abs": 0.7180170989191303
+      },
+      "trace_n": 40,
+      "n_obs_max": 0,
+      "callback_p95_ms": 26.23022626899998,
+      "speed_min": 3.74590516,
+      "speed_max": 7.13314009,
+      "steer_min": -0.09127101,
+      "steer_max": 0.03590152
+    },
+    {
+      "second": 4,
+      "pf_position": {
+        "n": 14,
+        "rmse": 0.1993522239324774,
+        "p95_abs": 0.22687700942986821,
+        "max_abs": 0.23409848184591192
+      },
+      "pf_yaw": {
+        "n": 14,
+        "rmse": 0.037359336718232314,
+        "p95_abs": 0.06833723018547117,
+        "max_abs": 0.07393068461675512
+      },
+      "ekf_speed": {
+        "n": 50,
+        "rmse": 0.1801164492846912,
+        "p95_abs": 0.37583609298812004,
+        "max_abs": 0.3916661489336626
+      },
+      "trace_n": 40,
+      "n_obs_max": 0,
+      "callback_p95_ms": 24.755360996999997,
+      "speed_min": 2.69025397,
+      "speed_max": 3.63833141,
+      "steer_min": -0.22113743,
+      "steer_max": -0.07004546
+    },
+    {
+      "second": 5,
+      "pf_position": {
+        "n": 15,
+        "rmse": 0.36255687754526594,
+        "p95_abs": 0.48707234659953824,
+        "max_abs": 0.5098730839604982
+      },
+      "pf_yaw": {
+        "n": 15,
+        "rmse": 0.12942915096542965,
+        "p95_abs": 0.18408436998386907,
+        "max_abs": 0.1851277892595169
+      },
+      "ekf_speed": {
+        "n": 50,
+        "rmse": 0.203520259927507,
+        "p95_abs": 0.29744634837793443,
+        "max_abs": 0.3120063289085975
+      },
+      "trace_n": 40,
+      "n_obs_max": 0,
+      "callback_p95_ms": 19.55714098949999,
+      "speed_min": 2.72510076,
+      "speed_max": 4.17938805,
+      "steer_min": -0.32951176,
+      "steer_max": 0.10431767
+    },
+    {
+      "second": 6,
+      "pf_position": {
+        "n": 14,
+        "rmse": 0.4306606737787897,
+        "p95_abs": 0.5579453764619444,
+        "max_abs": 0.6679803031449612
+      },
+      "pf_yaw": {
+        "n": 14,
+        "rmse": 0.08400189954163402,
+        "p95_abs": 0.12769126020585161,
+        "max_abs": 0.177920177331649
+      },
+      "ekf_speed": {
+        "n": 48,
+        "rmse": 0.17345259979357866,
+        "p95_abs": 0.3348768672182078,
+        "max_abs": 0.3744139828040396
+      },
+      "trace_n": 38,
+      "n_obs_max": 0,
+      "callback_p95_ms": 35.76802612899999,
+      "speed_min": 4.08320665,
+      "speed_max": 6.31294346,
+      "steer_min": -0.13109279,
+      "steer_max": 0.12606677
+    },
+    {
+      "second": 7,
+      "pf_position": {
+        "n": 15,
+        "rmse": 0.387956099010585,
+        "p95_abs": 0.47933389045492175,
+        "max_abs": 0.5062300382236835
+      },
+      "pf_yaw": {
+        "n": 15,
+        "rmse": 0.07299946248909321,
+        "p95_abs": 0.11131164983885299,
+        "max_abs": 0.11930704703309547
+      },
+      "ekf_speed": {
+        "n": 50,
+        "rmse": 0.17846864128551534,
+        "p95_abs": 0.31622299489493644,
+        "max_abs": 0.3410059408455126
+      },
+      "trace_n": 40,
+      "n_obs_max": 0,
+      "callback_p95_ms": 23.2504442595,
+      "speed_min": 4.03910828,
+      "speed_max": 6.24750185,
+      "steer_min": -0.10021058,
+      "steer_max": 0.09078247
+    },
+    {
+      "second": 8,
+      "pf_position": {
+        "n": 16,
+        "rmse": 0.22687647846246545,
+        "p95_abs": 0.30758486778671307,
+        "max_abs": 0.3415293543797629
+      },
+      "pf_yaw": {
+        "n": 16,
+        "rmse": 0.09600854785422644,
+        "p95_abs": 0.1292452064703632,
+        "max_abs": 0.14367342580294862
+      },
+      "ekf_speed": {
+        "n": 50,
+        "rmse": 0.2948424469656708,
+        "p95_abs": 0.5562991399243976,
+        "max_abs": 0.5926576196821083
+      },
+      "trace_n": 40,
+      "n_obs_max": 0,
+      "callback_p95_ms": 24.574852980499998,
+      "speed_min": 2.11433697,
+      "speed_max": 3.99613047,
+      "steer_min": -0.20140626,
+      "steer_max": 0.30742812
+    },
+    {
+      "second": 9,
+      "pf_position": {
+        "n": 15,
+        "rmse": 0.22006371512739972,
+        "p95_abs": 0.3504730011724378,
+        "max_abs": 0.37648026299739407
+      },
+      "pf_yaw": {
+        "n": 15,
+        "rmse": 0.17007688895471584,
+        "p95_abs": 0.21340942137347121,
+        "max_abs": 0.21430474185931114
+      },
+      "ekf_speed": {
+        "n": 50,
+        "rmse": 0.15248241762507583,
+        "p95_abs": 0.32618097685857245,
+        "max_abs": 0.4046361833240617
+      },
+      "trace_n": 35,
+      "n_obs_max": 1,
+      "callback_p95_ms": 33.519795220999995,
+      "speed_min": 1.93550408,
+      "speed_max": 2.82583809,
+      "steer_min": 0.32590577,
+      "steer_max": 0.41840518
+    },
+    {
+      "second": 10,
+      "pf_position": {
+        "n": 6,
+        "rmse": 0.4525365986596676,
+        "p95_abs": 0.4913821825080889,
+        "max_abs": 0.5000576402705162
+      },
+      "pf_yaw": {
+        "n": 6,
+        "rmse": 0.046318547334107694,
+        "p95_abs": 0.07090055513590998,
+        "max_abs": 0.07392087727298513
+      },
+      "ekf_speed": {
+        "n": 18,
+        "rmse": 0.4230394608753938,
+        "p95_abs": 0.4382044494853436,
+        "max_abs": 1.548294670071644
+      },
+      "trace_n": 12,
+      "n_obs_max": 1,
+      "callback_p95_ms": 32.6105486545,
+      "speed_min": 2.51893044,
+      "speed_max": 3.22234154,
+      "steer_min": -0.17025958,
+      "steer_max": 0.40329063
+    }
+  ],
+  "last_trace_before_collision": {
+    "t": "1796304043.6072",
+    "steer": "-0.17025958",
+    "speed": "2.77978706",
+    "stop": "0",
+    "callback_ms": "30.62454099",
+    "wall": "1796304043.607474",
+    "x": "-1.61951728",
+    "y": "-3.68751748",
+    "yaw": "-2.53972471",
+    "v": "2.42859290",
+    "s": "24.76181989",
+    "d": "-0.26534126",
+    "accel": "1.79900013",
+    "min_ttc": "inf",
+    "shield": "0",
+    "mppi_speed": "2.77978702",
+    "n_obs": "1",
+    "forced_stop": "0",
+    "release_active": "0",
+    "release_reason": "not_shield",
+    "plan_v0": "2.51854290",
+    "plan_vmin": "2.42859290",
+    "prev_log_ms": "0.05823903",
+    "vis_cap": "nan",
+    "g_n": "1",
+    "g_cost": "1.27420251|-1.00000000|1.27420251",
+    "g_sides": "-1",
+    "g_knots": "0.000/-0.265;2.244/0.743;3.160/0.743;6.160/0.000",
+    "gd_free": "0",
+    "gd_fixed_left_cost": "",
+    "gd_fixed_left_complete": "0",
+    "gd_fixed_left_no_target": "1",
+    "gd_fixed_left_force": "0",
+    "gd_fixed_left_fixed": "0",
+    "gd_fixed_left_clip_ramp": "0",
+    "gd_fixed_left_curvature": "0",
+    "gd_fixed_left_cl_cost": "",
+    "gd_fixed_left_min_clearance": "",
+    "gd_fixed_left_min_s": "",
+    "gd_fixed_right_cost": "1.27420251",
+    "gd_fixed_right_complete": "1",
+    "gd_fixed_right_no_target": "0",
+    "gd_fixed_right_force": "0",
+    "gd_fixed_right_fixed": "0",
+    "gd_fixed_right_clip_ramp": "0",
+    "gd_fixed_right_curvature": "0",
+    "gd_fixed_right_cl_cost": "0.00000000",
+    "gd_fixed_right_min_clearance": "0.25000000",
+    "gd_fixed_right_min_s": "27.46391754",
+    "gd_free_left_cost": "",
+    "gd_free_left_complete": "0",
+    "gd_free_left_no_target": "0",
+    "gd_free_left_force": "0",
+    "gd_free_left_fixed": "0",
+    "gd_free_left_clip_ramp": "0",
+    "gd_free_left_curvature": "0",
+    "gd_free_left_cl_cost": "",
+    "gd_free_left_min_clearance": "",
+    "gd_free_left_min_s": "",
+    "gd_free_right_cost": "",
+    "gd_free_right_complete": "0",
+    "gd_free_right_no_target": "0",
+    "gd_free_right_force": "0",
+    "gd_free_right_fixed": "0",
+    "gd_free_right_clip_ramp": "0",
+    "gd_free_right_curvature": "0",
+    "gd_free_right_cl_cost": "",
+    "gd_free_right_min_clearance": "",
+    "gd_free_right_min_s": "",
+    "gd_fixed_left_real_clearance": "",
+    "gd_fixed_left_err_margin": "",
+    "gd_fixed_left_release_clearance": "",
+    "gd_fixed_right_real_clearance": "",
+    "gd_fixed_right_err_margin": "",
+    "gd_fixed_right_release_clearance": "",
+    "gd_free_left_real_clearance": "",
+    "gd_free_left_err_margin": "",
+    "gd_free_left_release_clearance": "",
+    "gd_free_right_real_clearance": "",
+    "gd_free_right_err_margin": "",
+    "gd_free_right_release_clearance": "",
+    "gd_fixed_left_body_clearance": "",
+    "gd_fixed_left_directional_error": "",
+    "gd_fixed_left_corridor_width": "",
+    "gd_fixed_right_body_clearance": "",
+    "gd_fixed_right_directional_error": "",
+    "gd_fixed_right_corridor_width": "",
+    "gd_free_left_body_clearance": "",
+    "gd_free_left_directional_error": "",
+    "gd_free_left_corridor_width": "",
+    "gd_free_right_body_clearance": "",
+    "gd_free_right_directional_error": "",
+    "gd_free_right_corridor_width": "",
+    "gd_fixed_left_applied_error": "",
+    "gd_fixed_left_error_capped": "",
+    "gd_fixed_right_applied_error": "",
+    "gd_fixed_right_error_capped": "",
+    "gd_free_left_applied_error": "",
+    "gd_free_left_error_capped": "",
+    "gd_free_right_applied_error": "",
+    "gd_free_right_error_capped": "",
+    "ga_run": "1",
+    "ga_dir": "1",
+    "ga_cost": "",
+    "ga_cl_cost": "",
+    "ga_min_clear": "",
+    "ga_min_s": "",
+    "ga_complete": "0",
+    "ga_reach": "",
+    "ga_dd": "",
+    "ga_L": "",
+    "ga_kshift": "",
+    "ga_cmem": "1.27420251",
+    "grp_ms": "0.02276300"
+  },
+  "limitations": [
+    "TF warnings throttled to 1s: exact discarded scan count unavailable.",
+    "TF CSV has no receipt clock: cannot reconstruct per-callback TF cache or fallback decisions.",
+    "Header alignment is not callback arrival order; no causal attribution from these thresholds.",
+    "No historical host CPU/load samples available."
+  ]
+}

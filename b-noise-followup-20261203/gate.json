@@ -3,6 +3,7 @@
   "baseline_smoke_passed": false,
   "sensor_audit_passed": true,
   "relay_tests_passed": true,
-  "reason": "Graph/source audit and stationary relay->EKF passed; no-obstacle driving smoke collided on first lap. Baseline gate remains false; all 25 main trials unexecuted.",
-  "zero_relay_smoke_passed": false
+  "reason": "Baseline first-lap collision unresolved. A completed 25 trials; B additionally requires team agreement on duplicate testing.",
+  "zero_relay_smoke_passed": false,
+  "duplicate_matrix_authorized": false
 }
