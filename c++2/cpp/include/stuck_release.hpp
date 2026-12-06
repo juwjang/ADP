@@ -25,12 +25,17 @@ class ShieldStuckRelease {
  EscapeConfig c_;
  double hw_,hl_,margin_,wheelbase_,shield_speed_,ttc_floor_;
  EscapeState state_;
+ bool diagnostics_=false;
+ void reason(const char* r) { if(diagnostics_) state_.last_details.reason=r; }
  std::pair<bool,EscapeDetails> safe(const State&,double,double,double,
  const std::vector<Obstacle>&,const Track&,const Projector&,double) const;
 public:
  ShieldStuckRelease(EscapeConfig,double half_width,double half_length,double bounds_margin,
                     double wheelbase,double shield_speed,double ttc_floor);
  void reset();
+ void diagnostics(bool enabled) { diagnostics_=enabled; }
+ const std::string& last_reason() const { return state_.last_details.reason; }
+ void not_shield() { if(diagnostics_) { state_.last_details=EscapeDetails{}; reason("not_shield"); } }
  void observe(double speed) {state_.last_speed=speed;}
  const EscapeState& state() const {return state_;}
  std::optional<double> consider(double now,const State&,double car_s,double car_d,double steer,

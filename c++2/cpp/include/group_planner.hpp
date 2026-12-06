@@ -1,19 +1,103 @@
 #pragma once
+#include <limits>
+#include <cmath>
 #include "mppi_racer/interfaces.hpp"
 namespace mppi_racer::b {
 struct Options {
  double half_width=.15, range=9, gap=4, c_pref=.25, c_min=.1, kappa_max=1.1,
  shift_ay=6, release=3, w_clear=2, kappa_hard=1.35, clip_margin=.1,
  switch_margin=2, switch_lock=0, cl_thr=.15, cl_w=1000;
- int clip=0, switching=0, clearance=0;
- int merge=0, ramp_k=0;
+ // clip: 1/2 = clip the ramp and targets to the walls (1 also rejects), 3 = only delay a ramp start that would cut a wall,
+ // 4 = as 3, but only the wall the ramp moves toward counts.
+ int clip=0, switching=0, clearance=0, cl_release=0, force_side=0;
+ // One-time re-choice when an obstacle not in memory joins a locked group (0 = off):
+ // new_margin: switch only if the free combination is cheaper by this much;
+ // new_front: for that comparison only, measure wall clearance including the wall this far ahead (m);
+ // new_move: skip the re-choice once the car has moved laterally more than this since the side was chosen (m).
+ double new_margin=0, new_front=0, new_move=0;
+ // commit 1: keep a locked side whose target vanished when the other side is out of reach;
+ // commit 2: also keep a locked combination that only fails the curvature limit.
+ // commit 3: as 2, also before the lock distance (only the reach check decides).
+ int commit=0;
+ // merge_cap 1: in a merged same-side run, an obstacle whose gap is narrower than the preferred clearance keeps its own target (the middle of its gap).
+ int merge_cap=0;
+ // tight_thr >0: for a same-side run of 2+ obstacles the car is already on that side of, lower the wall clearance threshold to this.
+ double tight_thr=0;
+ // tight_body 1: tight_thr only applies while the car body is already clear of the first obstacle on that side.
+ int tight_body=0;
+ // cl_each 1 (clearance only): every obstacle row pays cl_w*max(cl_thr-c,0) on its own (c after the merge shift), summed,
+ // and the walls pay cl_w*max(thr-w,0) for the smallest wall clearance w along the path (thr lowered by tight_thr as before),
+ // instead of a single cl_w*max(thr-min(obstacles,walls),0). A narrow gap then counts even when a wall is narrower still.
+ int cl_each=0;
+ // keep_line 1: for an obstacle that is alone in its group, the pass target never lies beyond the racing line (d 0).
+ // The target is "c_pref beside the obstacle"; for an obstacle far from the line that point is past the line, on the
+ // obstacle side, and the plan would pull the car toward an obstacle it clears anyway. Passing on the right the target
+ // is at most 0, on the left at least 0. In a group of several the targets stay: they also place the car for the next one.
+ // keep_line 2: the same, but the limit is the line or the car, whichever is nearer to the obstacle: a car already out
+ // toward the obstacle is not pulled back to the line either.
+ int keep_line=0;
+ // tight_all 1 (with tight_thr and tight_body): the lowered wall threshold of a same-side run needs the car body to be
+ // on that side of every obstacle of the run already, not only of the first. A first obstacle far on the other side
+ // (the car is beside it anywhere) no longer discounts a squeeze past the later obstacles.
+ int tight_all=0;
+ // sliver_w >0: a box narrower in d than sliver_w (a sliver of a box not fully seen yet) is measured per side as grown
+ // to sliver_w towards that side. A side that this closes (below 2*c_min) is dropped when the other side stays open
+ // with the grown box and its target can be reached in the distance left. Targets keep the box as seen.
+ double sliver_w=0;
+ // lock_roomier 1: inside the lock distance a cheaper free choice still replaces the held one when every obstacle whose side
+ // changes keeps at least the clearance it had and one gains, each new side can be reached in the distance left (the shift
+ // acceleration limit of the search) and it is no zigzag. The lock otherwise keeps the first look at an obstacle that came into view at the lock distance.
+ int lock_roomier=0;
+ // keep_release 1: when the car centre passes the end of the last obstacle the plan has no rows left, while the car is
+ // still beside it and the release ramp back to the line is not driven yet. Keep the rest of the last plan made with
+ // obstacles, measured from the car (no sides), until the car reaches its end.
+ int keep_release=0;
+ // exit_reach 1: the room of a side also counts the walls past the box end. The car stays out until its rear clears the box
+ // end plus exit_ms (the MPPI s margin): those walls count as if beside the box. Then, over the release length, it comes
+ // back no faster than the shift limit of the search: a wall y m on counts plus shift_ay*y^2/(pi^2 v^2).
+ // exit_reach 2: the same, the way back counted at the fastest speed of the applied profile over it (the car drives
+ // there at the profile speed; the speed now is only for the ramp in front of the box).
+ // exit_reach 3: as 1, but the walls past the box narrow a side only when the other side keeps the full clearance
+ // (c_pref) with its walls past the box: they steer toward a roomy side. When both are tight, the walls beside the box.
+ int exit_reach=0;double exit_ms=.4;
+ // roomy_margin >0: far switch margin while every locked obstacle keeps c_pref on its held side (a tight held side keeps switch_margin).
+ double roomy_margin=0;
+ // commit_fit 1: the commit fallback target is only made while the car fits through the remaining gap.
+ int commit_fit=0;
+ // switch_hold >1: a far side switch happens only after the same other combination wins this many planning cycles in a row.
+ int switch_hold=0;
+ double allow_dec=4.;         // braking assumed when working out speed_allow (m/s^2)
+ // kappa_soft 1: a path curvature between kappa_max and kappa_hard is penalised instead of rejected; only above kappa_hard is it rejected.
+ int kappa_soft=0;
+ // switch_prog >0: no far switch to a tighter side once the car is this fraction of the way to the nearest locked target.
+ double switch_prog=0;
+ // lock_break >0: inside the lock distance, a held combination with a side change sharper than kappa_hard (a zigzag)
+ // is dropped for a free choice without one that costs this much less.
+ double lock_break=0;
+ int merge=0, ramp_k=0, diag=0, real=0, alt_diag=0;
+ double hw_real=.1016, front=.435, rear=.105, err_shift=.62, err_speed=0, err_cap=0;
  double pair_w=0.0;
+ double lock_override=std::numeric_limits<double>::infinity();
+ double force_s0=0, force_s1=0;
+ double os=0.0;
 };
+struct SearchSideDiag {
+ double cost=1e300, clearance_cost=0, min_clearance=0, min_s=0;
+ double real_clearance=0, err_margin=0, release_clearance=0;
+ double body_clearance=0, directional_error=0, corridor_width=0;
+ double applied_error=0; bool error_capped=false;
+ unsigned complete=0, no_target=0, force=0, fixed=0, clip_ramp=0, curvature=0;
+};
+struct AltDiag {bool run=false, complete=false; int dir=0,reach=-1; double cost=NAN,cl_cost=NAN,min_clear=NAN,min_s=NAN,dd=NAN,L=NAN,kshift=NAN,cmem=NAN,ms=NAN;};
+struct GroupDiag { bool active=false, free_run=false, real_active=false; SearchSideDiag search[2][2]; };
+struct Corridor {double lo,hi,wall_lo,wall_hi,obs_lo,obs_hi;};
+Corridor corridor_at(const Track&, double s, double d, const std::vector<Obstacle>&,
+                     const std::vector<int>& sides, double half_width, double front, double rear);
 double dref(const Array&, const Array&, double);
 class GroupPlanner final : public mppi_racer::GroupPlanner {
  friend struct GroupPlannerTestAccess;
  const Track& tr_; Options p_;
- struct Memory {double s,d; int side;};
+ struct Memory {double s,d; int side; double at=0;};   // at: car lateral position when the side was chosen
  std::vector<Memory> mem_;
  double diff(double,double) const;
  std::size_t index(double) const;
@@ -21,7 +105,29 @@ class GroupPlanner final : public mppi_racer::GroupPlanner {
  double ramp(double,double,double,double,double,double) const;
 public:
  GroupPlanner(const Track&, Options);
- void clear_memory() override {mem_.clear();}
+ void clear_memory() override {mem_.clear();keep_.reset();}
  std::optional<GroupPlan> plan(double,double,double,const std::vector<Obstacle>&) override;
+ const std::optional<GroupPlan>& last_plan() const {return last_;}
+ // true while the last plan passes every obstacle with the preferred clearance (no squeezed pass)
+ bool roomy() const {return last_.has_value() && roomy_;}
+ // the first obstacle of the plan whose chosen side keeps less than c_pref: {distance, gap target d, clearance}
+ std::optional<std::array<double,3>> tight_next() const {return last_.has_value()?tight_:std::nullopt;}
+ // the speed the car may have now so that every shift of the last plan can still be driven at the lateral
+ // acceleration limit (braking at allow_dec until the shift starts); infinity without a plan
+ double speed_allow() const {return last_.has_value()?allow_:std::numeric_limits<double>::infinity();}
+private:
+ std::optional<GroupPlan> plan_impl(double,double,double,const std::vector<Obstacle>&);
+ std::optional<GroupPlan> last_;
+ std::optional<GroupPlan> keep_;double keep_cs_=0;   // keep_release: the last plan made with obstacles and the car s then
+ std::optional<std::array<double,3>> tight_;
+ bool roomy_=false;double allow_=std::numeric_limits<double>::infinity();
+ std::vector<int> hold_sides_;int hold_n_=0;   // switch_hold: the pending other combination and its consecutive wins
+ double alt_[2]={1e300,1e300};
+public:
+ double alt_cost(int side_index) const {return alt_[side_index];}
+ const GroupDiag& diag() const {return diag_;}
+private:
+ GroupDiag diag_; AltDiag ad_; int diag_force_first_=0; bool diag_first_remembered_=false; double diag_fixed_cost_=NAN;
+public: const AltDiag& alt_diag() const {return ad_;}
 };
 }

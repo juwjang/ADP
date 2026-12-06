@@ -4,20 +4,68 @@
 #include "raw_confirm.hpp"
 #include "stuck_release.hpp"
 #include <memory>
+#include <limits>
+#include <utility>
 namespace mppi_racer::b {
 struct NodeConfig {
  double control_rate=40,k_accel=4.755,k_brake=19.02,state_timeout=.5,
  delay_comp_s=0,steer_lpf_alpha=1,speed_lookahead_vmin=0,start_cap_s=0,start_speed_cap=3,
  unstick_s=0,unstick_hold_s=2,unstick_speed=1,shield_stop_dist=0,
  raw_min_size=.08,cd_a_dec=2.5,cd_margin=.8,cd_vmin=1.5,cd_lat=.8,vis_cap_scale=1;
+ double vis_cap_a_lat=6.0,vis_cap_swerve=0.7,vis_cap_a_dec=6.0,vis_cap_vmin=1.0,vis_cap_max_dist=15.0;
+ int vis_cap_auto=0,vis_cap_k_step=5;
  int speed_lookahead_steps=0,seed=0,raw_confirm_frames=3,shield_fix=0;
- bool raw_obstacles=false,cond_decel=false,shield_stuck_escape=false;
+ // start_wait_s >0: hold at the start until perception messages arrive (raw_confirm_frames raw frames, or one tracked message), at most this long.
+ double start_wait_s=0;
+ // shield_prop 1: when the shield trips, slow down only to the speed that restores the ttc_floor margin (never below shield_speed).
+ int shield_prop=0;
+ // plan_speed 1: keep the speed command at or below what the group plan can be driven at, and on a roomy plan
+ // let the shield command that speed instead of shield_speed (never below shield_speed).
+ int plan_speed=0;
+ // shield_hold 1: while the shield is on, command up to shield_speed when the plan wants to go on (instead of following a slowing car down).
+ int shield_hold=0;
+ // shield_tight_floor >0: unless the group plan is roomy, trip the shield below this TTC and brake to shield_speed
+ // (the original shield), whatever the MPPI ttc_floor is. shield_prop then applies to roomy passes only.
+ double shield_tight_floor=0;
+ bool raw_obstacles=false,cond_decel=false,shield_stuck_escape=false,diagnostics=false;
  int grp_merge=0,grp_ramp_k=0;
- double grp_pair_w=0.0;
+ int grp_real=0; double grp_hw_real=.1016, grp_err_shift=.62, grp_err_speed=0, grp_err_cap=0;
+ int grp_diag=0, grp_alt_diag=0, grp_cl_release=0, grp_force_side=0; double grp_force_s0=0, grp_force_s1=0, grp_os=0.0; double grp_pair_w=0.0, grp_lock_override=std::numeric_limits<double>::infinity(); double grp_new_margin=0, grp_new_front=0, grp_new_move=0, grp_switch_prog=0, grp_lock_break=0; int grp_commit=0, grp_merge_cap=0, grp_kappa_soft=0; double grp_tight_thr=0; double grp_roomy_margin=0; int grp_commit_fit=0; int grp_switch_hold=0; int grp_tight_body=0; int grp_cl_each=0; int grp_keep_line=0; int grp_tight_all=0; double grp_sliver_w=0; int grp_settle=0; int grp_lock_roomier=0; int grp_keep_release=0; int grp_exit_reach=0;
+ // fast_prof 1: run the MPPI speed reference on a curvature rule profile instead of the waypoint speeds:
+ // min(fast_v_top, sqrt(fast_a_lat/|kappa|)) per resampled point, then fast_a_acc forward / fast_a_dec backward around the loop.
+ // fast_revert 1: while obstacles are tracked, and fast_revert_hold s after the last one, use the waypoint speeds again
+ // (the avoidance was tuned on them); the rule profile comes back once the track is clear.
+ int fast_prof=0,fast_revert=0;
+ // fast_revert_cut 1 (with fast_prof and fast_revert): the revert only swaps the MPPI speed reference, so the command
+ // comes down slowly. From the moment the revert switches on, hold the speed command at the waypoint speed of the
+ // car position until the car has come down to it, once per revert; after that the command is the usual one.
+ int fast_revert_cut=0;
+ // fast_revert_sel 1 (with fast_prof and fast_revert): only an obstacle near the band the car is going to drive
+ // switches the revert on: from the line (d 0) to the car, widened to the knots of the last group plan; near = a lateral
+ // gap below obs_margin_d after the half width, where the MPPI obstacle cost starts. An obstacle behind the car does not count.
+ int fast_revert_sel=0;
+ // fast_revert_win >0 (with fast_prof and fast_revert): instead of swapping the whole reference to the waypoint
+ // speeds, cap the rule profile at the waypoint speed only from fast_revert_win metres before each counted obstacle
+ // to half_length past it (the braking into it follows fast_a_dec). Counted = not behind the car and, with
+ // fast_revert_sel, near the band; held fast_revert_hold s like the revert. 0 keeps the whole-profile revert.
+ double fast_revert_win=0;
+ double fast_a_lat=7.0,fast_a_acc=5.0,fast_a_dec=7.0,fast_v_top=7.4,fast_revert_hold=0.3;
+ // fast_sight_min >0 (with fast_prof): where the track sight distance (sight_distance: 15 m horizon, 0.5 m steps) is
+ // below this many metres, cap the rule profile at the waypoint speed, so a blind corner is driven as before even
+ // with no obstacle seen yet; the braking into it follows fast_a_dec. 0 keeps the plain rule profile.
+ double fast_sight_min=0;
  EscapeConfig escape;
  Array vis_s,vis_v;
 };
+struct Diagnostics {
+ double x=std::numeric_limits<double>::quiet_NaN(),y=x,yaw=x,v=x,accel=x,min_ttc=x,mppi_speed=x,plan_v0=x,plan_vmin=x,vis_cap=x;
+ int shield=-1,forced_stop=-1;
+};
+struct VisibilityStats { std::size_t count=0; double min_cap=0,min_s=0,below_vmax_ratio=0; };
 struct Drive {double steer=0,speed=0;bool stop=false;};
+// grp_settle: the car is settled for a tight gap when it is within half the gap clearance of the gap target and, driving
+// straight on with its heading error to the track, still within it when it reaches the gap (distance ahead; <=0: beside it).
+bool settled_for(double d,double heading_error,double ahead,double target,double clearance);
 class ControlCore {
  friend struct ControlCoreTestAccess;
  MPPIParams p_;NodeConfig c_;
@@ -30,10 +78,18 @@ class ControlCore {
  SteeringObserver steering_;
  Array x_,y_,left_,right_,vx_;
  std::vector<Obstacle> published_,obstacles_;
- std::optional<State> pose_;std::optional<double> velocity_,pose_time_,last_step_,first_,moved_,until_;
+ std::optional<State> pose_;std::optional<double> velocity_,pose_time_,last_step_,first_,moved_,until_,wait_from_;
+ bool started_=false;int perception_frames_=0;
+ std::vector<bool> fast_short_;   // fast_sight_min: resampled points whose sight is short (empty when off)
+ bool settle_hold_=false;   // grp_settle: the shield slowed the car for a tight gap and the car has not settled into it yet
+ bool fast_cut_=false;   // fast_revert_cut: the car has not yet come down to the waypoint speed in this revert
+ std::vector<std::pair<double,double>> fast_spans_,fast_applied_;bool fast_dirty_=false;   // fast_revert_win: capped spans (wanted, in use)
+ bool fast_reverted_=false;std::optional<double> fast_seen_;   // fast_revert: waypoint speeds in use; last time an obstacle was tracked
  double since_shift_=0,last_accel_=0,last_steer_=0;
  std::size_t generation_=0,raw_generation_=0;
  bool fault_=false;
+ Diagnostics diag_;
+ std::optional<VisibilityStats> visibility_stats_;
  void refresh();
  Drive emit(double,double,double,bool=false);
 public:
@@ -45,6 +101,11 @@ public:
  void raw(double now,const std::vector<std::array<double,4>>&);
  std::optional<Drive> control(double now);
  void published(double steer,double speed,double now) {steering_.command(steer,now);if(release_)release_->observe(speed);}
+ const std::optional<VisibilityStats>& visibility_stats() const { return visibility_stats_; }
+ const Diagnostics& diagnostics() const { return diag_; }
+ const std::vector<Obstacle>& diagnostic_obstacles() const { return obstacles_; }
+ const ShieldStuckRelease* diagnostic_release() const { return release_.get(); }
+ std::optional<std::pair<double,double>> diagnostic_frenet() const;
  bool faulted()const{return fault_;}
  std::size_t generation()const{return generation_;}
  const TrackGeometry* geometry()const{return track_.get();}

@@ -14,21 +14,22 @@ ShieldStuckRelease::ShieldStuckRelease(EscapeConfig c,double hw,double hl,double
 void ShieldStuckRelease::reset(){state_.hold_start.reset();state_.hold_pos_s.reset();state_.active=false;}
 std::optional<double> ShieldStuckRelease::consider(double now,const State& st,double s,double d,double steer,
  bool shield,double accel,double ttc,const std::vector<Obstacle>& obs,const Track& tr,const Projector& project,bool stop) {
- auto& q=state_;double v=std::max(st.v,0.);
- if(q.last_t && (now<=*q.last_t || now-*q.last_t>.15))reset();
+ auto& q=state_;if(diagnostics_)q.last_details=EscapeDetails{};double v=std::max(st.v,0.);
+ if(q.last_t && (now<=*q.last_t || now-*q.last_t>.15)){reset();reason("interval_reset");}
  q.last_t=now;
- if(!shield || stop || obs.empty() || !std::isfinite(accel) || accel<c_.accel_min){reset();return {};}
+ if(!shield || stop || obs.empty() || !std::isfinite(accel) || accel<c_.accel_min){
+  reset();reason(!shield?"not_shield":stop?"forced_stop":obs.empty()?"no_obstacles":"accel_low");return {}; }
  if(!q.active) {
-  if(v>c_.v_max || !q.last_speed || *q.last_speed>c_.v_max || ttc>=ttc_floor_){reset();return {};}
+  if(v>c_.v_max || !q.last_speed || *q.last_speed>c_.v_max || ttc>=ttc_floor_){reset();reason(v>c_.v_max?"speed_high":(!q.last_speed || *q.last_speed>c_.v_max)?"prev_cmd_high":"ttc_ok");return {};}
   if(!q.hold_start){q.hold_start=now;q.hold_pos_s=s;}
   else if(std::abs(detail::difference(s,*q.hold_pos_s,tr))>c_.stationary_s_max){q.hold_start=now;q.hold_pos_s=s;}
-  if(now-*q.hold_start<c_.hold_s)return {};
- } else if(v>=c_.speed){reset();return {};}
- if(!std::isfinite(ttc) || ttc<c_.ttc_min){if(q.active)reset();return {};}
+  if(now-*q.hold_start<c_.hold_s){reason("timer_not_expired");return {};}
+ } else if(v>=c_.speed){reset();reason("speed_high");return {};}
+ if(!std::isfinite(ttc) || ttc<c_.ttc_min){if(q.active)reset();reason("ttc_low");return {};}
  for(int i=0;i<5;++i) {
   double speed=i==4?c_.speed_min:c_.speed+i*((c_.speed_min-c_.speed)/4.);
   auto result=safe(st,s,d,steer,obs,tr,project,speed);q.last_details=result.second;
-  if(result.first){q.active=true;q.last_details.values["creep_speed"]=speed;return speed;}
+  if(result.first){q.active=true;q.last_details.values["creep_speed"]=speed;reason("released");return speed;}
   if(q.last_details.reason!="predicted_wall" && q.last_details.reason!="predicted_gap")break;
  }
  reset();return {};
@@ -55,7 +56,7 @@ std::pair<bool,EscapeDetails> ShieldStuckRelease::safe(const State& st,double s,
  out.values={{"ahead_min",ahead_min},{"gap_min",gap_min},{"wall_min",wall}};
  out.flags={{"corridor_left",left},{"corridor_right",right}};
  if(!blocking || ahead_min<c_.ahead_min || gap_min<c_.ahead_min || !(left||right)){
- out.reason="box_or_corridor";return {false,out};}
+ out.reason=!blocking?"no_blocking_obstacle":ahead_min<c_.ahead_min?"ahead_gap":gap_min<c_.ahead_min?"box_gap":"corridor";return {false,out};}
  double x=st.x,y=st.y,yaw=st.yaw;
  auto base=project(x,y,idx);idx=base.index;
  double dt=std::min(.10,c_.predict_s/3.),t=0,pg=gap_min,pw=wall;
