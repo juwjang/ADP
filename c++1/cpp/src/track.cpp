@@ -68,6 +68,10 @@ TrackGeometry::TrackGeometry(const Array& x, const Array& y, const Array& vx,
 }
 
 PreparedSpeedProfile TrackGeometry::prepare_speed_profile(const Array& waypoint_vx) {
+    return PreparedSpeedProfile(*this, resample_speed(waypoint_vx));
+}
+
+Array TrackGeometry::resample_speed(const Array& waypoint_vx) const {
     if (waypoint_vx.size() != waypoint_knots_.size() - 1)
         throw std::invalid_argument("speed profile must match the original waypoint count");
     for (double speed : waypoint_vx)
@@ -81,6 +85,42 @@ PreparedSpeedProfile TrackGeometry::prepare_speed_profile(const Array& waypoint_
         const double speed = linear(waypoint_vx, waypoint_knots_, interval, s);
         if (!std::isfinite(speed)) throw std::invalid_argument("nonfinite resampled speed");
         speeds.push_back(speed);
+    }
+    return speeds;
+}
+
+PreparedSpeedProfile TrackGeometry::prepare_rule_profile(double a_lat, double a_acc, double a_dec, double v_top, const Array& cap) {
+    for (double limit : {a_lat, a_acc, a_dec, v_top})
+        if (!(std::isfinite(limit) && limit > 0.))
+            throw std::invalid_argument("rule profile limits must be finite and positive");
+    const auto& tr = track_;
+    const std::size_t n = tr.kappa.size();
+    if (n < 2 || !(std::isfinite(tr.spacing) && tr.spacing > 0.))
+        throw std::invalid_argument("invalid track for a rule profile");
+    // 점별 상한(cap)은 비어 있거나 재표본 점 수와 같아야 하고, 0 이상이어야 한다(무한대 = 그 점 상한 없음).
+    if (!cap.empty() && cap.size() != n)
+        throw std::invalid_argument("rule profile caps must match the resampled track");
+    for (double limit : cap)
+        if (!(limit >= 0.)) throw std::invalid_argument("rule profile caps must be nonnegative");
+    // 점마다 상한: 곡률이 허용하는 속도 sqrt(a_lat/|kappa|), 최고 속도, 점별 상한 중 가장 작은 값(곧은 곳은 곡률 하한 1e-4).
+    Array speeds(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        if (!std::isfinite(tr.kappa[i])) throw std::invalid_argument("nonfinite curvature");
+        speeds[i] = std::min(v_top, std::sqrt(a_lat / std::max(std::abs(tr.kappa[i]), 1e-4)));
+        if (!cap.empty()) speeds[i] = std::min(speeds[i], cap[i]);
+    }
+    // 고리를 따라 세 번: 앞 방향으로 가속 한도, 뒤 방향으로 감속 한도를 건다(닫히는 곳 너머까지 전파).
+    // 7.319 m/s 위의 모터 가속 한계(9.51*7.319/v)는 v_top 7.4 이하에서 a_acc 5보다 커서 넣지 않았다.
+    const double up = 2. * a_acc * tr.spacing, down = 2. * a_dec * tr.spacing;
+    for (int loop = 0; loop < 3; ++loop) {
+        for (std::size_t i = 0; i < n; ++i) {
+            const std::size_t next = (i + 1) % n;
+            speeds[next] = std::min(speeds[next], std::sqrt(speeds[i] * speeds[i] + up));
+        }
+        for (std::size_t j = n; j > 0; --j) {
+            const std::size_t i = j - 1, next = j % n;
+            speeds[i] = std::min(speeds[i], std::sqrt(speeds[next] * speeds[next] + down));
+        }
     }
     return PreparedSpeedProfile(*this, std::move(speeds));
 }

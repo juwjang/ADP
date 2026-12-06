@@ -128,6 +128,11 @@ MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bo
             group=GroupGuide{pos.s,[g=std::move(*plan),eval=group_evaluator_](const costs::Field& s){return eval(g,s);}};
         }
     } else if (p.grp_plan && group_started_) group_planner_->clear_memory();
+    vref_cap_=std::numeric_limits<double>::infinity();
+    if (p.plan_vref && group) {
+        const double allow=std::max(group_planner_->speed_allow(),p.shield_speed);
+        if (p.plan_vref!=2 || state.v>allow) vref_cap_=allow;   // 2: 느릴 때는 자르지 않는다(서 있는 계획에 갇히지 않게)
+    }
     if (shift) {
         for (std::size_t t=0;t+1<T;++t)
             for (std::size_t c=0;c<2;++c) u.at({t,c})=u.at({t+1,c});

@@ -1,4 +1,5 @@
 #include "track.hpp"
+#include "mppi.hpp"
 #include "numeric.hpp"
 #include "vector_io.hpp"
 #include <gtest/gtest.h>
@@ -220,5 +221,101 @@ TEST(TrackEdges, SegmentIntersectionBoundaries) {
     EXPECT_FALSE(segments_cross(p,q,{2,-1},{2,1}));
     EXPECT_FALSE(segments_cross(p,q,{.5,0},{.5,1e-12}));
     EXPECT_TRUE(segments_cross(p,q,{.5,0},{.5,std::nextafter(1e-12,1.)}));
+}
+
+TEST(Track, RuleProfileCapsCurvatureAndTopSpeed) {
+    // 반지름 5 m 원(곡률 약 0.2): 횡가속 한도 7이면 sqrt(7/0.2) = 5.92 m/s, 최고 속도가 더 낮으면 그 값으로 묶인다.
+    auto g = make_track(fixture("circle"));
+    MPPI m(g, MPPIParams{}, 0);
+    m.apply_speed_profile(g.prepare_rule_profile(7., 5., 7., 7.4));
+    for (double v : g.data().vx) EXPECT_NEAR(v, std::sqrt(7./.2), .16);
+    m.apply_speed_profile(g.prepare_rule_profile(7., 5., 7., 5.));
+    for (double v : g.data().vx) EXPECT_DOUBLE_EQ(v, 5.);
+    EXPECT_THROW(g.prepare_rule_profile(0., 5., 7., 7.4), std::invalid_argument);
+    EXPECT_THROW(g.prepare_rule_profile(7., NAN, 7., 7.4), std::invalid_argument);
+    EXPECT_THROW(g.prepare_rule_profile(7., 5., -1., 7.4), std::invalid_argument);
+    EXPECT_THROW(g.prepare_rule_profile(7., 5., 7., INFINITY), std::invalid_argument);
+}
+
+TEST(Track, RuleProfilePropagatesAccelerationAndBraking) {
+    // 긴 타원(장반경 8 m, 단반경 3 m): 끝의 급커브(곡률 0.89) 앞은 감속 한도, 뒤는 가속 한도, 긴 변은 최고 속도로 이어진다.
+    Array x, y;
+    for (int i = 0; i < 80; ++i) {
+        const double a = 2*pi*i/80;
+        x.push_back(8*std::cos(a));
+        y.push_back(3*std::sin(a));
+    }
+    TrackGeometry g(x, y, Array(80, 1.), Array(80, 1.), Array(80, 1.));
+    MPPI m(g, MPPIParams{}, 0);
+    const double a_lat = 7., a_acc = 5., a_dec = 7., v_top = 7.4;
+    m.apply_speed_profile(g.prepare_rule_profile(a_lat, a_acc, a_dec, v_top));
+    const auto& tr = g.data();
+    const std::size_t n = tr.vx.size();
+    const double up = 2*a_acc*tr.spacing, down = 2*a_dec*tr.spacing, tol = 1e-9;
+    int at_top = 0, rising = 0, braking = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+        const std::size_t next = (i+1)%n, prev = (i+n-1)%n;
+        const double v = tr.vx[i];
+        const double cap = std::min(v_top, std::sqrt(a_lat/std::max(std::abs(tr.kappa[i]), 1e-4)));
+        EXPECT_LE(v, cap + tol) << i;
+        EXPECT_LE(tr.vx[next]*tr.vx[next], v*v + up + tol) << i;    // 가속 한도
+        EXPECT_LE(v*v, tr.vx[next]*tr.vx[next] + down + tol) << i;  // 감속 한도
+        // 가장 빠른 프로파일: 점마다 상한, 가속 한도, 감속 한도 중 하나에 닿아 있다.
+        const bool on_cap = v > cap - tol;
+        const bool on_acc = v*v > tr.vx[prev]*tr.vx[prev] + up - tol;
+        const bool on_dec = v*v > tr.vx[next]*tr.vx[next] + down - tol;
+        EXPECT_TRUE(on_cap || on_acc || on_dec) << i;
+        at_top += v > v_top - tol;
+        rising += on_acc && !on_cap;
+        braking += on_dec && !on_cap;
+    }
+    EXPECT_GT(at_top, 0);
+    EXPECT_GT(rising, 0);
+    EXPECT_GT(braking, 0);
+}
+
+TEST(Track, RuleProfileHonorsPointCaps) {
+    // 점별 상한: 반지름 5 m 원(규칙 속도 약 5.92)에서 한 점만 2 m/s로 묶으면 그 점은 2, 앞으로는 가속 한도,
+    // 뒤로는 감속 한도로 이어지고 반대편은 그대로다. 모두 무한대인 상한은 상한이 없는 것과 같다.
+    auto g = make_track(fixture("circle"));
+    MPPI m(g, MPPIParams{}, 0);
+    const auto& tr = g.data();
+    const std::size_t n = tr.vx.size(), at = n/2;
+    m.apply_speed_profile(g.prepare_rule_profile(7., 5., 7., 7.4));
+    const Array free = tr.vx;
+    m.apply_speed_profile(g.prepare_rule_profile(7., 5., 7., 7.4, Array(n, INFINITY)));
+    EXPECT_EQ(tr.vx, free);
+    Array cap(n, INFINITY);
+    cap[at] = 2.;
+    m.apply_speed_profile(g.prepare_rule_profile(7., 5., 7., 7.4, cap));
+    EXPECT_DOUBLE_EQ(tr.vx[at], 2.);
+    const double up = 2*5.*tr.spacing, down = 2*7.*tr.spacing;
+    double ahead = 2., behind = 2.;
+    for (std::size_t k = 1; k <= 3; ++k) {
+        ahead = std::sqrt(ahead*ahead + up);
+        behind = std::sqrt(behind*behind + down);
+        EXPECT_NEAR(tr.vx[at+k], ahead, 1e-9) << k;
+        EXPECT_NEAR(tr.vx[at-k], behind, 1e-9) << k;
+    }
+    EXPECT_NEAR(tr.vx[(at+n/2)%n], free[(at+n/2)%n], 1e-9);
+    EXPECT_THROW(g.prepare_rule_profile(7., 5., 7., 7.4, Array(n-1, 1.)), std::invalid_argument);
+    cap[at] = NAN;
+    EXPECT_THROW(g.prepare_rule_profile(7., 5., 7., 7.4, cap), std::invalid_argument);
+    cap[at] = -1.;
+    EXPECT_THROW(g.prepare_rule_profile(7., 5., 7., 7.4, cap), std::invalid_argument);
+}
+
+TEST(Track, ResampleSpeedMatchesTheWaypointProfile) {
+    // resample_speed는 prepare_speed_profile이 적용할 값을 돌려주기만 하고 트랙에는 적용하지 않는다.
+    const Array x{0.,10.,10.,0.}, y{0.,0.,8.,8.}, widths(4, 2.), v{1.,2.,3.,4.};
+    TrackGeometry g(x, y, Array(4, 2.), widths, widths);
+    MPPI m(g, MPPIParams{}, 0);
+    const Array resampled = g.resample_speed(v);
+    ASSERT_EQ(resampled.size(), g.data().vx.size());
+    EXPECT_NE(g.data().vx, resampled);
+    m.apply_speed_profile(g.prepare_speed_profile(v));
+    EXPECT_EQ(g.data().vx, resampled);
+    EXPECT_THROW(g.resample_speed(Array(3, 1.)), std::invalid_argument);
+    EXPECT_THROW(g.resample_speed(Array{1., NAN, 3., 4.}), std::invalid_argument);
 }
 }  // namespace

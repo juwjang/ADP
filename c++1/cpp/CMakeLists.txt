@@ -87,6 +87,12 @@ if(BUILD_TESTING)
     target_compile_options(costs_tests PRIVATE -fno-fast-math -ffp-contract=off)
     gtest_discover_tests(costs_tests)
 
+    add_executable(footprint_tests test/footprint_test.cpp)
+    target_include_directories(footprint_tests PRIVATE src)
+    target_link_libraries(footprint_tests PRIVATE mppi_core GTest::gtest_main)
+    target_compile_options(footprint_tests PRIVATE -fno-fast-math -ffp-contract=off)
+    gtest_discover_tests(footprint_tests)
+
     set(command_fixture "${CMAKE_CURRENT_BINARY_DIR}/command_reference.json")
     set(command_generator "${CMAKE_CURRENT_SOURCE_DIR}/tools/command_reference.py")
     add_custom_command(OUTPUT "${command_fixture}"

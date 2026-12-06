@@ -23,6 +23,5 @@ private:
 bool segments_cross(Point p, Point q, Point a, Point b);
 std::vector<bool> segments_cross(Point p, Point q, const std::vector<Point>& a,
                                  const std::vector<Point>& b);
-Array sight_distance(const Track& track, double max_dist = 15.0, int k_step = 5);
 
 }  // namespace mppi_racer

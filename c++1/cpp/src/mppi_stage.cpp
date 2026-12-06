@@ -33,7 +33,7 @@ costs::ObstacleMargins MPPI::obstacle_margins(const std::vector<Obstacle>& obs) 
     auto room=costs::side_room(obs,track.data(),params.bounds_margin);
     auto margin=[&](Array& widths) {
         for (double& width:widths)
-            width=std::clamp(width-2.*params.half_width-params.squeeze_slack,
+            width=std::clamp(width-2.*(params.footprint ? params.fp_half_width+params.fp_margin : params.half_width)-params.squeeze_slack,
                              params.squeeze_floor_d,params.obs_margin_d);
         return costs::Field({obs.size()},std::move(widths));
     };
@@ -41,10 +41,13 @@ costs::ObstacleMargins MPPI::obstacle_margins(const std::vector<Obstacle>& obs) 
 }
 
 StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>& steer,int idx0,
-                              const std::vector<Obstacle>& obs,StageTrace* trace,const char* evaluation_path) const {
+                              const std::vector<Obstacle>& obs_in,StageTrace* trace,const char* evaluation_path) const {
     using namespace costs;
     const auto& p=params;
     const auto& tr=track.data();
+    std::vector<Obstacle> closed;
+    if (p.gap_close>0.) closed=close_gaps(obs_in,tr,2.*p.half_width+p.gap_close);
+    const auto& obs=p.gap_close>0. ? closed : obs_in;
     auto fr=frenet(traj,idx0);
     const auto [kmax,tmax]=fr.idx.shape();
     const auto& shape=fr.s.shape;
@@ -59,7 +62,7 @@ StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>&
             v.values[i]=traj.at({k,t+1,3});
             previous_v.values[i]=traj.at({k,t,3});
             angle.values[i]=steer.at({k,t});
-            vx.values[i]=tr.vx[idx];
+            vx.values[i]=std::min(tr.vx[idx],vref_cap_);
             kappa.values[i]=tr.kappa[idx];
             left.values[i]=tr.d_left[idx];
             right.values[i]=tr.d_right[idx];
@@ -92,12 +95,68 @@ StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>&
     add("speed_cost",speed_cost(v,vx,kappa,p.w_speed,p.a_lat_max,p.w_alat,
             p.w_speed_under>=0. ? std::optional<double>(p.w_speed_under) : std::nullopt,p.vref_gain));
     add("lateral_accel_cost",lateral_accel_cost(previous_v,angle,p.wheelbase,p.a_lat_max,p.w_alat_car));
-    add("bounds_cost",bounds_cost(fr.d,left,right,p.half_width,p.bounds_margin,p.w_bounds));
-    if (p.wall_hit_w>0.) add("wall_hit_cost",wall_hit_cost(fr.d,left,right,p.half_width,p.bounds_margin,p.wall_hit_w));
+    std::optional<FootprintExtents> fp;
+    if (p.footprint) fp=footprint_extents(heading,p.fp_front,p.fp_rear,p.fp_half_width,p.fp_margin);
+    if (fp && p.footprint==2) {
+        // footprint==2: each body corner reads the wall boundary at its own s (the wall can narrow ahead of the car).
+        Field cb(shape),ch(shape);
+        const double fx[2]={p.fp_front+p.fp_margin,p.fp_rear-p.fp_margin};
+        const double fy[2]={p.fp_half_width+p.fp_margin,-(p.fp_half_width+p.fp_margin)};
+        for (std::size_t k=0;k<kmax;++k) {
+            for (std::size_t t=0;t<tmax;++t) {
+                const auto i=k*tmax+t;
+                const int idx=fr.idx.at({k,t});
+                const double c=std::cos(heading.values[i]), sn=std::sin(heading.values[i]);
+                double lv_max=-std::numeric_limits<double>::infinity(), rv_max=lv_max;
+                for (double x:fx) for (double y:fy) {
+                    const double ds=x*c-y*sn, dd=x*sn+y*c;
+                    const long long off=std::llround(ds/tr.spacing);
+                    const long long j=((idx+off)%tr.n+tr.n)%tr.n;
+                    const double dc=fr.d.values[i]+dd;
+                    lv_max=std::max(lv_max,dc-(tr.d_left[j]-p.bounds_margin));
+                    rv_max=std::max(rv_max,-dc-(tr.d_right[j]-p.bounds_margin));
+                }
+                {const double ov=std::max(lv_max,0.)+std::max(rv_max,0.); cb.values[i]=p.w_bounds*ov*ov;}
+                ch.values[i]=p.wall_hit_w*((lv_max>p.bounds_margin)||(rv_max>p.bounds_margin));
+            }
+        }
+        add("bounds_cost",std::move(cb));
+        if (p.wall_hit_w>0.) add("wall_hit_cost",std::move(ch));
+    } else if (fp) {
+        add("bounds_cost",footprint_bounds_cost(fr.d,left,right,*fp,p.bounds_margin,p.w_bounds,false));
+        if (p.wall_hit_w>0.) add("wall_hit_cost",footprint_bounds_cost(fr.d,left,right,*fp,p.bounds_margin,p.wall_hit_w,true));
+    } else if (p.wall_corner) {
+        // 차 중심 기준 값과, 앞 모서리 두 곳이 있는 위치의 벽으로 잰 값 중 큰 쪽을 쓴다.
+        // 벽 쪽으로 틀어져 있거나 앞에서 벽이 좁아지면 모서리가 중심보다 먼저 벽에 닿기 때문이다.
+        Field cb(shape),ch(shape);
+        const double ys[2]={p.half_width,-p.half_width};
+        for (std::size_t k=0;k<kmax;++k) {
+            for (std::size_t t=0;t<tmax;++t) {
+                const auto i=k*tmax+t;
+                const int idx=fr.idx.at({k,t});
+                const double c=std::cos(heading.values[i]), sn=std::sin(heading.values[i]), d=fr.d.values[i];
+                double lv=d-(left.values[i]-p.half_width-p.bounds_margin), rv=-d-(right.values[i]-p.half_width-p.bounds_margin);
+                for (double y:ys) {
+                    const double ds=p.half_length*c-y*sn, dc=d+p.half_length*sn+y*c;
+                    const long long j=((idx+std::llround(ds/tr.spacing))%tr.n+tr.n)%tr.n;
+                    lv=std::max(lv,dc-(tr.d_left[j]-p.bounds_margin));
+                    rv=std::max(rv,-dc-(tr.d_right[j]-p.bounds_margin));
+                }
+                {const double ov=std::max(lv,0.)+std::max(rv,0.); cb.values[i]=p.w_bounds*ov*ov;}
+                ch.values[i]=p.wall_hit_w*((lv>p.bounds_margin)||(rv>p.bounds_margin));
+            }
+        }
+        add("bounds_cost",std::move(cb));
+        if (p.wall_hit_w>0.) add("wall_hit_cost",std::move(ch));
+    } else {
+        add("bounds_cost",bounds_cost(fr.d,left,right,p.half_width,p.bounds_margin,p.w_bounds));
+        if (p.wall_hit_w>0.) add("wall_hit_cost",wall_hit_cost(fr.d,left,right,p.half_width,p.bounds_margin,p.wall_hit_w));
+    }
     Field ttc(shape);
     std::fill(ttc.values.begin(),ttc.values.end(),std::numeric_limits<double>::infinity());
     auto gaps_for=[&](const auto& obstacles) {
         if (times.size()!=tmax && times.size()!=1) throw std::invalid_argument("time axis cannot broadcast to trajectory");
+        if (fp) return footprint_obstacle_gaps(fr.s,fr.d,Field({times.size()},times),obstacles,track,*fp);
         return obstacle_gaps(fr.s,fr.d,Field({times.size()},times),obstacles,track,p.half_width,p.half_length);
     };
     auto add_side=[&](const auto& obstacles,const Gaps& gaps,const Field* signs,const ObstacleMargins* margins) {

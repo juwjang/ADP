@@ -39,9 +39,23 @@ void MPPI::apply_speed_profile(PreparedSpeedProfile profile) {
     idx.reset();
 }
 
+void MPPI::swap_speed_profile(PreparedSpeedProfile profile) {
+    // 운행 중 모드 전환: 같은 트랙의 속도 열만 바꾸고 투영 힌트(idx)는 지킨다.
+    // idx를 지우면 다음 틱이 전역 최근접부터 다시 찾는데, 경로에서 멀리 벗어난 곳에서는 다른 구간을 잡을 수 있다.
+    if (profile.owner_ != &track || profile.values_.size() != track.data().s.size())
+        throw std::invalid_argument("speed profile must be prepared for this track and applied once");
+    profile.owner_->track_.vx.swap(profile.values_);
+}
+
 MPPI::MPPI(const TrackGeometry& geometry,MPPIParams p,std::optional<std::uint64_t> seed,Clock clock)
     : track(geometry), params(p), u({extent(p.horizon),2}), times(extent(p.horizon)),
       clock_(clock ? std::move(clock) : Clock(monotonic_seconds)), rng_(seed ? *seed : std::random_device{}()) {
+    if ((p.footprint<0 || p.footprint>2) ||
+        !std::isfinite(p.fp_front) || !std::isfinite(p.fp_rear) ||
+        !std::isfinite(p.fp_half_width) || !std::isfinite(p.fp_margin) ||
+        p.fp_front<0. || p.fp_rear<0. || p.fp_half_width<0. || p.fp_margin<0. ||
+        !(p.fp_front>p.fp_rear))
+        throw std::invalid_argument("invalid footprint parameters");
     if (!(p.exploration_fraction>=0 && p.exploration_fraction<=1))
         throw std::invalid_argument("exploration_fraction must be in [0, 1]");
     if (p.margin_squeeze && !(0. < p.squeeze_floor_d && p.squeeze_floor_d <= p.obs_margin_d))

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "mppi_racer/types.hpp"
+#include <limits>
 #include <map>
 #include <optional>
 #include <string>
@@ -15,6 +16,8 @@ public:
     virtual std::optional<GroupPlan> plan(double car_s, double car_d, double v,
                                           const std::vector<Obstacle>& obstacles) = 0;
     virtual void clear_memory() = 0;
+    // 마지막 계획을 그대로 따라갈 때 허용되는 속도 상한(계획이 없거나 모르면 무한대)
+    virtual double speed_allow() const { return std::numeric_limits<double>::infinity(); }
 };
 
 class Planner {
