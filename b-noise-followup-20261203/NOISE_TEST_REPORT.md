@@ -74,3 +74,8 @@ trial_manifest.json의25개 ID와 순서는 고정했고 gate.json의 baseline=f
 ## 후속 로컬 기준 주행 복구 (2026-12-06)
 
 [복구 결과 및 재현 자료](baseline-repair/README.md): PF1000/rm·전용 컨테이너 완전 재기동으로 seed1/1/2/3의4판 연속3랩 무충돌 및 별도 새 컨테이너 재현을 확인했다. zero relay는1/2판 성공이며 시계 역행·일시 정지·느린 랩은 잔여다. 과거 실패 기록과 공식 gate는 유지하며 공식 노이즈 시험 재개 승인을 의미하지 않는다.
+
+
+## Zero relay 후속 검증 (2026-12-07)
+
+[신규 실제 검증 결과](ZERO_RELAY_VALIDATION.md): 7회 시도·6회 출발, no-relay3/3 완주, zero-relay2/3 완주로 3연속 기준 미통과. 준비 실패1회와 벽충돌1회를 보존했다. 공개 wrapper를 실제 주행에 사용했고, 시간 역행→ROS timer 공백→pose-stale 정지를 별도 진단으로 확인했다. 근본 충돌 원인·호스트 시간 공급 주체는 미확정이며 노이즈 본시험0회, 기존 gate 유지.

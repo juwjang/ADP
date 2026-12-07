@@ -1,0 +1,301 @@
+{
+  "all_attempts": 7,
+  "started": 6,
+  "completed": 5,
+  "collisions": 1,
+  "setup_failures": 1,
+  "zero_relay_consecutive_three_passed": false,
+  "longest_zero_success_streak": 1,
+  "noise_trials": 0,
+  "gate_changed": false,
+  "pf_seed_controlled": false,
+  "attempts": [
+    {
+      "id": "zr1207-s1-direct",
+      "seed": 1,
+      "relay": false,
+      "reason": "laps_done",
+      "started": true,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 12.387,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 11.561,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 11.687,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "laps_completed": 3,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "wrapper": "public reproduce.sh",
+      "exception": null,
+      "validated": true,
+      "stop_samples": 11,
+      "active_clock_steps": 2,
+      "evidence_sha256": {
+        "zr1207-s1-direct/run.json": "52ccb4d78efd172fc4e930dfaf41281c45e4531a3a15c644b66ee48c1862945f",
+        "zr1207-s1-direct-summary.json": "7aeb82232ed75246e9f419bedb2eb47030fa828f2c02291eda84b273bdb908b1",
+        "zr1207-s1-direct-monitor/manifest.json": "44bd4cfd81fecd47d87e58341ff96cce69b973b0224887dbe669b9195bae5478"
+      }
+    },
+    {
+      "id": "zr1207-s1-zero",
+      "seed": 1,
+      "relay": true,
+      "reason": "laps_done",
+      "started": true,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 11.638,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 12.379,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 11.568,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "laps_completed": 3,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "wrapper": "public reproduce.sh",
+      "exception": null,
+      "validated": true,
+      "stop_samples": 13,
+      "active_clock_steps": 1,
+      "evidence_sha256": {
+        "zr1207-s1-zero/run.json": "3ffaae52c896461964e9295fa3231fa6ea22148fba8b7728cd382dcfc45da909",
+        "zr1207-s1-zero-summary.json": "4736b2b2868141a6537b6b1c5cd3625d38104ddd14767d18c045cad82a76c846",
+        "zr1207-s1-zero-monitor/manifest.json": "43057dccd766d9eff5c5a00113522548fd4c89d098fd76523a654f82da5b01f0"
+      }
+    },
+    {
+      "id": "zr1207-s2-direct",
+      "seed": 2,
+      "relay": false,
+      "reason": "setup_error",
+      "started": false,
+      "laps": [],
+      "laps_completed": 0,
+      "collisions": null,
+      "wrapper": "public reproduce.sh",
+      "exception": "TimeoutExpired(['ros2', 'lifecycle', 'get', '/map_server'], 6)",
+      "validated": false,
+      "evidence_sha256": {
+        "zr1207-s2-direct/run.json": "3301d1f075890379aab252ea502a0a7af382cd7bc1c473800d480d9c02434f9f",
+        "zr1207-s2-direct-summary.json": "7043e0666ba2320607434daf1fe3b2d56766133da2d369e0c36cbca3b68d6f51",
+        "zr1207-s2-direct-monitor/manifest.json": "418f3232a8f429d46a4999d08606fe3073228cff0976bded1940ba7ce498e54b"
+      }
+    },
+    {
+      "id": "zr1207-s2-direct-r1",
+      "seed": 2,
+      "relay": false,
+      "reason": "laps_done",
+      "started": true,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 11.88,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 11.649,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 12.434,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "laps_completed": 3,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "wrapper": "public reproduce.sh",
+      "exception": null,
+      "validated": true,
+      "stop_samples": 21,
+      "active_clock_steps": 2,
+      "evidence_sha256": {
+        "zr1207-s2-direct-r1/run.json": "a510ce855aaef2edf0540f5cee6e6c75822aa7e733153cb865080518446382cb",
+        "zr1207-s2-direct-r1-summary.json": "bf4928fec7868b0559c4034f4d30b413eb0dc07bf792dcd0fd2601edf787f932",
+        "zr1207-s2-direct-r1-monitor/manifest.json": "9bb110c9d89df618c70220098f8bc7136c48b73784d260bebbfdcd08b81805c7"
+      }
+    },
+    {
+      "id": "zr1207-s2-zero",
+      "seed": 2,
+      "relay": true,
+      "reason": "collision",
+      "started": true,
+      "laps": [],
+      "laps_completed": 0,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "wrapper": "public reproduce.sh",
+      "exception": null,
+      "validated": true,
+      "stop_samples": 0,
+      "active_clock_steps": 0,
+      "evidence_sha256": {
+        "zr1207-s2-zero/run.json": "40a009f2b4d446d166c8f72d6c39957ab9fdbdcafb08ec27bd3e9d14d5d53531",
+        "zr1207-s2-zero-summary.json": "e3dc3a4b3168b5537a5514bd366a41f1bda9e4e4a8f74d613a0472b99152cd0b",
+        "zr1207-s2-zero-monitor/manifest.json": "b74a9e5ca205ef721d054fce95e764b11c3b03f5695da9b68bba6de9f684165b"
+      }
+    },
+    {
+      "id": "zr1207-s3-direct",
+      "seed": 3,
+      "relay": false,
+      "reason": "laps_done",
+      "started": true,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 12.358,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 11.628,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 12.436,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "laps_completed": 3,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "wrapper": "public reproduce.sh",
+      "exception": null,
+      "validated": true,
+      "stop_samples": 19,
+      "active_clock_steps": 2,
+      "evidence_sha256": {
+        "zr1207-s3-direct/run.json": "db901ba2b22fb729694de212de70d58ffe98056fca1faaa3d26cb2475de41490",
+        "zr1207-s3-direct-summary.json": "eb6b0736c4eff77a9f2ee040d4b93689cb64be0f0b7c696f159c57524cb14564",
+        "zr1207-s3-direct-monitor/manifest.json": "56a0ac391c5191c82fb2614b28f67958c5eeca63eceb6047dc80374bc1179b0c"
+      }
+    },
+    {
+      "id": "zr1207-s3-zero",
+      "seed": 3,
+      "relay": true,
+      "reason": "laps_done",
+      "started": true,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 11.622,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 12.327,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 11.738,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "laps_completed": 3,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "wrapper": "public reproduce.sh",
+      "exception": null,
+      "validated": true,
+      "stop_samples": 11,
+      "active_clock_steps": 1,
+      "evidence_sha256": {
+        "zr1207-s3-zero/run.json": "6869a8db8464853ee7ac2053999c7586e9e4b5bb8c81919a886b89d261371e1b",
+        "zr1207-s3-zero-summary.json": "9523b2ff9b035663c91746727b221ba35d03c190e7f594d4e0da7621d570c620",
+        "zr1207-s3-zero-monitor/manifest.json": "aae2443bf5765327c286d2351dc908acc3e9e1dad610b9ab076146c5ca41ba10"
+      }
+    }
+  ]
+}

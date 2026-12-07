@@ -68,3 +68,8 @@ bash reproduce.sh --restore-original
 ## 공유
 
 [GitHub 상세 보고서](https://github.com/juwjang/ADP/blob/주성호/b-noise-followup-20261203/baseline-repair/BASELINE_REPAIR_REPORT.md)와 [재현 안내](https://github.com/juwjang/ADP/blob/주성호/b-noise-followup-20261203/baseline-repair/README.md)를 공유한다. 외부 팀원에게 WSL 링크만 전달하지 않는다.
+
+
+## Zero relay 후속 검증 (2026-12-07)
+
+[신규 실제 검증 결과](../ZERO_RELAY_VALIDATION.md): 7회 시도·6회 출발, no-relay3/3 완주, zero-relay2/3 완주로 3연속 기준 미통과. 준비 실패1회와 벽충돌1회를 보존했다. 공개 wrapper를 실제 주행에 사용했고, 시간 역행→ROS timer 공백→pose-stale 정지를 별도 진단으로 확인했다. 근본 충돌 원인·호스트 시간 공급 주체는 미확정이며 노이즈 본시험0회, 기존 gate 유지.

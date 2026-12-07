@@ -1,0 +1,35 @@
+{
+  "scope": "No sensors, no control; unmodified native ROS clock; timers in same executor",
+  "duration_s": 70.0,
+  "offset_steps": [
+    {
+      "from_start_s": 23.396616546,
+      "delta_ms": -735.447781
+    },
+    {
+      "from_start_s": 55.872828561,
+      "delta_ms": -720.28161
+    }
+  ],
+  "timers": {
+    "ros": {
+      "n": 3427,
+      "max_gap_ms": 756.392899,
+      "gaps_over100ms": [
+        {
+          "from_start_s": 24.116983688,
+          "gap_ms": 756.392899
+        },
+        {
+          "from_start_s": 56.577027222,
+          "gap_ms": 741.174919
+        }
+      ]
+    },
+    "steady": {
+      "n": 3421,
+      "max_gap_ms": 31.093413,
+      "gaps_over100ms": []
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "private_inputs_sha256": {
+    "checked": 12,
+    "mismatches": []
+  },
+  "evidence_sha256": {
+    "checked": 90,
+    "mismatches": []
+  },
+  "gate_byte_identical": true,
+  "public_json_parse": true,
+  "python_ast_parse": true,
+  "setup_failure_regression": "1 test passed",
+  "bash_syntax": "passed",
+  "actual_public_wrapper_attempts": 7,
+  "timer_probe_seconds": 70
+}

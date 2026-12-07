@@ -56,7 +56,13 @@ def main():
  command=['docker','exec',name,'env','-u','LD_PRELOAD','-u','ADP_LOCAL_EPOCH_OFFSET_NS','python3','/tools/experiment.py',a.id,'--seed',str(a.seed),'--hypothesis','public_wrapper_saved_candidate_reproduction']
  if a.relay:command.append('--relay')
  run(*command)
- summary=json.loads((output/'experiments'/(a.id+'-summary.json')).read_text());params=json.loads((output/'experiments'/(a.id+'-monitor')/'parameters.json').read_text())
+ summary=json.loads((output/'experiments'/(a.id+'-summary.json')).read_text())
+ if summary.get('reason') in ('setup_error','setup_failed','init_failed'):
+  print(json.dumps({'result':summary['reason'],'id':a.id,'parameters_verified':False,'evidence':str(output/'experiments'/a.id)}))
+  raise SystemExit(2)
+ parameter_file=output/'experiments'/(a.id+'-monitor')/'parameters.json'
+ if not parameter_file.is_file():raise SystemExit('Missing runtime parameters; result retained, validation incomplete: '+a.id)
+ params=json.loads(parameter_file.read_text())
  mp=params['mppi_racer'];pf=params['particle_filter']
  assert (mp['samples'],mp['horizon'],mp['gap_close'],mp['bounds_margin'],mp['seed'])==(1024,30,.05,.08,a.seed)
  assert (pf['max_particles'],pf['range_method'],pf['motion_dispersion_x'],pf['motion_dispersion_y'],pf['motion_dispersion_theta'])==(1000,'rm',.02,.01,.1)

@@ -1,0 +1,1520 @@
+[
+  {
+    "id": "p7-reproduced-zero-relay-01",
+    "result": {
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "callback_ms": {
+        "n": 242,
+        "p50": 15.68974351,
+        "p95": 22.244760238499996,
+        "max": 31.80336999,
+        "p99": 30.679712794100006
+      },
+      "scan_counters_lifetime": null,
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 304,
+            "rmse": 0.717533947269265,
+            "p95_abs": 1.0958240493591014,
+            "max_abs": 1.1822689961235893
+          },
+          "yaw": {
+            "n": 304,
+            "rmse": 0.22393942387327612,
+            "p95_abs": 0.426552422376851,
+            "max_abs": 0.534218890501597
+          }
+        },
+        "model": {
+          "n": 316,
+          "rmse": 0.9828956376378168,
+          "p95_abs": 2.8200120139636278,
+          "max_abs": 3.066445069822112
+        },
+        "ekf": {
+          "n": 316,
+          "rmse": 1.07122753313384,
+          "p95_abs": 2.91359367259031,
+          "max_abs": 3.002479843506292
+        }
+      }
+    },
+    "init": {
+      "pos_tol": 0.1,
+      "yaw_tol": 0.05,
+      "wait_s": 1.0,
+      "hold_s": 2.0,
+      "max_retries": 4,
+      "attempts": [
+        {
+          "attempt": 0,
+          "sent_wall": 1796566458.8425317,
+          "check_err_pos": 0.8577856435165927,
+          "check_err_yaw": 0.7174204945910079,
+          "success": true,
+          "last_err_pos": 0.13927063350636973,
+          "last_err_yaw": 0.018103533251082382,
+          "final_err_pos": 0.01630088789061983,
+          "final_err_yaw": 0.0009396828964809423
+        }
+      ],
+      "success": true,
+      "first_try_success": true,
+      "retries_used": 0
+    },
+    "streams": {
+      "model": {
+        "n": 1729,
+        "active_n": 316,
+        "first_from_drive_s": -29.702921853,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 315,
+          "p50": 20.032228,
+          "p95": 21.730515,
+          "p99": 25.130614,
+          "max": 62.641506
+        },
+        "active_hz": 50.00371783991818
+      },
+      "ekf": {
+        "n": 1737,
+        "active_n": 316,
+        "first_from_drive_s": -29.685595345,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 315,
+          "p50": 19.993953,
+          "p95": 20.486036,
+          "p99": 22.737345,
+          "max": 64.664992
+        },
+        "active_hz": 50.01457735191968
+      },
+      "scan": {
+        "n": 3320,
+        "active_n": 632,
+        "first_from_drive_s": -28.124835313,
+        "header_backwards": 1,
+        "duplicate_headers": 119,
+        "active_gap_ms": {
+          "n": 631,
+          "p50": 9.987161,
+          "p95": 12.927095,
+          "p99": 16.164455,
+          "max": 50.900816
+        },
+        "active_hz": 99.75888172362755
+      },
+      "gt_pose": {
+        "n": 3318,
+        "active_n": 631,
+        "first_from_drive_s": -28.124026863,
+        "header_backwards": 1,
+        "duplicate_headers": 120,
+        "active_gap_ms": {
+          "n": 630,
+          "p50": 9.959785,
+          "p95": 13.022988,
+          "p99": 14.35056,
+          "max": 47.381558
+        },
+        "active_hz": 99.72112252050285
+      },
+      "gt_odom": {
+        "n": 3318,
+        "active_n": 631,
+        "first_from_drive_s": -28.123790588,
+        "header_backwards": 1,
+        "duplicate_headers": 120,
+        "active_gap_ms": {
+          "n": 630,
+          "p50": 10.00041,
+          "p95": 13.059365,
+          "p99": 15.38039,
+          "max": 47.883764
+        },
+        "active_hz": 99.74282184158814
+      },
+      "imu": {
+        "n": 3318,
+        "active_n": 631,
+        "first_from_drive_s": -28.122969434,
+        "header_backwards": 1,
+        "duplicate_headers": 121,
+        "active_gap_ms": {
+          "n": 630,
+          "p50": 9.992382,
+          "p95": 13.054501,
+          "p99": 15.045896,
+          "max": 59.523652
+        },
+        "active_hz": 99.57508592278845
+      },
+      "noisy_imu": {
+        "n": 3328,
+        "active_n": 631,
+        "first_from_drive_s": -28.121058492,
+        "header_backwards": 1,
+        "duplicate_headers": 121,
+        "active_gap_ms": {
+          "n": 630,
+          "p50": 10.004861,
+          "p95": 12.97117,
+          "p99": 15.231758,
+          "max": 58.454623
+        },
+        "active_hz": 99.56167888692138
+      },
+      "pf": {
+        "n": 1544,
+        "active_n": 304,
+        "first_from_drive_s": -27.741127,
+        "header_backwards": 1,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 303,
+          "p50": 20.357169,
+          "p95": 26.683258,
+          "p99": 32.278888,
+          "max": 57.040353
+        },
+        "active_hz": 48.11866578280544
+      },
+      "control_pose": {
+        "n": 1621,
+        "active_n": 316,
+        "first_from_drive_s": -27.40528552,
+        "header_backwards": 1,
+        "duplicate_headers": 177,
+        "active_gap_ms": {
+          "n": 315,
+          "p50": 20.013778,
+          "p95": 21.354835,
+          "p99": 23.686013,
+          "max": 62.920623
+        },
+        "active_hz": 50.00591322305097
+      },
+      "control_odom": {
+        "n": 1621,
+        "active_n": 316,
+        "first_from_drive_s": -27.40250384,
+        "header_backwards": 1,
+        "duplicate_headers": 177,
+        "active_gap_ms": {
+          "n": 315,
+          "p50": 19.976062,
+          "p95": 21.650465,
+          "p99": 23.852234,
+          "max": 62.892703
+        },
+        "active_hz": 50.016059442171745
+      },
+      "raw": {
+        "n": 248,
+        "active_n": 239,
+        "first_from_drive_s": -0.213427179,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 238,
+          "p50": 26.49091,
+          "p95": 28.340015,
+          "p99": 31.861104,
+          "max": 62.65267
+        },
+        "active_hz": 37.64257133779318
+      },
+      "drive": {
+        "n": 241,
+        "active_n": 241,
+        "first_from_drive_s": 0.0,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 240,
+          "p50": 26.509832,
+          "p95": 31.421471,
+          "p99": 37.028555,
+          "max": 73.152865
+        },
+        "active_hz": 37.91424856803539
+      },
+      "tracked": {
+        "n": 253,
+        "active_n": 253,
+        "first_from_drive_s": 0.053564453,
+        "header_backwards": 0,
+        "duplicate_headers": 35,
+        "active_gap_ms": {
+          "n": 252,
+          "p50": 25.024992,
+          "p95": 26.518215,
+          "p99": 29.59283,
+          "max": 51.366977
+        },
+        "active_hz": 40.16451864347869
+      }
+    },
+    "clock_steps": [
+      {
+        "from_start_s": -13.035312804,
+        "offset_delta_ms": -730.866135,
+        "ros_backward": true
+      },
+      {
+        "from_start_s": -11.34328969,
+        "offset_delta_ms": -950.689225,
+        "ros_backward": false
+      }
+    ],
+    "stop_samples": 0,
+    "stop_episodes": [],
+    "trace_matched": 241,
+    "trace_rows": 242,
+    "first_drive_trace_to_recorder_s": -1.71661376953125e-05,
+    "imu_pairs": {
+      "method": "unique header timestamp in both streams, receipt distance <=100ms; duplicates excluded; recorder scheduling included",
+      "pairs": 3075,
+      "ambiguous_keys": 121,
+      "unpaired_raw_rows": 243,
+      "unpaired_relay_rows": 253,
+      "max_abs_wz_difference": 0.0,
+      "receipt_difference_ms": {
+        "n": 3075,
+        "p50": 0.680535,
+        "p95": 1.507124,
+        "p99": 2.409418,
+        "max": 39.59039
+      }
+    },
+    "graph": {
+      "samples": 2,
+      "single_drive": true,
+      "gt_free": true,
+      "ekf_relay_subscribed": true
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 1,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/b_noise/imu",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "last_commands": [
+      {
+        "t": "1796566476.8856",
+        "speed": "2.51008606",
+        "steer": "0.18349232",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.31740646",
+        "y": "-17.43645713"
+      },
+      {
+        "t": "1796566476.9142",
+        "speed": "2.46221375",
+        "steer": "0.29505605",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.33758152",
+        "y": "-17.45193983"
+      },
+      {
+        "t": "1796566476.9385",
+        "speed": "2.41952562",
+        "steer": "0.33117700",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.33758152",
+        "y": "-17.45193983"
+      },
+      {
+        "t": "1796566476.9654",
+        "speed": "2.37125087",
+        "steer": "0.36566472",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.35699998",
+        "y": "-17.50371985"
+      },
+      {
+        "t": "1796566476.9937",
+        "speed": "2.55097079",
+        "steer": "0.38526562",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.38449293",
+        "y": "-17.59316879"
+      }
+    ],
+    "sha256": {
+      "p7-reproduced-zero-relay-01-monitor/signals.csv": "6ba8b121405014f60b455e815ca775dad61ff94b4dc63f2b30331eafe28c8248",
+      "p7-reproduced-zero-relay-01/trace.csv": "41957766874342426f59f019443a792670b219649d8ed8f0af6af95db7834ad7",
+      "p7-reproduced-zero-relay-01/run.json": "73f654a86cff31655eeb128de533f614d6a24399f78e76fff11a6230e8ab4795",
+      "p7-reproduced-zero-relay-01-monitor/graph.json": "a3c37819c312d539db2e64b682e2725c35954bc36af64bead136db725f59fbbf",
+      "p7-reproduced-zero-relay-01-monitor/parameters.json": "d7dc72b7b02c87029240ae21a74a962af0ffe44c7c166dad9e4a349a249a4f53"
+    },
+    "relay": {
+      "settings": {
+        "gaussian_std": 0.0,
+        "constant_bias": 0.0,
+        "noise_seed": 1001,
+        "input_topic": "/vesc/sensors/imu/raw",
+        "output_topic": "/b_noise/imu",
+        "enabled": true,
+        "stats_path": "/evidence/p7-reproduced-zero-relay-01-monitor/relay.json"
+      },
+      "received": 3346,
+      "published": 3346,
+      "delay_samples": 3346,
+      "delay_scope": "local callback entry through publish return; not DDS end-to-end",
+      "delay_ms": {
+        "p50": 0.296037,
+        "p95": 0.565996,
+        "p99": 0.753977,
+        "max": 7.458455
+      }
+    }
+  },
+  {
+    "id": "p7-reproduced-no-relay-01",
+    "result": {
+      "reason": "laps_done",
+      "laps_completed": 3,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 13.315,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 11.678,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 13.319,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "callback_ms": {
+        "n": 1615,
+        "p50": 12.55030703,
+        "p95": 16.644071209,
+        "max": 345.53588298,
+        "p99": 19.52636108699999
+      },
+      "scan_counters_lifetime": {
+        "unique": 1474,
+        "accepted_tf": 1474,
+        "age_drop": 0,
+        "unavailable": 0,
+        "frame_drop": 0,
+        "exact_tf": 9,
+        "fallback": 1465
+      },
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 1954,
+            "rmse": 0.18947161520177452,
+            "p95_abs": 0.20935475707781256,
+            "max_abs": 4.242292585328745
+          },
+          "yaw": {
+            "n": 1954,
+            "rmse": 0.044213343339162665,
+            "p95_abs": 0.05900549333308105,
+            "max_abs": 1.2270305435568252
+          }
+        },
+        "model": {
+          "n": 2001,
+          "rmse": 0.10564328988448075,
+          "p95_abs": 0.20994312026527684,
+          "max_abs": 0.4161275397479156
+        },
+        "ekf": {
+          "n": 2001,
+          "rmse": 0.20615211380343626,
+          "p95_abs": 0.4513617815380879,
+          "max_abs": 0.8234032630546562
+        }
+      }
+    },
+    "init": {
+      "pos_tol": 0.1,
+      "yaw_tol": 0.05,
+      "wait_s": 1.0,
+      "hold_s": 2.0,
+      "max_retries": 4,
+      "attempts": [
+        {
+          "attempt": 0,
+          "sent_wall": 1796566553.4846454,
+          "check_err_pos": 0.01577450453236423,
+          "check_err_yaw": 0.0007800080300710555,
+          "success": true,
+          "final_err_pos": 0.021364739851664042,
+          "final_err_yaw": 0.001509069529824103
+        }
+      ],
+      "success": true,
+      "first_try_success": true,
+      "retries_used": 0
+    },
+    "streams": {
+      "model": {
+        "n": 3315,
+        "active_n": 2001,
+        "first_from_drive_s": -27.101205315,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 2000,
+          "p50": 19.980094,
+          "p95": 21.336657,
+          "p99": 23.041398,
+          "max": 1638.155712
+        },
+        "active_hz": 46.2608780107481
+      },
+      "ekf": {
+        "n": 3314,
+        "active_n": 2000,
+        "first_from_drive_s": -27.090340579,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1999,
+          "p50": 20.001589,
+          "p95": 20.927565,
+          "p99": 22.30462,
+          "max": 1638.975578
+        },
+        "active_hz": 46.259966881372435
+      },
+      "scan": {
+        "n": 6502,
+        "active_n": 3989,
+        "first_from_drive_s": -25.952760659,
+        "header_backwards": 0,
+        "duplicate_headers": 655,
+        "active_gap_ms": {
+          "n": 3988,
+          "p50": 9.995556,
+          "p95": 12.22133,
+          "p99": 15.949142,
+          "max": 1631.77644
+        },
+        "active_hz": 92.24543430969024
+      },
+      "gt_pose": {
+        "n": 6502,
+        "active_n": 3989,
+        "first_from_drive_s": -25.952202988,
+        "header_backwards": 0,
+        "duplicate_headers": 656,
+        "active_gap_ms": {
+          "n": 3988,
+          "p50": 10.00774,
+          "p95": 12.50917,
+          "p99": 15.748114,
+          "max": 1629.553453
+        },
+        "active_hz": 92.24486421039944
+      },
+      "gt_odom": {
+        "n": 6502,
+        "active_n": 3989,
+        "first_from_drive_s": -25.951930328,
+        "header_backwards": 0,
+        "duplicate_headers": 656,
+        "active_gap_ms": {
+          "n": 3988,
+          "p50": 9.973887,
+          "p95": 12.466174,
+          "p99": 15.879384,
+          "max": 1629.270228
+        },
+        "active_hz": 92.24607586625068
+      },
+      "imu": {
+        "n": 6502,
+        "active_n": 3989,
+        "first_from_drive_s": -25.950256675,
+        "header_backwards": 0,
+        "duplicate_headers": 656,
+        "active_gap_ms": {
+          "n": 3988,
+          "p50": 9.99703,
+          "p95": 13.004543,
+          "p99": 15.89276,
+          "max": 1629.171608
+        },
+        "active_hz": 92.24440292180562
+      },
+      "pf": {
+        "n": 3081,
+        "active_n": 1954,
+        "first_from_drive_s": -25.002433006,
+        "header_backwards": 3,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1953,
+          "p50": 20.289336,
+          "p95": 25.13562,
+          "p99": 28.68031,
+          "max": 1631.821718
+        },
+        "active_hz": 45.197161861906324
+      },
+      "control_pose": {
+        "n": 3205,
+        "active_n": 2000,
+        "first_from_drive_s": -24.904015762,
+        "header_backwards": 3,
+        "duplicate_headers": 220,
+        "active_gap_ms": {
+          "n": 1999,
+          "p50": 19.993637,
+          "p95": 22.028252,
+          "p99": 29.171649,
+          "max": 1639.595506
+        },
+        "active_hz": 46.261358992304324
+      },
+      "control_odom": {
+        "n": 3205,
+        "active_n": 2000,
+        "first_from_drive_s": -24.903380751,
+        "header_backwards": 3,
+        "duplicate_headers": 220,
+        "active_gap_ms": {
+          "n": 1999,
+          "p50": 19.9797,
+          "p95": 22.130834,
+          "p99": 29.709652,
+          "max": 1639.417532
+        },
+        "active_hz": 46.2611717872099
+      },
+      "drive": {
+        "n": 1614,
+        "active_n": 1614,
+        "first_from_drive_s": 0.0,
+        "header_backwards": 4,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1613,
+          "p50": 26.369867,
+          "p95": 30.756339,
+          "p99": 33.687108,
+          "max": 355.452668
+        },
+        "active_hz": 37.30359781531355
+      },
+      "raw": {
+        "n": 1474,
+        "active_n": 1473,
+        "first_from_drive_s": 0.752993664,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1472,
+          "p50": 26.448106,
+          "p95": 28.038993,
+          "p99": 30.281128,
+          "max": 1629.213545
+        },
+        "active_hz": 34.65003234176818
+      },
+      "tracked": {
+        "n": 1529,
+        "active_n": 1529,
+        "first_from_drive_s": 1.533099683,
+        "header_backwards": 0,
+        "duplicate_headers": 147,
+        "active_gap_ms": {
+          "n": 1528,
+          "p50": 24.976066,
+          "p95": 27.976138,
+          "p99": 31.766622,
+          "max": 1640.717607
+        },
+        "active_hz": 36.63708864514092
+      }
+    },
+    "clock_steps": [
+      {
+        "from_start_s": -20.510093818,
+        "offset_delta_ms": -720.162948,
+        "ros_backward": true
+      },
+      {
+        "from_start_s": -18.858939043,
+        "offset_delta_ms": -924.729155,
+        "ros_backward": false
+      },
+      {
+        "from_start_s": 9.494682972,
+        "offset_delta_ms": -691.907173,
+        "ros_backward": true
+      },
+      {
+        "from_start_s": 9.807483191,
+        "offset_delta_ms": -922.617784,
+        "ros_backward": true
+      },
+      {
+        "from_start_s": 39.499146077,
+        "offset_delta_ms": -723.675264,
+        "ros_backward": true
+      },
+      {
+        "from_start_s": 39.800045194,
+        "offset_delta_ms": -894.892566,
+        "ros_backward": true
+      }
+    ],
+    "stop_samples": 87,
+    "stop_episodes": [
+      {
+        "first_index": 356,
+        "samples": 43,
+        "resumed": true,
+        "callback_ms": 0.23024203,
+        "state_x": "nan",
+        "from_start_s": 10.004426023,
+        "recorder_pose_age_ms": 508.667744,
+        "nearest_clock_step_s": 0.1969428320000013
+      },
+      {
+        "first_index": 1490,
+        "samples": 44,
+        "resumed": true,
+        "callback_ms": 0.36304496,
+        "state_x": "nan",
+        "from_start_s": 39.998626479,
+        "recorder_pose_age_ms": 509.329036,
+        "nearest_clock_step_s": 0.19858128500000305
+      }
+    ],
+    "trace_matched": 1614,
+    "trace_rows": 1615,
+    "first_drive_trace_to_recorder_s": 3.743171691894531e-05,
+    "imu_pairs": {
+      "method": "unique header timestamp in both streams, receipt distance <=100ms; duplicates excluded; recorder scheduling included",
+      "pairs": 0,
+      "ambiguous_keys": 0,
+      "unpaired_raw_rows": 6502,
+      "unpaired_relay_rows": 0,
+      "max_abs_wz_difference": null,
+      "receipt_difference_ms": {
+        "n": 0
+      }
+    },
+    "graph": {
+      "samples": 13,
+      "single_drive": true,
+      "gt_free": true,
+      "ekf_relay_subscribed": false
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 1,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/vesc/sensors/imu/raw",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "last_commands": [
+      {
+        "t": "1796566603.1744",
+        "speed": "2.73838162",
+        "steer": "-0.19479533",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.87894728",
+        "y": "-17.86522216"
+      },
+      {
+        "t": "1796566603.2019",
+        "speed": "2.72989440",
+        "steer": "-0.20162380",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.83999371",
+        "y": "-17.90227949"
+      },
+      {
+        "t": "1796566603.2260",
+        "speed": "2.72295594",
+        "steer": "-0.20282675",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.77756464",
+        "y": "-17.94720033"
+      },
+      {
+        "t": "1796566603.2516",
+        "speed": "2.72250628",
+        "steer": "-0.20802273",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.73414764",
+        "y": "-17.98544777"
+      },
+      {
+        "t": "1796566603.2845",
+        "speed": "2.68515015",
+        "steer": "-0.21433812",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.63543672",
+        "y": "-18.07264761"
+      }
+    ],
+    "sha256": {
+      "p7-reproduced-no-relay-01-monitor/signals.csv": "44ac7771a9884dc0ed13e342a6389c4675eaa2cfd12247abfddd9ff334b157e5",
+      "p7-reproduced-no-relay-01/trace.csv": "135b2e39f6d78ee68f410cfcfaf495ee9da757bd458fd7408d93d6073ee043ed",
+      "p7-reproduced-no-relay-01/run.json": "d0104306db975e0b6477eaba987d6a3594de21da10af83a4f62c478cf4255af1",
+      "p7-reproduced-no-relay-01-monitor/graph.json": "da3065df2f8d5d77f94dbaea3e7f1d3d91159a1227abde2ff03cbad0e18e17fb",
+      "p7-reproduced-no-relay-01-monitor/parameters.json": "01644fc204e7486ac78f735e45f7534dab0d301d31b4a8b29f35a0d70a85725a"
+    }
+  },
+  {
+    "id": "p7-reproduced-zero-relay-repeat1",
+    "result": {
+      "reason": "laps_done",
+      "laps_completed": 3,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 11.579,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 13.229,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 11.61,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "callback_ms": {
+        "n": 1543,
+        "p50": 12.76268502,
+        "p95": 16.782061298,
+        "max": 24.42396403,
+        "p99": 19.229548297999997
+      },
+      "scan_counters_lifetime": {
+        "unique": 1483,
+        "accepted_tf": 1483,
+        "age_drop": 0,
+        "unavailable": 0,
+        "frame_drop": 0,
+        "exact_tf": 2,
+        "fallback": 1481
+      },
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 1919,
+            "rmse": 0.16798614313725116,
+            "p95_abs": 0.2189818312989211,
+            "max_abs": 4.084367473463319
+          },
+          "yaw": {
+            "n": 1919,
+            "rmse": 0.034134264760761604,
+            "p95_abs": 0.061952612965228485,
+            "max_abs": 0.09520322907795478
+          }
+        },
+        "model": {
+          "n": 1962,
+          "rmse": 0.11216025689683813,
+          "p95_abs": 0.2159417195765423,
+          "max_abs": 0.623054899754973
+        },
+        "ekf": {
+          "n": 1963,
+          "rmse": 0.22497616113992844,
+          "p95_abs": 0.4616002723344706,
+          "max_abs": 1.0709336990774956
+        }
+      }
+    },
+    "init": {
+      "pos_tol": 0.1,
+      "yaw_tol": 0.05,
+      "wait_s": 1.0,
+      "hold_s": 2.0,
+      "max_retries": 4,
+      "attempts": [
+        {
+          "attempt": 0,
+          "sent_wall": 1796566715.6060429,
+          "check_err_pos": 0.010950668727249578,
+          "check_err_yaw": 0.00015853804022825102,
+          "success": true,
+          "final_err_pos": 0.012186104817340263,
+          "final_err_yaw": 0.0009902944492896637
+        }
+      ],
+      "success": true,
+      "first_try_success": true,
+      "retries_used": 0
+    },
+    "streams": {
+      "model": {
+        "n": 3370,
+        "active_n": 1962,
+        "first_from_drive_s": -29.339306675,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1961,
+          "p50": 19.983344,
+          "p95": 21.306882,
+          "p99": 22.659073,
+          "max": 1590.657935
+        },
+        "active_hz": 48.07409905361455
+      },
+      "ekf": {
+        "n": 3369,
+        "active_n": 1962,
+        "first_from_drive_s": -29.321034868,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1961,
+          "p50": 20.000228,
+          "p95": 20.75263,
+          "p99": 22.272444,
+          "max": 1590.604857
+        },
+        "active_hz": 48.07455102246382
+      },
+      "gt_pose": {
+        "n": 6560,
+        "active_n": 3912,
+        "first_from_drive_s": -27.719728841,
+        "header_backwards": 0,
+        "duplicate_headers": 770,
+        "active_gap_ms": {
+          "n": 3911,
+          "p50": 10.020712,
+          "p95": 12.53656,
+          "p99": 15.234478,
+          "max": 1582.172336
+        },
+        "active_hz": 95.88277400508518
+      },
+      "gt_odom": {
+        "n": 6560,
+        "active_n": 3912,
+        "first_from_drive_s": -27.71942705,
+        "header_backwards": 0,
+        "duplicate_headers": 770,
+        "active_gap_ms": {
+          "n": 3911,
+          "p50": 10.003342,
+          "p95": 12.554843,
+          "p99": 15.327104,
+          "max": 1581.723733
+        },
+        "active_hz": 95.88060076914978
+      },
+      "imu": {
+        "n": 6559,
+        "active_n": 3912,
+        "first_from_drive_s": -27.718767549,
+        "header_backwards": 0,
+        "duplicate_headers": 771,
+        "active_gap_ms": {
+          "n": 3911,
+          "p50": 9.992154,
+          "p95": 12.819696,
+          "p99": 15.615125,
+          "max": 1582.080601
+        },
+        "active_hz": 95.8809657815627
+      },
+      "scan": {
+        "n": 6561,
+        "active_n": 3912,
+        "first_from_drive_s": -27.718374139,
+        "header_backwards": 0,
+        "duplicate_headers": 770,
+        "active_gap_ms": {
+          "n": 3911,
+          "p50": 9.991508,
+          "p95": 12.609136,
+          "p99": 15.164208,
+          "max": 1583.294403
+        },
+        "active_hz": 95.8831567394989
+      },
+      "noisy_imu": {
+        "n": 6558,
+        "active_n": 3912,
+        "first_from_drive_s": -27.717412345,
+        "header_backwards": 0,
+        "duplicate_headers": 771,
+        "active_gap_ms": {
+          "n": 3911,
+          "p50": 9.997889,
+          "p95": 13.025479,
+          "p99": 15.943346,
+          "max": 1581.78863
+        },
+        "active_hz": 95.88083134442647
+      },
+      "pf": {
+        "n": 3147,
+        "active_n": 1919,
+        "first_from_drive_s": -27.255867162,
+        "header_backwards": 2,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1918,
+          "p50": 20.293287,
+          "p95": 24.826996,
+          "p99": 28.330995,
+          "max": 1579.508037
+        },
+        "active_hz": 47.022441400926986
+      },
+      "control_pose": {
+        "n": 3256,
+        "active_n": 1962,
+        "first_from_drive_s": -27.096882704,
+        "header_backwards": 2,
+        "duplicate_headers": 237,
+        "active_gap_ms": {
+          "n": 1961,
+          "p50": 19.997756,
+          "p95": 21.839445,
+          "p99": 26.317303,
+          "max": 1584.334498
+        },
+        "active_hz": 48.074935232426796
+      },
+      "control_odom": {
+        "n": 3256,
+        "active_n": 1962,
+        "first_from_drive_s": -27.09631031,
+        "header_backwards": 2,
+        "duplicate_headers": 237,
+        "active_gap_ms": {
+          "n": 1961,
+          "p50": 19.9856,
+          "p95": 22.409869,
+          "p99": 25.865081,
+          "max": 1585.141645
+        },
+        "active_hz": 48.073534224417294
+      },
+      "raw": {
+        "n": 1483,
+        "active_n": 1482,
+        "first_from_drive_s": -0.018610731,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1481,
+          "p50": 26.451841,
+          "p95": 27.904449,
+          "p99": 29.286076,
+          "max": 1586.361407
+        },
+        "active_hz": 36.31524543752053
+      },
+      "drive": {
+        "n": 1543,
+        "active_n": 1543,
+        "first_from_drive_s": 0.0,
+        "header_backwards": 2,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1542,
+          "p50": 26.477751,
+          "p95": 30.867522,
+          "p99": 34.135928,
+          "max": 75.687591
+        },
+        "active_hz": 37.786374739136
+      },
+      "tracked": {
+        "n": 1518,
+        "active_n": 1518,
+        "first_from_drive_s": 1.313204826,
+        "header_backwards": 0,
+        "duplicate_headers": 123,
+        "active_gap_ms": {
+          "n": 1517,
+          "p50": 24.991269,
+          "p95": 26.586722,
+          "p99": 28.57305,
+          "max": 1594.321506
+        },
+        "active_hz": 38.411251996340916
+      }
+    },
+    "clock_steps": [
+      {
+        "from_start_s": -15.346237594,
+        "offset_delta_ms": -728.732152,
+        "ros_backward": true
+      },
+      {
+        "from_start_s": -13.61258436,
+        "offset_delta_ms": -1007.718295,
+        "ros_backward": false
+      },
+      {
+        "from_start_s": 14.651190277,
+        "offset_delta_ms": -626.669123,
+        "ros_backward": true
+      },
+      {
+        "from_start_s": 15.026336006,
+        "offset_delta_ms": -943.35792,
+        "ros_backward": true
+      }
+    ],
+    "stop_samples": 41,
+    "stop_episodes": [
+      {
+        "first_index": 574,
+        "samples": 41,
+        "resumed": true,
+        "callback_ms": 0.26174803,
+        "state_x": "nan",
+        "from_start_s": 15.169684396,
+        "recorder_pose_age_ms": 526.931192,
+        "nearest_clock_step_s": 0.14334838999999988
+      }
+    ],
+    "trace_matched": 1543,
+    "trace_rows": 1543,
+    "first_drive_trace_to_recorder_s": -2.574920654296875e-05,
+    "imu_pairs": {
+      "method": "unique header timestamp in both streams, receipt distance <=100ms; duplicates excluded; recorder scheduling included",
+      "pairs": 5018,
+      "ambiguous_keys": 769,
+      "unpaired_raw_rows": 1541,
+      "unpaired_relay_rows": 1540,
+      "max_abs_wz_difference": 0.0,
+      "receipt_difference_ms": {
+        "n": 5018,
+        "p50": 0.721655,
+        "p95": 1.518868,
+        "p99": 2.089799,
+        "max": 51.760725
+      }
+    },
+    "graph": {
+      "samples": 13,
+      "single_drive": true,
+      "gt_free": true,
+      "ekf_relay_subscribed": true
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 1,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/b_noise/imu",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "last_commands": [
+      {
+        "t": "1796566767.3837",
+        "speed": "3.16352701",
+        "steer": "-0.04076996",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.45988242",
+        "y": "-16.99811626"
+      },
+      {
+        "t": "1796566767.4095",
+        "speed": "3.10143757",
+        "steer": "-0.04832685",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.42499338",
+        "y": "-17.05072799"
+      },
+      {
+        "t": "1796566767.4362",
+        "speed": "3.04929805",
+        "steer": "-0.05414274",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.38245483",
+        "y": "-17.12708620"
+      },
+      {
+        "t": "1796566767.4637",
+        "speed": "2.98736286",
+        "steer": "-0.07431868",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.32617925",
+        "y": "-17.21409034"
+      },
+      {
+        "t": "1796566767.4889",
+        "speed": "2.97874832",
+        "steer": "-0.08658116",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.30138710",
+        "y": "-17.26356415"
+      }
+    ],
+    "sha256": {
+      "p7-reproduced-zero-relay-repeat1-monitor/signals.csv": "7f1d1a4c32cdca532a4c9c7ed170ad1b4633d990dd4a2234d670a8d7331247be",
+      "p7-reproduced-zero-relay-repeat1/trace.csv": "494a4cc66358a465718c20bae366ce3bb4ff267ba196647d58736e7d19b80c33",
+      "p7-reproduced-zero-relay-repeat1/run.json": "df2de386ed3b0d6f0d6f062ecfcc1a8c3c297b0ab1f5ea0483326aa965424afd",
+      "p7-reproduced-zero-relay-repeat1-monitor/graph.json": "90855b68f589a7e931b5caa9363a00ae622dd751cf31285355baf00c8dce2832",
+      "p7-reproduced-zero-relay-repeat1-monitor/parameters.json": "d7dc72b7b02c87029240ae21a74a962af0ffe44c7c166dad9e4a349a249a4f53"
+    },
+    "relay": {
+      "settings": {
+        "gaussian_std": 0.0,
+        "constant_bias": 0.0,
+        "noise_seed": 1001,
+        "input_topic": "/vesc/sensors/imu/raw",
+        "output_topic": "/b_noise/imu",
+        "enabled": true,
+        "stats_path": "/evidence/p7-reproduced-zero-relay-repeat1-monitor/relay.json"
+      },
+      "received": 6582,
+      "published": 6582,
+      "delay_samples": 6582,
+      "delay_scope": "local callback entry through publish return; not DDS end-to-end",
+      "delay_ms": {
+        "p50": 0.295015,
+        "p95": 0.543717,
+        "p99": 0.710674,
+        "max": 1.954592
+      }
+    }
+  }
+]
