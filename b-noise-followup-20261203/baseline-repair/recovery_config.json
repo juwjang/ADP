@@ -1,0 +1,38 @@
+{
+  "scope": "local development only; not approved team PF defaults",
+  "map": "berlin",
+  "pose_source": "pf",
+  "obstacles": 0,
+  "speed_scale": 0.7,
+  "setting": "C",
+  "mppi": {
+    "samples": 1024,
+    "horizon": 30,
+    "gap_close": 0.05,
+    "bounds_margin": 0.08
+  },
+  "pf": {
+    "max_particles_before": 3000,
+    "max_particles": 1000,
+    "range_method": "rm",
+    "angle_step": 9,
+    "rangelib_variant": 2,
+    "motion_dispersion_x": 0.02,
+    "motion_dispersion_y": 0.01,
+    "motion_dispersion_theta": 0.1,
+    "seed": null
+  },
+  "initialization": {
+    "pose": [
+      0.465,
+      0.303,
+      -0.194
+    ],
+    "position_tolerance_m": 0.1,
+    "yaw_tolerance_rad": 0.05,
+    "wait_s": 1,
+    "hold_s": 2,
+    "max_retries": 4,
+    "GT_use": "pre-drive convergence check and offline measurement; no online control input"
+  }
+}

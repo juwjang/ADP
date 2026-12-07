@@ -69,3 +69,8 @@ trial_manifest.json의25개 ID와 순서는 고정했고 gate.json의 baseline=f
 ## 기준 실패 심층 조사 갱신 (2026-12-05)
 
 [BASELINE_FAILURE_ANALYSIS.md](BASELINE_FAILURE_ANALYSIS.md)에 A/PF 공개 자료 비교와 원시 bag·trace 분석을 추가했다. 충돌 전 PF/scan은14.95/78.40Hz, TF 폐기 경고는 최소10회였다. n_obs=1은 출발9.257초 뒤 처음 나타났으며 2개 관측은 충돌 전 구간에 없었다. 주요 소스/설치본4쌍은 일치하고 새 설치 오류는 확인되지 않았다. 환경 수정·추가 주행 없이 baseline=false 유지. A의25판과 중복 필요성에 대한 팀장 합의도 별도 게이트로 고정했다.
+
+
+## 후속 로컬 기준 주행 복구 (2026-12-06)
+
+[복구 결과 및 재현 자료](baseline-repair/README.md): PF1000/rm·전용 컨테이너 완전 재기동으로 seed1/1/2/3의4판 연속3랩 무충돌 및 별도 새 컨테이너 재현을 확인했다. zero relay는1/2판 성공이며 시계 역행·일시 정지·느린 랩은 잔여다. 과거 실패 기록과 공식 gate는 유지하며 공식 노이즈 시험 재개 승인을 의미하지 않는다.

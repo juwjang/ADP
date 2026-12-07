@@ -1,0 +1,3879 @@
+{
+  "summary_count": 30,
+  "counts": {
+    "collision": 22,
+    "laps_done": 7,
+    "setup_error": 1
+  },
+  "warning": "Heterogeneous diagnostics, not an estimate of baseline success probability. Additional pre-start failures and invalid baseline attempts are documented.",
+  "attempts": [
+    {
+      "id": "p0-original-01",
+      "reason": "collision",
+      "laps_completed": 1,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 13.293,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 15.472,
+          "lap": 1,
+          "kind": "wall",
+          "x": 4.339,
+          "y": -16.907
+        }
+      ],
+      "relay": false,
+      "hypothesis": "original_reproducibility",
+      "rates": {
+        "model": 49.69949285071039,
+        "ekf": 49.45071093508467,
+        "scan": 80.25388898919512,
+        "gt_odom": 80.30389141224136,
+        "gt_pose": 80.35389383528758,
+        "imu": 80.2038865661489,
+        "pf": 21.390553427396767,
+        "control_pose": 21.340458454498883,
+        "control_odom": 21.340458454498883,
+        "drive": 39.18585338135003,
+        "raw": 32.395999210880284,
+        "tracked": 32.0342717840073
+      },
+      "callback_ms": {
+        "n": 786,
+        "p50": 13.324889005,
+        "p95": 34.15056999,
+        "max": 73.74266704,
+        "p99": 45.20565821249998
+      },
+      "tf_drop_warning_count": 15,
+      "sequence": 1,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/vesc/sensors/imu/raw",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": false,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 3000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p0-original-02",
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 0.0,
+          "lap": 0,
+          "kind": "wall",
+          "x": 4.508,
+          "y": -2.584
+        }
+      ],
+      "relay": false,
+      "hypothesis": "original_reproducibility_second",
+      "rates": {
+        "model": 49.99850712736272,
+        "ekf": 49.99850712736272,
+        "gt_pose": 89.00797817207646,
+        "imu": 89.00797817207646,
+        "scan": 89.00797817207646,
+        "gt_odom": 89.00797817207646,
+        "pf": 21.933702961609104,
+        "control_pose": 21.37841934232786,
+        "control_odom": 21.37841934232786,
+        "drive": 35.7566671126593,
+        "raw": 33.50674182183417,
+        "tracked": 17.964693152404557
+      },
+      "callback_ms": {
+        "n": 133,
+        "p50": 14.56469804,
+        "p95": 28.774306608,
+        "max": 335.43536195,
+        "p99": 32.7919368364
+      },
+      "tf_drop_warning_count": 2,
+      "sequence": 2,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": null
+    },
+    {
+      "id": "p2-p1000-rm-01",
+      "reason": "laps_done",
+      "laps_completed": 3,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 12.492,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 11.58,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 11.701,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "collision_events": [],
+      "relay": false,
+      "hypothesis": "particles_only_reduce_compute",
+      "rates": {
+        "model": 49.74197134097805,
+        "ekf": 49.14796026058215,
+        "scan": 80.5358456106915,
+        "gt_pose": 80.56165838172056,
+        "gt_odom": 80.56165838172056,
+        "imu": 80.5358456106915,
+        "pf": 49.02152852179139,
+        "control_pose": 47.782437753468066,
+        "control_odom": 47.75662336246133,
+        "drive": 39.22076875767502,
+        "raw": 38.29755735419856,
+        "tracked": 35.44677626832578
+      },
+      "callback_ms": {
+        "n": 1529,
+        "p50": 12.11469003,
+        "p95": 15.785961610000001,
+        "max": 324.20952996,
+        "p99": 18.2898347412
+      },
+      "tf_drop_warning_count": 2,
+      "sequence": 3,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "error": "request timeout"
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p2-p1000-rm-02",
+      "reason": "collision",
+      "laps_completed": 3,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 11.672,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 11.675,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 15.831,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 39.407,
+          "lap": 3,
+          "kind": "wall",
+          "x": 6.161,
+          "y": -11.98
+        }
+      ],
+      "relay": false,
+      "hypothesis": "seed1_repeat_particle_only_repair",
+      "rates": {
+        "model": 50.00044816072571,
+        "ekf": 49.974391292410104,
+        "scan": 81.58802556302312,
+        "gt_pose": 81.56501709557728,
+        "gt_odom": 81.56501709557728,
+        "imu": 81.56501709557728,
+        "pf": 48.868426535648744,
+        "control_pose": 46.751715028454925,
+        "control_odom": 46.751715028454925,
+        "tracked": 38.82679434675756,
+        "raw": 38.895881169438624,
+        "drive": 39.62193137974371
+      },
+      "callback_ms": {
+        "n": 1725,
+        "p50": 13.720783,
+        "p95": 22.253506824,
+        "max": 54.09147899,
+        "p99": 27.1822253204
+      },
+      "tf_drop_warning_count": 1,
+      "sequence": 4,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/vesc/sensors/imu/raw",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": false,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p2-p1000-glt-01",
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 0.0,
+          "lap": 0,
+          "kind": "wall",
+          "x": 8.863,
+          "y": -7.544
+        }
+      ],
+      "relay": false,
+      "hypothesis": "range_method_only_after_particle_reduction",
+      "rates": {
+        "model": 49.99879489060607,
+        "ekf": 47.029539697743004,
+        "scan": 79.94587226479536,
+        "gt_pose": 79.94587226479536,
+        "gt_odom": 79.94587226479536,
+        "imu": 79.75732067926518,
+        "pf": 46.97989828790716,
+        "control_pose": 46.41387541696852,
+        "control_odom": 46.41387541696852,
+        "drive": 38.40566719655395,
+        "raw": 35.983119317860165,
+        "tracked": 35.24209706494452
+      },
+      "callback_ms": {
+        "n": 205,
+        "p50": 14.45742097,
+        "p95": 19.814489385999998,
+        "max": 79.43560201,
+        "p99": 47.38580963880018
+      },
+      "tf_drop_warning_count": 0,
+      "sequence": 5,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/vesc/sensors/imu/raw",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": false,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "glt",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p3-clock-p1000-rm-01",
+      "reason": "setup_error",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "collision_events": [],
+      "relay": false,
+      "hypothesis": "process_local_clock_continuity_vs_failed_p1000_rm",
+      "rates": {},
+      "callback_ms": null,
+      "tf_drop_warning_count": null,
+      "sequence": 6,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": false,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": null
+    },
+    {
+      "id": "p3-rosclock-p1000-rm-01",
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 0.0,
+          "lap": 0,
+          "kind": "wall",
+          "x": 4.401,
+          "y": 0.815
+        }
+      ],
+      "relay": false,
+      "hypothesis": "ROS_sim_clock_only_avoid_host_clock_steps",
+      "rates": {
+        "model": 49.59029485567345,
+        "ekf": 48.83346799499218,
+        "scan": 20.631331998549523,
+        "gt_pose": 20.631331998549523,
+        "gt_odom": 20.631331998549523,
+        "imu": 20.631331998549523,
+        "pf": 45.460510760882265,
+        "control_pose": 43.77361669321064,
+        "control_odom": 43.77361669321064,
+        "drive": 37.49205676321209,
+        "raw": 9.060985027933254,
+        "tracked": 9.155374659453884
+      },
+      "callback_ms": {
+        "n": 486,
+        "p50": 12.147867035,
+        "p95": 26.3116124825,
+        "max": 83.75008404,
+        "p99": 47.00145780299997
+      },
+      "tf_drop_warning_count": 1,
+      "sequence": 7,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": false,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/vesc/sensors/imu/raw",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": true,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "error": "request timeout"
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p3-rosclock-p1000-rm-02",
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 1,
+        "wall": 0,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 0.0,
+          "lap": 0,
+          "kind": "obstacle",
+          "x": 6.659,
+          "y": -8.272
+        }
+      ],
+      "relay": false,
+      "hypothesis": "retry_after_host_suspend_during_prior_run",
+      "rates": {
+        "model": 49.767084949690194,
+        "ekf": 48.45742481943519,
+        "scan": 62.484537926531054,
+        "gt_odom": 62.484537926531054,
+        "gt_pose": 62.484537926531054,
+        "imu": 62.04910560648554,
+        "pf": 40.495205764232665,
+        "control_pose": 37.882611843959594,
+        "control_odom": 37.882611843959594,
+        "drive": 32.8751401634362,
+        "tracked": 33.74149258546095,
+        "raw": 33.405957702538444
+      },
+      "callback_ms": {
+        "n": 153,
+        "p50": 21.622086,
+        "p95": 53.94893999800001,
+        "max": 96.772319,
+        "p99": 84.71588541479987
+      },
+      "tf_drop_warning_count": 1,
+      "sequence": 8,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": false,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "error": "service unavailable"
+        },
+        "ekf_filter_node": {
+          "error": "service unavailable"
+        },
+        "speed_estimator": {
+          "error": "service unavailable"
+        },
+        "particle_filter": {
+          "error": "request timeout"
+        },
+        "detect": {
+          "error": "service unavailable"
+        },
+        "frenet_odom_republisher": {
+          "error": "request timeout"
+        },
+        "speed_scaler": {
+          "error": "service unavailable"
+        }
+      }
+    },
+    {
+      "id": "p3-rosclock-yaml-01",
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 3.908,
+          "lap": 0,
+          "kind": "wall",
+          "x": 1.315,
+          "y": -15.984
+        }
+      ],
+      "relay": false,
+      "hypothesis": "clock_continuity_with_preserved_launch_overrides",
+      "rates": {
+        "model": 49.99499989319582,
+        "ekf": 49.060513913883746,
+        "scan": 77.13273850660215,
+        "gt_pose": 77.13273850660215,
+        "gt_odom": 77.13273850660215,
+        "imu": 76.53940974885906,
+        "pf": 43.36736533822355,
+        "control_pose": 39.287102470379935,
+        "control_odom": 39.287102470379935,
+        "drive": 36.46532794811991,
+        "raw": 38.43710807247531,
+        "tracked": 36.69197310350128
+      },
+      "callback_ms": {
+        "n": 315,
+        "p50": 21.44665102,
+        "p95": 38.59036720500001,
+        "max": 76.382506,
+        "p99": 45.20511500720001
+      },
+      "tf_drop_warning_count": 2,
+      "sequence": 9,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": false,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "error": "request timeout"
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "error": "service unavailable"
+        },
+        "frenet_odom_republisher": {
+          "error": "request timeout"
+        },
+        "speed_scaler": {
+          "error": "request timeout"
+        }
+      }
+    },
+    {
+      "id": "p3-rosclock-lastparam-01",
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 3.663,
+          "lap": 0,
+          "kind": "wall",
+          "x": 2.642,
+          "y": -16.031
+        }
+      ],
+      "relay": false,
+      "hypothesis": "steady_ROS_time_with_strict_zero_obstacle_preflight",
+      "rates": {
+        "model": 49.985240150500964,
+        "ekf": 49.90218358470304,
+        "scan": 78.3824784135592,
+        "gt_pose": 78.3824784135592,
+        "gt_odom": 78.3824784135592,
+        "imu": 78.14132968584657,
+        "pf": 44.33450887687583,
+        "control_pose": 41.00367789907946,
+        "control_odom": 41.00367789907946,
+        "drive": 36.064859552691736,
+        "raw": 38.977314489748245,
+        "tracked": 37.532467045940386
+      },
+      "callback_ms": {
+        "n": 340,
+        "p50": 17.71791649,
+        "p95": 39.197173761,
+        "max": 50.10428402,
+        "p99": 48.2459067295
+      },
+      "tf_drop_warning_count": 0,
+      "sequence": 10,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/vesc/sensors/imu/raw",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": true,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p3-scan-sync-01",
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 0.0,
+          "lap": 0,
+          "kind": "wall",
+          "x": 5.704,
+          "y": -4.07
+        }
+      ],
+      "relay": false,
+      "hypothesis": "scan_aligned_odom_unique_update_consistent_state_timestamp",
+      "rates": {
+        "model": 47.6409737548907,
+        "ekf": 43.93504861116594,
+        "scan": 34.87870852778843,
+        "gt_pose": 34.66340785786381,
+        "gt_odom": 34.66340785786381,
+        "imu": 33.80220517816533,
+        "pf": 10.821490800258067,
+        "control_pose": 10.821490800258067,
+        "control_odom": 10.821490800258067,
+        "drive": 31.176738270790175
+      },
+      "callback_ms": {
+        "n": 147,
+        "p50": 25.15794802,
+        "p95": 61.252474604999996,
+        "max": 79.072906,
+        "p99": 73.94919679079999
+      },
+      "tf_drop_warning_count": 6,
+      "sequence": 11,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": null
+    },
+    {
+      "id": "p3-rcutils-p1000-rm-01",
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 3.309,
+          "lap": 0,
+          "kind": "wall",
+          "x": 4.508,
+          "y": -17.654
+        }
+      ],
+      "relay": false,
+      "hypothesis": "ROS_clock_continuity_without_DDS_or_simtime_changes",
+      "rates": {
+        "ekf": 50.00591508776047,
+        "model": 49.999387352124366,
+        "scan": 77.98675296832756,
+        "gt_pose": 77.98675296832756,
+        "gt_odom": 77.98675296832756,
+        "imu": 77.98675296832756,
+        "pf": 49.545112928470424,
+        "control_pose": 48.08459939543162,
+        "control_odom": 48.08459939543162,
+        "drive": 39.01838760537055,
+        "tracked": 36.06759077442672,
+        "raw": 37.88089880628041
+      },
+      "callback_ms": {
+        "n": 349,
+        "p50": 13.392377,
+        "p95": 23.712794201999994,
+        "max": 33.80576102,
+        "p99": 27.52417460519997
+      },
+      "tf_drop_warning_count": 1,
+      "sequence": 12,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/vesc/sensors/imu/raw",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": false,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p3-rcutils-queued-sync-01",
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 3.928,
+          "lap": 0,
+          "kind": "wall",
+          "x": 0.663,
+          "y": -13.498
+        }
+      ],
+      "relay": false,
+      "hypothesis": "bounded_scan_buffer_waits_for_EKF_right_bracket",
+      "rates": {
+        "model": 50.00075805193391,
+        "ekf": 50.025133726520544,
+        "scan": 84.66456496973737,
+        "gt_pose": 84.66456496973737,
+        "gt_odom": 84.66456496973737,
+        "imu": 84.55046178244662,
+        "pf": 16.1511894810574,
+        "control_pose": 15.262244735254395,
+        "control_odom": 15.262244735254395,
+        "drive": 39.04945807930129,
+        "tracked": 2.6275389508516858,
+        "raw": 2.6275389508516858
+      },
+      "callback_ms": {
+        "n": 344,
+        "p50": 10.65465101,
+        "p95": 15.216699798499988,
+        "max": 21.04392601,
+        "p99": 18.2116658599
+      },
+      "tf_drop_warning_count": 9,
+      "sequence": 13,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/vesc/sensors/imu/raw",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": false,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p3-sync-profile-01",
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 4.688,
+          "lap": 0,
+          "kind": "wall",
+          "x": 0.613,
+          "y": -9.463
+        }
+      ],
+      "relay": false,
+      "hypothesis": "measure_callback_and_MCL_bottleneck",
+      "rates": {
+        "model": 49.99949770044881,
+        "ekf": 49.99949770044881,
+        "scan": 76.76362852383751,
+        "gt_pose": 76.76362852383751,
+        "gt_odom": 76.76362852383751,
+        "imu": 76.65024059396478,
+        "pf": 28.269537166728824,
+        "control_pose": 27.361278944504605,
+        "control_odom": 27.361278944504605,
+        "raw": 16.902852019314405,
+        "tracked": 16.902852019314405,
+        "drive": 38.84324277563492
+      },
+      "callback_ms": {
+        "n": 344,
+        "p50": 10.6895715,
+        "p95": 15.50816086299999,
+        "max": 22.46303897,
+        "p99": 18.101910642799997
+      },
+      "tf_drop_warning_count": 6,
+      "sequence": 14,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": null
+    },
+    {
+      "id": "p4-no-pf-feedback-01",
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 2.523,
+          "lap": 0,
+          "kind": "wall",
+          "x": 4.531,
+          "y": -17.566
+        }
+      ],
+      "relay": false,
+      "hypothesis": "remove_PF_speed_positive_feedback",
+      "rates": {
+        "ekf": 50.000469667913556,
+        "model": 50.00003361774556,
+        "scan": 87.61144242696358,
+        "gt_pose": 87.61144242696358,
+        "gt_odom": 87.61144242696358,
+        "imu": 87.46394841614378,
+        "pf": 45.614883630206414,
+        "control_pose": 44.437725342975284,
+        "control_odom": 44.437725342975284,
+        "drive": 38.975456124537374,
+        "raw": 38.928206146758164,
+        "tracked": 33.22820730606382
+      },
+      "callback_ms": {
+        "n": 266,
+        "p50": 15.23184101,
+        "p95": 23.252165482499997,
+        "max": 34.23883702,
+        "p99": 30.117135166
+      },
+      "tf_drop_warning_count": 0,
+      "sequence": 15,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/vesc/sensors/imu/raw",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": false,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 0.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p4-velocity-variance-01",
+      "reason": "collision",
+      "laps_completed": 1,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 15.201,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 17.63,
+          "lap": 1,
+          "kind": "wall",
+          "x": 4.483,
+          "y": -17.906
+        }
+      ],
+      "relay": false,
+      "hypothesis": "reduce_EKF_velocity_measurement_lag_from_model",
+      "rates": {
+        "model": 50.00004664625464,
+        "ekf": 50.00004664625464,
+        "scan": 84.18147427314697,
+        "gt_pose": 84.18147427314697,
+        "gt_odom": 84.18147427314697,
+        "imu": 84.00736574310945,
+        "pf": 48.061246221407416,
+        "control_pose": 45.7974918703991,
+        "control_odom": 45.7974918703991,
+        "drive": 38.31838123081959,
+        "raw": 38.92998629735209,
+        "tracked": 38.74299003725065
+      },
+      "callback_ms": {
+        "n": 883,
+        "p50": 13.89649801,
+        "p95": 24.747946728999995,
+        "max": 340.421848,
+        "p99": 29.70995811179999
+      },
+      "tf_drop_warning_count": 1,
+      "sequence": 16,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/vesc/sensors/imu/raw",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": false,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 0.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p2-dispersion-x008-01",
+      "reason": "collision",
+      "laps_completed": 1,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 13.689,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 15.79,
+          "lap": 1,
+          "kind": "wall",
+          "x": 4.407,
+          "y": -18.022
+        }
+      ],
+      "relay": false,
+      "hypothesis": "longitudinal_particle_support_for_acceleration_lag",
+      "rates": {
+        "model": 49.998022465483366,
+        "ekf": 50.01265427188676,
+        "gt_pose": 82.07324199478099,
+        "gt_odom": 82.07324199478099,
+        "scan": 82.07324199478099,
+        "imu": 82.02029151607466,
+        "pf": 49.30427389580682,
+        "control_pose": 47.71722645280875,
+        "control_odom": 47.71722645280875,
+        "drive": 38.28426127013395,
+        "tracked": 32.92381528599742,
+        "raw": 38.27784683274194
+      },
+      "callback_ms": {
+        "n": 755,
+        "p50": 12.35263003,
+        "p95": 21.605946605,
+        "max": 28.75760803,
+        "p99": 24.19699187
+      },
+      "tf_drop_warning_count": 0,
+      "sequence": 17,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/vesc/sensors/imu/raw",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": false,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.08,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p2-dispersion-xy008-01",
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 2.131,
+          "lap": 0,
+          "kind": "wall",
+          "x": 4.383,
+          "y": -18.055
+        }
+      ],
+      "relay": false,
+      "hypothesis": "map_Y_particle_support_after_X_only_initial_improvement",
+      "rates": {
+        "model": 47.750275323595176,
+        "ekf": 47.44995912659143,
+        "scan": 73.79840137572924,
+        "gt_pose": 73.49901638029017,
+        "gt_odom": 73.49901638029017,
+        "imu": 73.34932388257064,
+        "pf": 45.56466658638186,
+        "control_pose": 44.2157126413903,
+        "control_odom": 44.2157126413903,
+        "drive": 37.21641880052202,
+        "raw": 35.99071099198444,
+        "tracked": 35.78350442499994
+      },
+      "callback_ms": {
+        "n": 258,
+        "p50": 12.934678004999999,
+        "p95": 20.43598939,
+        "max": 24.95187905,
+        "p99": 23.209335259900005
+      },
+      "tf_drop_warning_count": 1,
+      "sequence": 18,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/vesc/sensors/imu/raw",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": false,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.08,
+          "motion_dispersion_y": 0.08,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p3-laser-motion-only-01",
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 4.359,
+          "lap": 0,
+          "kind": "wall",
+          "x": 0.517,
+          "y": -12.527
+        }
+      ],
+      "relay": false,
+      "hypothesis": "laser_reference_point_motion_without_scan_sync",
+      "rates": {
+        "model": 49.9984665519754,
+        "ekf": 49.99825270674963,
+        "scan": 84.02484135439869,
+        "gt_pose": 84.02484135439869,
+        "gt_odom": 84.02484135439869,
+        "imu": 84.14057805047912,
+        "pf": 49.880225003685254,
+        "control_pose": 48.14021715471949,
+        "control_odom": 48.14021715471949,
+        "raw": 38.72117720988399,
+        "drive": 38.591985794906634,
+        "tracked": 38.73196275463104
+      },
+      "callback_ms": {
+        "n": 335,
+        "p50": 11.97258104,
+        "p95": 21.92720343300001,
+        "max": 44.16258197,
+        "p99": 30.658834916200107
+      },
+      "tf_drop_warning_count": 0,
+      "sequence": 19,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/vesc/sensors/imu/raw",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": false,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p2-dispersion-theta002-01",
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 2.32,
+          "lap": 0,
+          "kind": "wall",
+          "x": 4.516,
+          "y": -17.837
+        }
+      ],
+      "relay": false,
+      "hypothesis": "angular_proposal_width_vs_measured_odom_increment_error",
+      "rates": {
+        "model": 50.0004876670478,
+        "ekf": 49.987465779077766,
+        "scan": 80.78657579133704,
+        "gt_pose": 80.78657579133704,
+        "gt_odom": 80.78657579133704,
+        "imu": 80.64752832870136,
+        "pf": 47.536292622443476,
+        "control_pose": 45.58465597518774,
+        "control_odom": 45.58465597518774,
+        "drive": 38.4509090100361,
+        "raw": 38.45770422992219,
+        "tracked": 38.19021902372342
+      },
+      "callback_ms": {
+        "n": 279,
+        "p50": 17.43811305,
+        "p95": 26.109311849999997,
+        "max": 32.91329596,
+        "p99": 30.15221998659998
+      },
+      "tf_drop_warning_count": 0,
+      "sequence": 20,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/vesc/sensors/imu/raw",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": false,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.02
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p2-log-weights-01",
+      "reason": "collision",
+      "laps_completed": 1,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 12.62,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 14.74,
+          "lap": 1,
+          "kind": "wall",
+          "x": 4.421,
+          "y": -18.007
+        }
+      ],
+      "relay": false,
+      "hypothesis": "prevent_sensor_likelihood_product_underflow",
+      "rates": {
+        "model": 50.00071736595677,
+        "ekf": 50.00174561273371,
+        "scan": 81.94582937341266,
+        "gt_pose": 81.94582937341266,
+        "gt_odom": 81.94582937341266,
+        "imu": 81.83842985916179,
+        "pf": 47.91825701854524,
+        "control_pose": 46.0917763698563,
+        "control_odom": 46.0917763698563,
+        "drive": 37.743103270735745,
+        "raw": 37.81485018349227,
+        "tracked": 37.74190613385842
+      },
+      "callback_ms": {
+        "n": 706,
+        "p50": 12.11226752,
+        "p95": 19.0500817575,
+        "max": 333.96535995,
+        "p99": 23.4100352005
+      },
+      "tf_drop_warning_count": 0,
+      "sequence": 21,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": null
+    },
+    {
+      "id": "p2-log-weights-p2000-01",
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 0.928,
+          "lap": 0,
+          "kind": "wall",
+          "x": 6.073,
+          "y": -14.459
+        }
+      ],
+      "relay": false,
+      "hypothesis": "particle_support_vs_compute_cost_with_stable_likelihood",
+      "rates": {
+        "model": 49.9997344475035,
+        "ekf": 50.00676083254136,
+        "scan": 88.68613116974058,
+        "gt_odom": 88.53581569318169,
+        "gt_pose": 88.53581569318169,
+        "imu": 88.3855002166228,
+        "pf": 12.10223250385381,
+        "control_pose": 11.799676691257464,
+        "control_odom": 11.799676691257464,
+        "drive": 38.242034398710146
+      },
+      "callback_ms": {
+        "n": 257,
+        "p50": 13.81840499,
+        "p95": 19.116714831999996,
+        "max": 53.67299798,
+        "p99": 26.438375873199995
+      },
+      "tf_drop_warning_count": 7,
+      "sequence": 22,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": null
+    },
+    {
+      "id": "p1-clean-native-p1000-01",
+      "reason": "laps_done",
+      "laps_completed": 3,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 11.969,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 12.91,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 11.608,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "collision_events": [],
+      "relay": false,
+      "hypothesis": "full_process_restart_native_clock_reference",
+      "rates": {
+        "model": 50.00012945323703,
+        "ekf": 49.99741550359114,
+        "scan": 83.91223679374053,
+        "gt_pose": 83.91223679374053,
+        "gt_odom": 83.91223679374053,
+        "imu": 83.88710584531474,
+        "pf": 48.74633185631695,
+        "control_pose": 47.69099889860287,
+        "control_odom": 47.69099889860287,
+        "drive": 39.24776561176539,
+        "raw": 38.32383787296069,
+        "tracked": 38.11697590279843
+      },
+      "callback_ms": {
+        "n": 1564,
+        "p50": 12.634493464999998,
+        "p95": 16.191415189999997,
+        "max": 348.31355099,
+        "p99": 18.23424609739996
+      },
+      "tf_drop_warning_count": 0,
+      "sequence": 23,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/vesc/sensors/imu/raw",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": false,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p1-clean-native-p1000-repeat1",
+      "reason": "laps_done",
+      "laps_completed": 3,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 11.599,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 12.869,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 11.61,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "collision_events": [],
+      "relay": false,
+      "hypothesis": "independent_restart_repeat_seed1",
+      "rates": {
+        "model": 49.999783846000334,
+        "ekf": 49.97451866972646,
+        "gt_pose": 80.27057118561467,
+        "gt_odom": 80.27057118561467,
+        "scan": 80.27057118561467,
+        "imu": 80.24530503163744,
+        "pf": 49.39350679202376,
+        "control_pose": 47.29649346018848,
+        "control_odom": 47.29649346018848,
+        "drive": 39.522185667287204,
+        "raw": 38.19254342399238,
+        "tracked": 37.177220137237875
+      },
+      "callback_ms": {
+        "n": 1566,
+        "p50": 12.51928299,
+        "p95": 16.239980265,
+        "max": 36.45099001,
+        "p99": 18.623989973999972
+      },
+      "tf_drop_warning_count": 0,
+      "sequence": 24,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/vesc/sensors/imu/raw",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": false,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p1-clean-native-p1000-seed2",
+      "reason": "laps_done",
+      "laps_completed": 3,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 11.618,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 11.54,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 13.014,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "collision_events": [],
+      "relay": false,
+      "hypothesis": "independent_restart_seed2_validation",
+      "rates": {
+        "model": 50.00007895973888,
+        "ekf": 49.72232219339572,
+        "scan": 84.06441062170866,
+        "gt_pose": 84.0391736326298,
+        "gt_odom": 84.0391736326298,
+        "imu": 84.0391736326298,
+        "pf": 49.30014060309336,
+        "control_pose": 48.16477400783277,
+        "control_odom": 48.16477400783277,
+        "raw": 38.21639605003216,
+        "drive": 40.13370559579455,
+        "tracked": 37.980502891698926
+      },
+      "callback_ms": {
+        "n": 1618,
+        "p50": 11.88332998,
+        "p95": 15.701415918999999,
+        "max": 39.72985898,
+        "p99": 18.331662748299998
+      },
+      "tf_drop_warning_count": 0,
+      "sequence": 25,
+      "mppi_seed": 2,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 2,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 2,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/vesc/sensors/imu/raw",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": false,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p1-clean-native-p1000-seed3",
+      "reason": "laps_done",
+      "laps_completed": 3,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 11.628,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 13.055,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 11.642,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "collision_events": [],
+      "relay": false,
+      "hypothesis": "independent_restart_seed3_validation",
+      "rates": {
+        "model": 49.999556861332245,
+        "ekf": 49.999556861332245,
+        "scan": 83.74747931205287,
+        "gt_pose": 83.74747931205287,
+        "gt_odom": 83.72220086976128,
+        "imu": 83.69692242746969,
+        "pf": 49.70855135927964,
+        "control_pose": 48.89945998415403,
+        "control_odom": 48.89945998415403,
+        "raw": 38.24020918372208,
+        "tracked": 38.209814130770155,
+        "drive": 39.49839821354398
+      },
+      "callback_ms": {
+        "n": 1564,
+        "p50": 11.345289529999999,
+        "p95": 14.935095539999997,
+        "max": 27.61524305,
+        "p99": 17.136363222599982
+      },
+      "tf_drop_warning_count": 0,
+      "sequence": 26,
+      "mppi_seed": 3,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 3,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 3,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/vesc/sensors/imu/raw",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": false,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p7-reproduced-zero-relay-01",
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 2.56,
+          "lap": 0,
+          "kind": "wall",
+          "x": 4.49,
+          "y": -17.367
+        }
+      ],
+      "relay": true,
+      "hypothesis": "saved_candidate_reproduction",
+      "rates": {
+        "model": 50.00078755059994,
+        "ekf": 50.02882589915744,
+        "scan": 84.35275807318236,
+        "gt_pose": 84.35275807318236,
+        "gt_odom": 84.35275807318236,
+        "imu": 84.03623740499032,
+        "noisy_imu": 84.03623740499032,
+        "pf": 48.113085962144844,
+        "control_pose": 46.048828148587475,
+        "control_odom": 46.048828148587475,
+        "raw": 37.592734242469476,
+        "drive": 37.89071915555171,
+        "tracked": 37.59391798010493
+      },
+      "callback_ms": {
+        "n": 242,
+        "p50": 15.68974351,
+        "p95": 22.244760238499996,
+        "max": 31.80336999,
+        "p99": 30.679712794100006
+      },
+      "tf_drop_warning_count": 0,
+      "sequence": 27,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": true
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/b_noise/imu",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": false,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p7-reproduced-no-relay-01",
+      "reason": "laps_done",
+      "laps_completed": 3,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 13.315,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 11.678,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 13.319,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "collision_events": [],
+      "relay": false,
+      "hypothesis": "saved_candidate_reproduction",
+      "rates": {
+        "model": 49.999655487526994,
+        "ekf": 49.999655487526994,
+        "scan": 83.65766880410534,
+        "gt_pose": 83.65766880410534,
+        "gt_odom": 83.65766880410534,
+        "imu": 83.68267857056397,
+        "pf": 48.85254162341029,
+        "control_pose": 47.40172369501408,
+        "control_odom": 47.40172369501408,
+        "drive": 40.31724617323264,
+        "raw": 37.495118407756486,
+        "tracked": 35.008156418258906
+      },
+      "callback_ms": {
+        "n": 1615,
+        "p50": 12.55030703,
+        "p95": 16.644071209,
+        "max": 345.53588298,
+        "p99": 19.52636108699999
+      },
+      "tf_drop_warning_count": 0,
+      "sequence": 28,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/vesc/sensors/imu/raw",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": false,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p7-reproduced-zero-relay-repeat1",
+      "reason": "laps_done",
+      "laps_completed": 3,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 11.579,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 13.229,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 11.61,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "collision_events": [],
+      "relay": true,
+      "hypothesis": "saved_candidate_reproduction",
+      "rates": {
+        "model": 49.99955468037034,
+        "ekf": 50.01337694019443,
+        "gt_pose": 80.44965220349319,
+        "gt_odom": 80.44965220349319,
+        "imu": 80.42416118568472,
+        "scan": 80.44965220349319,
+        "noisy_imu": 80.42416118568472,
+        "pf": 48.905346963073534,
+        "control_pose": 47.324465048730175,
+        "control_odom": 47.324465048730175,
+        "raw": 37.773745026715766,
+        "drive": 39.29896582180064,
+        "tracked": 36.08668000056313
+      },
+      "callback_ms": {
+        "n": 1543,
+        "p50": 12.76268502,
+        "p95": 16.782061298,
+        "max": 24.42396403,
+        "p99": 19.229548297999997
+      },
+      "tf_drop_warning_count": 0,
+      "sequence": 29,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": true
+      },
+      "actual_parameters": {
+        "mppi_racer": {
+          "samples": 1024,
+          "horizon": 30,
+          "dt": 0.05,
+          "seed": 1,
+          "gap_close": 0.05,
+          "bounds_margin": 0.08,
+          "model_st_substeps": 2,
+          "steer_lpf_alpha": 0.5,
+          "speed_profile_mode": 0,
+          "grp_merge": 1,
+          "grp_ramp_k": 1,
+          "grp_cl_w": 300.0,
+          "grp_cl_thr": 0.2,
+          "raw_obstacles": 1,
+          "shield_stuck_escape": 1
+        },
+        "ekf_filter_node": {
+          "imu0": "/b_noise/imu",
+          "imu0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "odom0": "/estimated_speed/odom",
+          "odom0_config": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "frequency": 50.0,
+          "use_sim_time": false,
+          "publish_tf": false
+        },
+        "speed_estimator": {
+          "pf_gain": 3.0,
+          "pf_topic": "/pf/viz/inferred_pose",
+          "drive_topic": "/drive",
+          "output_topic": "/estimated_speed/odom",
+          "time_constant": 0.12,
+          "speed_gain": 0.97
+        },
+        "particle_filter": {
+          "odometry_topic": "/early_fusion/odom",
+          "scan_topic": "/scan",
+          "max_particles": 1000,
+          "range_method": "rm",
+          "rangelib_variant": 2,
+          "motion_dispersion_x": 0.02,
+          "motion_dispersion_y": 0.01,
+          "motion_dispersion_theta": 0.1
+        },
+        "detect": {
+          "tf_source": "pf",
+          "pf_frame": "laser",
+          "scan_frame": "car_state/laser",
+          "max_tf_age": 0.1,
+          "pf_lead_s": 0.04,
+          "laser_offset_x": 0.27,
+          "odom_topic": "/early_fusion/odom"
+        },
+        "frenet_odom_republisher": {},
+        "speed_scaler": {
+          "global_limit": 0.7
+        }
+      }
+    },
+    {
+      "id": "p7-clean-ablation-p3000-01",
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "collision_events": [
+        {
+          "t": 0.0,
+          "lap": 0,
+          "kind": "wall",
+          "x": 5.367,
+          "y": -3.432
+        }
+      ],
+      "relay": false,
+      "hypothesis": "restore_original_particle_count_only_after_candidate_validation",
+      "rates": {
+        "model": 49.77111943157171,
+        "ekf": 47.771386954410346,
+        "scan": 45.325378252377426,
+        "gt_pose": 45.10210052699625,
+        "gt_odom": 45.10210052699625,
+        "imu": 42.869323273184555,
+        "pf": 11.152995779612354,
+        "control_pose": 10.929935864020107,
+        "control_odom": 10.929935864020107,
+        "drive": 29.014506095961014,
+        "raw": 6.107481639324688,
+        "tracked": 3.6277027771162804
+      },
+      "callback_ms": {
+        "n": 133,
+        "p50": 28.612272,
+        "p95": 57.193348021999974,
+        "max": 140.79780603,
+        "p99": 133.76409386000006
+      },
+      "tf_drop_warning_count": 5,
+      "sequence": 30,
+      "mppi_seed": 1,
+      "pf_seed": null,
+      "pf_seed_status": "not fixed or recorded",
+      "baseline_eligible": true,
+      "requested_conditions": {
+        "obstacle_seed": 2030,
+        "mppi_seed": 1,
+        "noise_seed": 1001,
+        "sigma": 0.0,
+        "bias": 0.0,
+        "laps": 3,
+        "obstacles": 0,
+        "relay": false
+      },
+      "actual_parameters": null
+    }
+  ]
+}

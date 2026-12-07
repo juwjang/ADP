@@ -109,3 +109,8 @@ A가 이미25판을 수행했으므로 팀장과 B 중복 시험의 목적·필�
 ```bash
 python3 /tools/baseline_diagnose.py /evidence/smoke-base-r1 --out /tools
 ```
+
+
+## 후속 로컬 기준 주행 복구 (2026-12-06)
+
+[복구 결과 및 재현 자료](baseline-repair/README.md): PF1000/rm·전용 컨테이너 완전 재기동으로 seed1/1/2/3의4판 연속3랩 무충돌 및 별도 새 컨테이너 재현을 확인했다. zero relay는1/2판 성공이며 시계 역행·일시 정지·느린 랩은 잔여다. 과거 실패 기록과 공식 gate는 유지하며 공식 노이즈 시험 재개 승인을 의미하지 않는다.

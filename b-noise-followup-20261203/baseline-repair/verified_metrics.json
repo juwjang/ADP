@@ -1,0 +1,1869 @@
+{
+  "p1-clean-native-p1000-01": {
+    "reason": "laps_done",
+    "seed": 1,
+    "relay": false,
+    "laps": [
+      {
+        "lap": 1,
+        "time": 11.969,
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0,
+        "partial": false
+      },
+      {
+        "lap": 2,
+        "time": 12.91,
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0,
+        "partial": false
+      },
+      {
+        "lap": 3,
+        "time": 11.608,
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0,
+        "partial": false
+      }
+    ],
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "continuous_clock": {
+      "id": "p1-clean-native-p1000-01",
+      "method": "Offline header mapping: header - (recorder ROS receipt - recorder monotonic receipt). Reject receipt-header lag outside [-20,200]ms to avoid ambiguous clock steps. No message modified online. Whole positive-drive window; no collision cutoff in this output.",
+      "dropped_ambiguous_or_stale": {
+        "model": 1,
+        "control_pose": 4,
+        "control_odom": 4,
+        "drive": 1,
+        "gt_odom": 2,
+        "gt_pose": 2,
+        "imu": 2,
+        "raw": 1,
+        "scan": 1
+      },
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 1940,
+            "rmse": 0.13178583419756398,
+            "p95_abs": 0.2186963453454954,
+            "max_abs": 0.2976198167891139
+          },
+          "yaw": {
+            "n": 1940,
+            "rmse": 0.03177883081097805,
+            "p95_abs": 0.058920682054530334,
+            "max_abs": 0.08995068710225862
+          }
+        },
+        "model": {
+          "n": 1990,
+          "rmse": 0.10854104292079543,
+          "p95_abs": 0.20833274826065135,
+          "max_abs": 0.6105262013928043
+        },
+        "ekf": {
+          "n": 1988,
+          "rmse": 0.21810818251189204,
+          "p95_abs": 0.4408317924384191,
+          "max_abs": 1.0498248255197866
+        }
+      },
+      "receipt_rates": {
+        "model": 48.43286126665556,
+        "ekf": 48.432872236318396,
+        "scan": 96.43122646675856,
+        "gt_pose": 96.40714711464929,
+        "gt_odom": 96.40942136915156,
+        "imu": 96.40923480990179,
+        "pf": 47.21795950896743,
+        "control_pose": 48.38163251597062,
+        "control_odom": 48.38083620386544,
+        "drive": 37.99380451219753,
+        "raw": 37.067892536344004,
+        "tracked": 38.70309561999215
+      },
+      "clock_offset_step_count": 4
+    },
+    "callback_ms": {
+      "n": 1564,
+      "p50": 12.634493464999998,
+      "p95": 16.191415189999997,
+      "max": 348.31355099,
+      "p99": 18.23424609739996
+    },
+    "scan_counters_lifetime": {
+      "unique": 1498,
+      "accepted_tf": 1498,
+      "age_drop": 0,
+      "unavailable": 0,
+      "frame_drop": 0,
+      "exact_tf": 18,
+      "fallback": 1480
+    },
+    "tf_stamp_to_receipt_age": {
+      "scope": "PF map->laser stamp to recorder ROS receipt, entire node lifetime, not exact Perception lookup age; exclude ambiguous clock-step delays outside [-20,200]ms",
+      "n": 3167,
+      "excluded": 3,
+      "p95_ms": 47.2162788,
+      "max_ms": 66.914202
+    },
+    "active_graph_snapshots": 14,
+    "graph": {
+      "/drive": {
+        "publishers": [
+          [
+            "mppi_racer"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "bridge",
+            "speed_estimator",
+            "speedcmp"
+          ]
+        ]
+      },
+      "/car_state/pose_GT": {
+        "publishers": [
+          [
+            "bridge"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "ev1_posecmp"
+          ]
+        ]
+      },
+      "/car_state/odom_GT": {
+        "publishers": [
+          [
+            "bridge"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "scorer",
+            "speedcmp"
+          ]
+        ]
+      },
+      "/early_fusion/odom": {
+        "publishers": [
+          [
+            "ekf_filter_node"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "detect",
+            "frenet_odom_republisher",
+            "particle_filter",
+            "speedcmp"
+          ],
+          [
+            "b_noise_recorder",
+            "frenet_odom_republisher",
+            "particle_filter",
+            "speedcmp"
+          ]
+        ]
+      },
+      "/vesc/sensors/imu/raw": {
+        "publishers": [
+          [
+            "bridge"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "ekf_filter_node"
+          ]
+        ]
+      },
+      "/b_noise/imu": {
+        "publishers": [
+          []
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder"
+          ]
+        ]
+      }
+    },
+    "trace_values": {
+      "n_obs": [
+        0.0
+      ],
+      "shield": [
+        0.0
+      ],
+      "stop": [
+        0.0,
+        1.0
+      ],
+      "forced_stop": [
+        0.0
+      ]
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 1,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/vesc/sensors/imu/raw",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "pf_cpu_one_core_percent": {
+      "mean": 87.03791795771366,
+      "p95": 100.4987650224186
+    }
+  },
+  "p1-clean-native-p1000-repeat1": {
+    "reason": "laps_done",
+    "seed": 1,
+    "relay": false,
+    "laps": [
+      {
+        "lap": 1,
+        "time": 11.599,
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0,
+        "partial": false
+      },
+      {
+        "lap": 2,
+        "time": 12.869,
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0,
+        "partial": false
+      },
+      {
+        "lap": 3,
+        "time": 11.61,
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0,
+        "partial": false
+      }
+    ],
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "continuous_clock": {
+      "id": "p1-clean-native-p1000-repeat1",
+      "method": "Offline header mapping: header - (recorder ROS receipt - recorder monotonic receipt). Reject receipt-header lag outside [-20,200]ms to avoid ambiguous clock steps. No message modified online. Whole positive-drive window; no collision cutoff in this output.",
+      "dropped_ambiguous_or_stale": {
+        "scan": 2,
+        "gt_pose": 3,
+        "gt_odom": 3,
+        "imu": 2,
+        "control_pose": 6,
+        "control_odom": 5,
+        "pf": 1,
+        "tracked": 33,
+        "raw": 1
+      },
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 1955,
+            "rmse": 0.1156828227504743,
+            "p95_abs": 0.19072534629851393,
+            "max_abs": 0.24898370079268337
+          },
+          "yaw": {
+            "n": 1955,
+            "rmse": 0.029113582706644006,
+            "p95_abs": 0.05512822078617526,
+            "max_abs": 0.08680919135779153
+          }
+        },
+        "model": {
+          "n": 1979,
+          "rmse": 0.10521217786550739,
+          "p95_abs": 0.19932923468109437,
+          "max_abs": 0.5536763321275333
+        },
+        "ekf": {
+          "n": 1978,
+          "rmse": 0.20809854630679864,
+          "p95_abs": 0.4082825328541677,
+          "max_abs": 0.9275577899469756
+        }
+      },
+      "receipt_rates": {
+        "model": 48.433270594701966,
+        "ekf": 48.40864175435971,
+        "gt_pose": 96.61991483019116,
+        "gt_odom": 96.61800725007004,
+        "scan": 96.62081407385848,
+        "imu": 96.61674135682223,
+        "pf": 47.84656975327565,
+        "control_pose": 48.36163785534942,
+        "control_odom": 48.36027040140457,
+        "drive": 38.284594672953006,
+        "raw": 36.95868095641874,
+        "tracked": 37.941592241372035
+      },
+      "clock_offset_step_count": 4
+    },
+    "callback_ms": {
+      "n": 1566,
+      "p50": 12.51928299,
+      "p95": 16.239980265,
+      "max": 36.45099001,
+      "p99": 18.623989973999972
+    },
+    "scan_counters_lifetime": {
+      "unique": 1503,
+      "accepted_tf": 1503,
+      "age_drop": 0,
+      "unavailable": 0,
+      "frame_drop": 0,
+      "exact_tf": 0,
+      "fallback": 1503
+    },
+    "tf_stamp_to_receipt_age": {
+      "scope": "PF map->laser stamp to recorder ROS receipt, entire node lifetime, not exact Perception lookup age; exclude ambiguous clock-step delays outside [-20,200]ms",
+      "n": 3157,
+      "excluded": 3,
+      "p95_ms": 40.510158399999995,
+      "max_ms": 74.405265
+    },
+    "active_graph_snapshots": 13,
+    "graph": {
+      "/drive": {
+        "publishers": [
+          [
+            "mppi_racer"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "bridge",
+            "speed_estimator",
+            "speedcmp"
+          ]
+        ]
+      },
+      "/car_state/pose_GT": {
+        "publishers": [
+          [
+            "bridge"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "ev1_posecmp"
+          ]
+        ]
+      },
+      "/car_state/odom_GT": {
+        "publishers": [
+          [
+            "bridge"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "scorer",
+            "speedcmp"
+          ]
+        ]
+      },
+      "/early_fusion/odom": {
+        "publishers": [
+          [
+            "ekf_filter_node"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "detect",
+            "frenet_odom_republisher",
+            "particle_filter",
+            "speedcmp"
+          ]
+        ]
+      },
+      "/vesc/sensors/imu/raw": {
+        "publishers": [
+          [
+            "bridge"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "ekf_filter_node"
+          ]
+        ]
+      },
+      "/b_noise/imu": {
+        "publishers": [
+          []
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder"
+          ]
+        ]
+      }
+    },
+    "trace_values": {
+      "n_obs": [
+        0.0
+      ],
+      "shield": [
+        0.0
+      ],
+      "stop": [
+        0.0,
+        1.0
+      ],
+      "forced_stop": [
+        0.0
+      ]
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 1,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/vesc/sensors/imu/raw",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "pf_cpu_one_core_percent": {
+      "mean": 87.95737735440561,
+      "p95": 97.61573303129751
+    }
+  },
+  "p1-clean-native-p1000-seed2": {
+    "reason": "laps_done",
+    "seed": 2,
+    "relay": false,
+    "laps": [
+      {
+        "lap": 1,
+        "time": 11.618,
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0,
+        "partial": false
+      },
+      {
+        "lap": 2,
+        "time": 11.54,
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0,
+        "partial": false
+      },
+      {
+        "lap": 3,
+        "time": 13.014,
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0,
+        "partial": false
+      }
+    ],
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "continuous_clock": {
+      "id": "p1-clean-native-p1000-seed2",
+      "method": "Offline header mapping: header - (recorder ROS receipt - recorder monotonic receipt). Reject receipt-header lag outside [-20,200]ms to avoid ambiguous clock steps. No message modified online. Whole positive-drive window; no collision cutoff in this output.",
+      "dropped_ambiguous_or_stale": {
+        "control_pose": 5,
+        "control_odom": 5,
+        "imu": 1,
+        "raw": 1,
+        "tracked": 22
+      },
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 1953,
+            "rmse": 0.12054421803089534,
+            "p95_abs": 0.192667555710322,
+            "max_abs": 0.35242448457068837
+          },
+          "yaw": {
+            "n": 1953,
+            "rmse": 0.03033361142527909,
+            "p95_abs": 0.05678070431068812,
+            "max_abs": 0.09621505426512966
+          }
+        },
+        "model": {
+          "n": 1982,
+          "rmse": 0.11045968491438272,
+          "p95_abs": 0.19928523097257972,
+          "max_abs": 0.7173231396998649
+        },
+        "ekf": {
+          "n": 1969,
+          "rmse": 0.2087625759385315,
+          "p95_abs": 0.4081196488000756,
+          "max_abs": 1.0331127419378474
+        }
+      },
+      "receipt_rates": {
+        "model": 46.880484022830046,
+        "ekf": 46.617878710242046,
+        "scan": 93.52251855429868,
+        "gt_pose": 93.5002019285912,
+        "gt_odom": 93.5002068549768,
+        "imu": 93.5001300259842,
+        "pf": 46.24744603287362,
+        "control_pose": 46.52161387939324,
+        "control_odom": 46.52165382967493,
+        "raw": 35.80233900468378,
+        "drive": 38.24519398753583,
+        "tracked": 38.63630188775648
+      },
+      "clock_offset_step_count": 4
+    },
+    "callback_ms": {
+      "n": 1618,
+      "p50": 11.88332998,
+      "p95": 15.701415918999999,
+      "max": 39.72985898,
+      "p99": 18.331662748299998
+    },
+    "scan_counters_lifetime": {
+      "unique": 1525,
+      "accepted_tf": 1525,
+      "age_drop": 0,
+      "unavailable": 0,
+      "frame_drop": 0,
+      "exact_tf": 27,
+      "fallback": 1498
+    },
+    "tf_stamp_to_receipt_age": {
+      "scope": "PF map->laser stamp to recorder ROS receipt, entire node lifetime, not exact Perception lookup age; exclude ambiguous clock-step delays outside [-20,200]ms",
+      "n": 3045,
+      "excluded": 2,
+      "p95_ms": 43.4768964,
+      "max_ms": 67.322638
+    },
+    "active_graph_snapshots": 13,
+    "graph": {
+      "/drive": {
+        "publishers": [
+          [
+            "mppi_racer"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "bridge",
+            "speed_estimator",
+            "speedcmp"
+          ]
+        ]
+      },
+      "/car_state/pose_GT": {
+        "publishers": [
+          [
+            "bridge"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "ev1_posecmp"
+          ]
+        ]
+      },
+      "/car_state/odom_GT": {
+        "publishers": [
+          [
+            "bridge"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "scorer",
+            "speedcmp"
+          ]
+        ]
+      },
+      "/early_fusion/odom": {
+        "publishers": [
+          [
+            "ekf_filter_node"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "detect",
+            "frenet_odom_republisher",
+            "particle_filter",
+            "speedcmp"
+          ]
+        ]
+      },
+      "/vesc/sensors/imu/raw": {
+        "publishers": [
+          [
+            "bridge"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "ekf_filter_node"
+          ]
+        ]
+      },
+      "/b_noise/imu": {
+        "publishers": [
+          []
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder"
+          ]
+        ]
+      }
+    },
+    "trace_values": {
+      "n_obs": [
+        0.0
+      ],
+      "shield": [
+        0.0
+      ],
+      "stop": [
+        0.0,
+        1.0
+      ],
+      "forced_stop": [
+        0.0
+      ]
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 2,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/vesc/sensors/imu/raw",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "pf_cpu_one_core_percent": {
+      "mean": 82.65155013050394,
+      "p95": 97.5856943116191
+    }
+  },
+  "p1-clean-native-p1000-seed3": {
+    "reason": "laps_done",
+    "seed": 3,
+    "relay": false,
+    "laps": [
+      {
+        "lap": 1,
+        "time": 11.628,
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0,
+        "partial": false
+      },
+      {
+        "lap": 2,
+        "time": 13.055,
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0,
+        "partial": false
+      },
+      {
+        "lap": 3,
+        "time": 11.642,
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0,
+        "partial": false
+      }
+    ],
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "continuous_clock": {
+      "id": "p1-clean-native-p1000-seed3",
+      "method": "Offline header mapping: header - (recorder ROS receipt - recorder monotonic receipt). Reject receipt-header lag outside [-20,200]ms to avoid ambiguous clock steps. No message modified online. Whole positive-drive window; no collision cutoff in this output.",
+      "dropped_ambiguous_or_stale": {
+        "pf": 1,
+        "control_pose": 5,
+        "control_odom": 5,
+        "gt_odom": 1,
+        "gt_pose": 1,
+        "imu": 1,
+        "raw": 1
+      },
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 1965,
+            "rmse": 0.12419544363306637,
+            "p95_abs": 0.18934742287055034,
+            "max_abs": 0.2379196431774646
+          },
+          "yaw": {
+            "n": 1965,
+            "rmse": 0.03120145150098657,
+            "p95_abs": 0.059042676279873696,
+            "max_abs": 0.09355045278301553
+          }
+        },
+        "model": {
+          "n": 1977,
+          "rmse": 0.11154501660893404,
+          "p95_abs": 0.21006627371508765,
+          "max_abs": 0.6367524085658838
+        },
+        "ekf": {
+          "n": 1977,
+          "rmse": 0.22097665030037006,
+          "p95_abs": 0.459566821315086,
+          "max_abs": 1.0052741224272137
+        }
+      },
+      "receipt_rates": {
+        "model": 48.37753436925415,
+        "ekf": 48.37905063875597,
+        "scan": 96.63349045957551,
+        "gt_pose": 96.60618895038641,
+        "gt_odom": 96.57797232072133,
+        "imu": 96.59622711921628,
+        "pf": 48.09722847984997,
+        "control_pose": 48.33048798828174,
+        "control_odom": 48.32914461017202,
+        "raw": 36.977379787964296,
+        "tracked": 38.70199890865807,
+        "drive": 38.21890039289443
+      },
+      "clock_offset_step_count": 4
+    },
+    "callback_ms": {
+      "n": 1564,
+      "p50": 11.345289529999999,
+      "p95": 14.935095539999997,
+      "max": 27.61524305,
+      "p99": 17.136363222599982
+    },
+    "scan_counters_lifetime": {
+      "unique": 1523,
+      "accepted_tf": 1523,
+      "age_drop": 0,
+      "unavailable": 0,
+      "frame_drop": 0,
+      "exact_tf": 13,
+      "fallback": 1510
+    },
+    "tf_stamp_to_receipt_age": {
+      "scope": "PF map->laser stamp to recorder ROS receipt, entire node lifetime, not exact Perception lookup age; exclude ambiguous clock-step delays outside [-20,200]ms",
+      "n": 3312,
+      "excluded": 2,
+      "p95_ms": 44.88138864999999,
+      "max_ms": 62.594067
+    },
+    "active_graph_snapshots": 13,
+    "graph": {
+      "/drive": {
+        "publishers": [
+          [
+            "mppi_racer"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "bridge",
+            "speed_estimator",
+            "speedcmp"
+          ]
+        ]
+      },
+      "/car_state/pose_GT": {
+        "publishers": [
+          [
+            "bridge"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "ev1_posecmp"
+          ]
+        ]
+      },
+      "/car_state/odom_GT": {
+        "publishers": [
+          [
+            "bridge"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "scorer",
+            "speedcmp"
+          ]
+        ]
+      },
+      "/early_fusion/odom": {
+        "publishers": [
+          [
+            "ekf_filter_node"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "detect",
+            "frenet_odom_republisher",
+            "particle_filter",
+            "speedcmp"
+          ]
+        ]
+      },
+      "/vesc/sensors/imu/raw": {
+        "publishers": [
+          [
+            "bridge"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "ekf_filter_node"
+          ]
+        ]
+      },
+      "/b_noise/imu": {
+        "publishers": [
+          []
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder"
+          ]
+        ]
+      }
+    },
+    "trace_values": {
+      "n_obs": [
+        0.0
+      ],
+      "shield": [
+        0.0
+      ],
+      "stop": [
+        0.0,
+        1.0
+      ],
+      "forced_stop": [
+        0.0
+      ]
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 3,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/vesc/sensors/imu/raw",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "pf_cpu_one_core_percent": {
+      "mean": 81.68443491049025,
+      "p95": 91.6725641188255
+    }
+  },
+  "p7-reproduced-no-relay-01": {
+    "reason": "laps_done",
+    "seed": 1,
+    "relay": false,
+    "laps": [
+      {
+        "lap": 1,
+        "time": 13.315,
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0,
+        "partial": false
+      },
+      {
+        "lap": 2,
+        "time": 11.678,
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0,
+        "partial": false
+      },
+      {
+        "lap": 3,
+        "time": 13.319,
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0,
+        "partial": false
+      }
+    ],
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "continuous_clock": {
+      "id": "p7-reproduced-no-relay-01",
+      "method": "Offline header mapping: header - (recorder ROS receipt - recorder monotonic receipt). Reject receipt-header lag outside [-20,200]ms to avoid ambiguous clock steps. No message modified online. Whole positive-drive window; no collision cutoff in this output.",
+      "dropped_ambiguous_or_stale": {
+        "control_odom": 7,
+        "control_pose": 6,
+        "drive": 2,
+        "tracked": 61,
+        "raw": 4,
+        "ekf": 1
+      },
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 1950,
+            "rmse": 0.12854948231743818,
+            "p95_abs": 0.20779131378481067,
+            "max_abs": 0.295484259328527
+          },
+          "yaw": {
+            "n": 1950,
+            "rmse": 0.03152354309382069,
+            "p95_abs": 0.05884877357385938,
+            "max_abs": 0.10290512050374279
+          }
+        },
+        "model": {
+          "n": 1999,
+          "rmse": 0.10564261995096987,
+          "p95_abs": 0.20995701734396172,
+          "max_abs": 0.4161477199064141
+        },
+        "ekf": {
+          "n": 2000,
+          "rmse": 0.20615204916734706,
+          "p95_abs": 0.4515440916460728,
+          "max_abs": 0.823398144042871
+        }
+      },
+      "receipt_rates": {
+        "model": 46.260878010748094,
+        "ekf": 46.23717975474689,
+        "scan": 92.24092829069404,
+        "gt_pose": 92.24179001479476,
+        "gt_odom": 92.23762524627672,
+        "imu": 92.24096256327387,
+        "pf": 45.19716186190632,
+        "control_pose": 46.16878998981847,
+        "control_odom": 46.168603159321535,
+        "drive": 37.25734412924372,
+        "raw": 34.55587464518729,
+        "tracked": 36.57633001056672
+      },
+      "clock_offset_step_count": 6
+    },
+    "callback_ms": {
+      "n": 1615,
+      "p50": 12.55030703,
+      "p95": 16.644071209,
+      "max": 345.53588298,
+      "p99": 19.52636108699999
+    },
+    "scan_counters_lifetime": {
+      "unique": 1474,
+      "accepted_tf": 1474,
+      "age_drop": 0,
+      "unavailable": 0,
+      "frame_drop": 0,
+      "exact_tf": 9,
+      "fallback": 1465
+    },
+    "tf_stamp_to_receipt_age": {
+      "scope": "PF map->laser stamp to recorder ROS receipt, entire node lifetime, not exact Perception lookup age; exclude ambiguous clock-step delays outside [-20,200]ms",
+      "n": 3068,
+      "excluded": 5,
+      "p95_ms": 46.345678750000005,
+      "max_ms": 58.978518
+    },
+    "active_graph_snapshots": 13,
+    "graph": {
+      "/drive": {
+        "publishers": [
+          [
+            "mppi_racer"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "bridge",
+            "speed_estimator",
+            "speedcmp"
+          ]
+        ]
+      },
+      "/car_state/pose_GT": {
+        "publishers": [
+          [
+            "bridge"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "ev1_posecmp"
+          ]
+        ]
+      },
+      "/car_state/odom_GT": {
+        "publishers": [
+          [
+            "bridge"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "scorer",
+            "speedcmp"
+          ]
+        ]
+      },
+      "/early_fusion/odom": {
+        "publishers": [
+          [
+            "ekf_filter_node"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "detect",
+            "frenet_odom_republisher",
+            "particle_filter",
+            "speedcmp"
+          ]
+        ]
+      },
+      "/vesc/sensors/imu/raw": {
+        "publishers": [
+          [
+            "bridge"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "ekf_filter_node"
+          ]
+        ]
+      },
+      "/b_noise/imu": {
+        "publishers": [
+          []
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder"
+          ]
+        ]
+      }
+    },
+    "trace_values": {
+      "n_obs": [
+        0.0
+      ],
+      "shield": [
+        0.0
+      ],
+      "stop": [
+        0.0,
+        1.0
+      ],
+      "forced_stop": [
+        0.0
+      ]
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 1,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/vesc/sensors/imu/raw",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "pf_cpu_one_core_percent": {
+      "mean": 82.28842367948626,
+      "p95": 96.54125295343786
+    }
+  },
+  "p7-reproduced-zero-relay-repeat1": {
+    "reason": "laps_done",
+    "seed": 1,
+    "relay": true,
+    "laps": [
+      {
+        "lap": 1,
+        "time": 11.579,
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0,
+        "partial": false
+      },
+      {
+        "lap": 2,
+        "time": 13.229,
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0,
+        "partial": false
+      },
+      {
+        "lap": 3,
+        "time": 11.61,
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0,
+        "partial": false
+      }
+    ],
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "continuous_clock": {
+      "id": "p7-reproduced-zero-relay-repeat1",
+      "method": "Offline header mapping: header - (recorder ROS receipt - recorder monotonic receipt). Reject receipt-header lag outside [-20,200]ms to avoid ambiguous clock steps. No message modified online. Whole positive-drive window; no collision cutoff in this output.",
+      "dropped_ambiguous_or_stale": {
+        "control_pose": 4,
+        "control_odom": 4,
+        "tracked": 32,
+        "gt_pose": 1,
+        "pf": 1,
+        "gt_odom": 1,
+        "imu": 1,
+        "noisy_imu": 1,
+        "raw": 1
+      },
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 1917,
+            "rmse": 0.13966009218532832,
+            "p95_abs": 0.21853156662443426,
+            "max_abs": 0.2916045625258151
+          },
+          "yaw": {
+            "n": 1917,
+            "rmse": 0.03413744202215697,
+            "p95_abs": 0.06197363953522281,
+            "max_abs": 0.09520857259378902
+          }
+        },
+        "model": {
+          "n": 1960,
+          "rmse": 0.11215917413362021,
+          "p95_abs": 0.2159931229123094,
+          "max_abs": 0.6230556191485972
+        },
+        "ekf": {
+          "n": 1962,
+          "rmse": 0.22501105064770074,
+          "p95_abs": 0.4617252104241098,
+          "max_abs": 1.0709336990774956
+        }
+      },
+      "receipt_rates": {
+        "model": 48.07409905361455,
+        "ekf": 48.07571763334188,
+        "gt_pose": 95.86051874383173,
+        "gt_odom": 95.85878570159076,
+        "imu": 95.85924701417922,
+        "scan": 95.8855366783759,
+        "noisy_imu": 95.85924551791392,
+        "pf": 46.99792500812149,
+        "control_pose": 48.02591972923116,
+        "control_odom": 48.02591545987339,
+        "raw": 36.289296129367855,
+        "drive": 37.786374739135994,
+        "tracked": 38.3778418752174
+      },
+      "clock_offset_step_count": 4
+    },
+    "callback_ms": {
+      "n": 1543,
+      "p50": 12.76268502,
+      "p95": 16.782061298,
+      "max": 24.42396403,
+      "p99": 19.229548297999997
+    },
+    "scan_counters_lifetime": {
+      "unique": 1483,
+      "accepted_tf": 1483,
+      "age_drop": 0,
+      "unavailable": 0,
+      "frame_drop": 0,
+      "exact_tf": 2,
+      "fallback": 1481
+    },
+    "tf_stamp_to_receipt_age": {
+      "scope": "PF map->laser stamp to recorder ROS receipt, entire node lifetime, not exact Perception lookup age; exclude ambiguous clock-step delays outside [-20,200]ms",
+      "n": 3125,
+      "excluded": 2,
+      "p95_ms": 49.59450579999999,
+      "max_ms": 94.991536
+    },
+    "active_graph_snapshots": 13,
+    "graph": {
+      "/drive": {
+        "publishers": [
+          [
+            "mppi_racer"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "bridge",
+            "speed_estimator",
+            "speedcmp"
+          ]
+        ]
+      },
+      "/car_state/pose_GT": {
+        "publishers": [
+          [
+            "bridge"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "ev1_posecmp"
+          ]
+        ]
+      },
+      "/car_state/odom_GT": {
+        "publishers": [
+          [
+            "bridge"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "scorer",
+            "speedcmp"
+          ]
+        ]
+      },
+      "/early_fusion/odom": {
+        "publishers": [
+          [
+            "ekf_filter_node"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "detect",
+            "frenet_odom_republisher",
+            "particle_filter",
+            "speedcmp"
+          ]
+        ]
+      },
+      "/vesc/sensors/imu/raw": {
+        "publishers": [
+          [
+            "bridge"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_imu_noise_relay",
+            "b_noise_recorder"
+          ]
+        ]
+      },
+      "/b_noise/imu": {
+        "publishers": [
+          [
+            "b_imu_noise_relay"
+          ]
+        ],
+        "subscribers": [
+          [
+            "b_noise_recorder",
+            "ekf_filter_node"
+          ]
+        ]
+      }
+    },
+    "trace_values": {
+      "n_obs": [
+        0.0
+      ],
+      "shield": [
+        0.0
+      ],
+      "stop": [
+        0.0,
+        1.0
+      ],
+      "forced_stop": [
+        0.0
+      ]
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 1,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/b_noise/imu",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "pf_cpu_one_core_percent": {
+      "mean": 84.75225313566978,
+      "p95": 97.62352772856588
+    }
+  }
+}
