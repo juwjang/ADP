@@ -92,3 +92,6 @@ p.squeeze_slack=declare_parameter<double>("squeeze_slack",0.04);
 p.gap_close=declare_parameter<double>("gap_close",0.0);
 p.wall_corner=declare_parameter<int>("wall_corner",0);
 p.plan_vref=declare_parameter<int>("plan_vref",0);
+p.grp_sliver_mppi=declare_parameter<double>("grp_sliver_mppi",0.0);
+p.grp_extent_mem=declare_parameter<int>("grp_extent_mem",0);
+p.grp_extent_only=declare_parameter<double>("grp_extent_only",0.0);

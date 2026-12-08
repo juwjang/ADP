@@ -74,9 +74,9 @@ std::optional<GroupPlan> GroupPlanner::plan(double cs,double cd,double v,const s
  } diag_force_first_=0;ad_.ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t0).count();return last_;
 }
 std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,const std::vector<Obstacle>& obs) {
- struct Row {double a,b;Obstacle o;int fixed=0;double at=0;bool in_force=true;std::optional<std::pair<double,double>> target[2];};
+ struct Row {double a,b;Obstacle o;int fixed=0;double at=0;bool in_force=true;std::optional<std::pair<double,double>> target[2];int idx=-1;};
  std::vector<Row> rows;
- for(auto o:obs) {double a=diff(o.s_start,cs),b=diff(o.s_end,cs);if(b>0 && a<=p_.range) rows.push_back({a,b,o});}
+ for(std::size_t k=0;k<obs.size();++k) {const auto& o=obs[k];double a=diff(o.s_start,cs),b=diff(o.s_end,cs);if(b>0 && a<=p_.range){rows.push_back({a,b,o});rows.back().idx=int(k);}}
  mem_.erase(std::remove_if(mem_.begin(),mem_.end(),[&](auto m){return diff(m.s,cs)<=-1;}),mem_.end());
  if(rows.empty()){hold_n_=0;hold_sides_.clear();
   // keep_release: the car centre is past the last obstacle, the rear still beside it, the way back not driven yet:
@@ -101,6 +101,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  fixed|=r.fixed!=0;near|=r.fixed!=0 && r.a<p_.switch_lock;
  double wl=INFINITY,wr=INFINITY;
  for(int j=0;j<5;++j){auto id=index(o.s_start+(o.s_end-o.s_start)*j/4.);wl=std::min(wl,tr_.d_left[id]);wr=std::min(wr,tr_.d_right[id]);}
+ const double wl0=wl,wr0=wr;   // exit_hold: the walls beside the box
  if(p_.exit_reach) {   // the walls past the box, less the way back the car can make by then (see the option)
   const double hold=p_.rear+p_.exit_ms;   // out beside the box until the rear clears it plus the s margin
   double sp=std::max(v,1.);
@@ -110,8 +111,9 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
    el=std::min(el,tr_.d_left[id]+back);er=std::min(er,tr_.d_right[id]+back);}
   if(p_.exit_reach!=3){wl=el;wr=er;}
   else {   // only toward a side that keeps the full clearance with its walls past the box
-   if(o.d_lo+er-2*p_.half_width>=2*p_.c_pref)wl=el;
-   if(el-o.d_hi-2*p_.half_width>=2*p_.c_pref)wr=er;
+   const double hl=p_.exit_hold>=2 && r.fixed>0?.05:0.,hr=p_.exit_hold>=2 && r.fixed<0?.05:0.;   // exit_hold 2: hysteresis for a held side
+   if(o.d_lo+er-2*p_.half_width>=2*p_.c_pref+hl)wl=el;
+   if(el-o.d_hi-2*p_.half_width>=2*p_.c_pref+hr)wr=er;
   }
  }
  for(int k=0;k<2;++k) {double free=k==0?wl-o.d_hi-2*p_.half_width:o.d_lo+wr-2*p_.half_width;
@@ -135,7 +137,9 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  const double other=r.target[1-k0]?r.target[1-k0]->first:(k0==0?o.d_lo-p_.half_width:o.d_hi+p_.half_width);
  const double speed=std::max(v,1.),need=std::sqrt(pi*pi*std::abs(other-cd)*speed*speed/p_.shift_ay);   // at half the shift acceleration
  if(need>std::max(r.a,0.)) {
- const double c=.5*(k0==0?wl-o.d_hi-2*p_.half_width:o.d_lo+wr-2*p_.half_width);
+ double c=.5*(k0==0?wl-o.d_hi-2*p_.half_width:o.d_lo+wr-2*p_.half_width);
+ // exit_hold: the locked side lost its target to the walls past the box (exit_reach): aim at the walls beside the box
+ if(p_.exit_hold && (k0==0?wl<wl0:wr<wr0))c=std::min(p_.c_pref,.5*(k0==0?wl0-o.d_hi-2*p_.half_width:o.d_lo+wr0-2*p_.half_width));
  // commit_fit: only while the car still fits through the remaining gap (c<0: narrower than the car)
  if(!p_.commit_fit || c>=0)r.target[k0]=std::make_pair(k0==0?o.d_hi+p_.half_width+c:o.d_lo-p_.half_width-c,c);
  }
@@ -150,7 +154,34 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  if(!ad_.run && rows[0].fixed){diag_first_remembered_=true;diag_force_first_=rows[0].fixed;}
  alt_[0]=alt_[1]=1e300;bool force_on=p_.force_side!=0;
  bool relax=false;   // true only while rebuilding a locked combination that failed the curvature limit
+ bool nozig=false;   // true only during the no_zigzag re-choice: combinations with a zigzag are skipped
+ bool geo_on=p_.reach_geo>=2;   // reach_geo 2: first ramps beyond the steering limit are skipped (off again if none is left)
+ bool geo_all=false,geo_fell=false;   // reach_geo 3: held rows checked too; the last search fell back to no check
  double look=0;   // >0 only during the newcomer re-choice: wall clearance also looks this far ahead
+ auto zig_combo=[&](const std::vector<int>& c) {   // the zigzag test below; no_zigzag 2 over the search ramp (0.3 m off each box)
+  for(std::size_t i=0;i+1<count && i+1<c.size();++i)if(c[i]!=c[i+1]){
+   if(p_.no_zigzag>=3) {   // the body crosses from one side of box i to the other side of box i+1
+    const auto sl=[&](const auto& o){return p_.sliver_w>0 && o.d_hi-o.d_lo<p_.sliver_w;};   // a sliver may reach sliver_w toward the side passed
+    const auto lo=[&](const auto& o){return sl(o)?std::min(o.d_lo,o.d_hi-p_.sliver_w):o.d_lo;};
+    const auto hi=[&](const auto& o){return sl(o)?std::max(o.d_hi,o.d_lo+p_.sliver_w):o.d_hi;};
+    const auto& o0=rows[i].o;const auto& o1=rows[i+1].o;
+    const double m=p_.no_zigzag==4?p_.c_min:0.;   // 4: the search keeps c_min from each box
+    const double need=(c[i]<0?(hi(o1)+p_.half_width)-(lo(o0)-p_.half_width):(hi(o0)+p_.half_width)-(lo(o1)-p_.half_width))+2*m;
+    const double R=1/p_.kappa_hard,g=std::max(rows[i+1].a-rows[i].b,0.);
+    if(need>0 && g<2*R && need>2*R*(1-std::cos(std::asin(g/(2*R)))))return true;
+    continue;}
+   const auto& t0=rows[i].target[c[i]>0?0:1];const auto& t1=rows[i+1].target[c[i+1]>0?0:1];
+   const double gap=std::max(rows[i+1].a-rows[i].b-(p_.no_zigzag==2?.6:0.),.2);
+   if(t0 && t1 && pi*pi*std::abs(t1->first-t0->first)/(2*gap*gap)>p_.kappa_hard)return true;}
+  return false;};
+ auto corridor=[&](std::size_t j,const std::vector<int>& c) {   // between: boxes j, j+1 passed on the two sides of the gap between them, body spans both
+  if(!p_.between || j+1>=count || j+1>=c.size() || c[j]==c[j+1])return false;
+  const auto& up=c[j]>0?rows[j].o:rows[j+1].o;const auto& dn=c[j]>0?rows[j+1].o:rows[j].o;   // up: passed above (+1), dn: passed below (-1)
+  return up.d_hi<dn.d_lo && rows[j+1].a-rows[j].b<p_.front+p_.rear;};
+ auto geo_ok=[&](double target,double a) {   // reach_geo: the ramp to target, ending 0.3 m before the box, within the steering limit
+  const double L=std::max(a-.3,.2);double km=0;
+  for(double x=0;x<=L+1e-9;x+=.1)km=std::max(km,std::abs(tr_.kappa[index(cs+x)]));
+  return pi*pi*std::abs(target-cd)/(2*L*L)<=std::max(p_.kappa_hard-km,.05);};
  auto search=[&](bool use_fixed) {
  std::optional<GroupPlan> best;std::vector<int> combo(count);
  const int si=use_fixed?0:1;if(p_.diag && !use_fixed)diag_.free_run=true;
@@ -163,7 +194,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  GroupPlan out{{0},{cd},combo,0,int(count),0};double ps=0,pd=cd,minc=INFINITY,minc_s=std::numeric_limits<double>::quiet_NaN();
  double speed=std::max(v,1.),obs_short=0;   // obs_short: summed per-obstacle clearance shortfall (cl_each)
  double first_dd=NAN,first_L=NAN,first_ks=NAN;int first_reach=-1;
- Array run_targets;std::vector<std::size_t> run_lengths;
+ Array run_targets;std::vector<std::size_t> run_lengths;std::vector<bool> mid(count,false);
  std::vector<std::tuple<double,double,double>> achieved_shifts;double last_shift=0;
  if(p_.merge) {
  run_targets.resize(count);run_lengths.resize(count);
@@ -178,6 +209,12 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  if(p_.merge_cap){const auto& own=*rows[j].target[combo[j]==1?0:1];   // narrow gap: its own target is the middle, do not go past it
  if(own.second<p_.c_pref-1e-9)run_targets[j]=own.first;}}
  begin=end;
+ }
+ if(p_.between)for(std::size_t j=0;j+1<count;++j)if(corridor(j,combo)) {
+  const auto& up=combo[j]>0?rows[j].o:rows[j+1].o;const auto& dn=combo[j]>0?rows[j+1].o:rows[j].o;
+  const double m=.5*(up.d_hi+dn.d_lo);   // the middle of the gap: equal clearance to both boxes
+  for(std::size_t q=j+1;q-->0 && combo[q]==combo[j];){run_targets[q]=m;mid[q]=true;}
+  for(std::size_t q=j+1;q<count && combo[q]==combo[j+1];++q){run_targets[q]=m;mid[q]=true;}
  }
  }
  for(std::size_t i=0;i<count;++i) {
@@ -217,12 +254,22 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  if(!found){if(p_.clip<2){if(p_.diag)++diag_.search[si][combo[0]==1?0:1].clip_ramp;return;}double bo=INFINITY;for(double x=ps;x<=std::max(xmax,ps);x+=.25){double ov=ramp(cs,ps,pd,ka,dt,x);if(ov<bo-1e-9){start=x;bo=ov;}}viol+=bo;}
  }
  if(p_.merge) {
- if(run_lengths[i]>1)c+=combo[i]*(dt-own_target);
+ if(run_lengths[i]>1 || mid[i])c+=combo[i]*(dt-own_target);
  if(p_.diag && c<minc)minc_s=.5*(r.o.s_start+r.o.s_end);minc=std::min(minc,c);
  }
  if(p_.cl_each)obs_short+=std::max(p_.cl_thr-c,0.);
  double ds=std::max(ka-start,.2),ks=pi*pi*std::abs(dd)/(2*ds*ds),k=tr_.kappa[index(.5*(r.o.s_start+r.o.s_end))];
  double ke=1-k*dt<.1?INFINITY:std::abs(k/(1-k*dt));if(ke>(p_.kappa_soft?p_.kappa_hard:p_.kappa_max) && !relax){if(p_.diag)++diag_.search[si][combo[0]==1?0:1].curvature;return;}
+ if(geo_on && i==0 && (geo_all || (!r.fixed && p_.reach_geo<5))) {   // reach_geo 5: only the held-choice replacement checks   // reach_geo 2: the first ramp toward a new obstacle needs no curvature past the steering limit
+  double over=0;   // beyond both kappa_hard and what following the offset alone needs, sampled along the ramp
+  for(double x=start;x<=ka+1e-9;x+=.1) {
+   const double w=std::clamp((x-start)/ds,0.,1.),cw=std::cos(pi*w),d=pd+dd*.5*(1-cw),road=tr_.kappa[index(cs+x)];
+   if(1-road*d<.1)continue;
+   const double eff=road/(1-road*d);
+   over=std::max(over,std::abs(eff+dd*pi*pi/(2*ds*ds)*cw)-std::max(std::abs(eff),p_.kappa_hard));
+  }
+  if(over>1e-9){if(p_.diag)++diag_.search[si][combo[0]==1?0:1].curvature;return;}
+ }
  double pen=std::max(speed*speed*ks/p_.shift_ay-1,0.)+std::max(ks/p_.kappa_max-1,0.)+std::max((ke+ks)/p_.kappa_hard-1,0.);
  if(p_.ramp_k) {
  double ke_ramp=0;
@@ -308,9 +355,12 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  diag_cl=p_.cl_each?p_.cl_w*(obs_short+std::max(thr-mw,0.)):p_.cl_w*std::max(thr-mc,0.);out.cost+=diag_cl;}
  if(p_.diag){auto& q=diag_.search[si][combo[0]==1?0:1];++q.complete;if(out.cost<q.cost){q.cost=out.cost;q.clearance_cost=diag_cl;q.min_clearance=diag_mc;q.min_s=diag_ms;q.real_clearance=real_mc;q.err_margin=err;q.release_clearance=release_mc;q.body_clearance=body_extra;q.directional_error=error_extra;q.corridor_width=width_extra;q.applied_error=error_extra;q.error_capped=capped_extra;}}
  if(ad_.run && (!best || out.cost<best->cost)){ad_.complete=true;ad_.cost=out.cost;ad_.cl_cost=diag_cl;ad_.min_clear=diag_mc;ad_.min_s=diag_ms;ad_.dd=first_dd;ad_.L=first_L;ad_.kshift=first_ks;ad_.reach=first_reach;}
+ if(nozig && zig_combo(combo))return;
  if(!best || out.cost<best->cost)best=out;
  {int fk=combo[0]==1?0:1;alt_[fk]=std::min(alt_[fk],out.cost);}
- };visit(0);if(!best && force_on){force_on=false;visit(0);force_on=true;}return best;
+ };visit(0);if(!best && force_on){force_on=false;visit(0);force_on=true;}
+ if(!best && geo_on){geo_on=false;geo_fell=true;visit(0);geo_on=true;}   // nothing within the steering limit: as before
+ return best;
  };
  if(ad_.run){search(false);return {};}
  auto best=search(true);if(best)diag_fixed_cost_=best->cost;
@@ -354,6 +404,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  // (soft curvature only penalises it) is dropped even inside the lock distance for a cheaper free choice without one
  auto zigzag=[&](const GroupPlan& g) {   // a side change between neighbouring boxes sharper than the car can steer at any speed
   for(std::size_t i=0;i+1<count && i+1<g.sides.size();++i)if(g.sides[i]!=g.sides[i+1]){
+   if(corridor(i,g.sides))continue;   // between: one target for the pair, no shift between them
    const auto& t0=rows[i].target[g.sides[i]>0?0:1];const auto& t1=rows[i+1].target[g.sides[i+1]>0?0:1];
    const double gap=std::max(rows[i+1].a-rows[i].b,.2);   // the shift curvature of the search (ks), floor 0.2 m as there
    if(t0 && t1 && pi*pi*std::abs(t1->first-t0->first)/(2*gap*gap)>p_.kappa_hard)return true;}
@@ -368,11 +419,44 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
    bool ok=true,roomier=false;const double sp=std::max(v,1.);
    for(std::size_t i=0;i<count && ok;++i)if(free->sides[i]!=best->sides[i]) {
     const auto& f=rows[i].target[free->sides[i]>0?0:1];const auto& h=rows[i].target[best->sides[i]>0?0:1];
-    if(!f || (h && f->second<h->second-1e-3) || std::sqrt(pi*pi*std::abs(f->first-cd)*sp*sp/(2*p_.shift_ay))>std::max(rows[i].a,0.))ok=false;   // the same shift-acceleration limit as the search
+    if(!f || (h && f->second<h->second-1e-3) || std::sqrt(pi*pi*std::abs(f->first-cd)*sp*sp/(2*p_.shift_ay))>std::max(rows[i].a,0.) || (p_.reach_geo && !geo_ok(f->first,rows[i].a)))ok=false;   // the same shift-acceleration limit as the search
     else if(!h || f->second>h->second+1e-3)roomier=true;
    }
    if(ok && roomier)best=free;
   }
+ }
+ // no_zigzag: a zigzag cannot be driven at any speed; the cheapest combination without one replaces it, held or not,
+ // when every changed side can be reached in the distance left (the shift-acceleration limit of lock_roomier)
+ if(p_.no_zigzag && best && zig_combo(best->sides)) {
+  nozig=true;auto alt=search(false);nozig=false;
+  if(alt) {
+   bool ok=true;const double sp=std::max(v,1.);
+   for(std::size_t i=0;i<count && ok;++i)if(alt->sides[i]!=best->sides[i]) {
+    const auto& f=rows[i].target[alt->sides[i]>0?0:1];
+    if(!f || std::sqrt(pi*pi*std::abs(f->first-cd)*sp*sp/(2*p_.shift_ay))>std::max(rows[i].a,0.) || (p_.reach_geo && !geo_ok(f->first,rows[i].a)))ok=false;
+   }
+   if(ok)best=alt;
+  }
+ }
+ // reach_geo 3: a held first ramp beyond the steering limit gives way to a free choice within it (none: it stays)
+ auto first_over=[&](const GroupPlan& g) {   // the curvature the first ramp toward rows[0] needs past the limit (fx90 test)
+  std::size_t j=1;while(j<g.knots_s.size() && std::abs(g.knots_d[j]-g.knots_d[0])<1e-9)++j;
+  if(j>=g.knots_s.size() || count==0 || g.knots_s[j]>rows[0].a+1e-6)return 0.;
+  const double x0=g.knots_s[j-1],x1=g.knots_s[j],d0=g.knots_d[j-1],dd0=g.knots_d[j]-d0,L=std::max(x1-x0,.2);double over=0;
+  for(double x=x0;x<=x1+1e-9;x+=.1) {
+   const double w=std::clamp((x-x0)/L,0.,1.),cw=std::cos(pi*w),d=d0+dd0*.5*(1-cw),road=tr_.kappa[index(cs+x)];
+   if(1-road*d<.1)continue;
+   const double eff=road/(1-road*d);
+   over=std::max(over,std::abs(eff+dd0*pi*pi/(2*L*L)*cw)-std::max(std::abs(eff),p_.kappa_hard));
+  }
+  return over;};
+ if(p_.reach_geo>=3 && best && fixed && first_over(*best)>1e-9) {
+  geo_all=true;geo_fell=false;auto alt=search(false);geo_all=false;
+  bool tighter=false;   // reach_geo 4: a changed obstacle loses target clearance
+  if(alt && p_.reach_geo>=4)for(std::size_t i=0;i<count && i<alt->sides.size() && i<best->sides.size();++i)if(alt->sides[i]!=best->sides[i]) {
+   const auto& f=rows[i].target[alt->sides[i]>0?0:1];const auto& h=rows[i].target[best->sides[i]>0?0:1];
+   if(!f || (h && f->second<h->second-1e-3))tighter=true;}
+  if(alt && !geo_fell && !tighter && alt->sides!=best->sides && !(p_.no_zigzag && zig_combo(alt->sides)))best=alt;
  }
  roomy_=false;
  if(!best){keep_.reset();return {};}
@@ -389,6 +473,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  for(std::size_t i=0;i<count;++i){auto o=rows[i].o;double s=.5*(o.s_start+o.s_end),d=.5*(o.d_lo+o.d_hi);bool hit=false;
  for(auto& m:mem_)if(std::abs(diff(m.s,s))<.6 && std::abs(m.d-d)<.6){m={s,d,best->sides[i],m.side==best->sides[i]?m.at:cd};hit=true;}
  if(!hit)mem_.push_back({s,d,best->sides[i],cd});}
+ best->obs_idx.clear();for(std::size_t i=0;i<count;++i)best->obs_idx.push_back(rows[i].idx);   // the obstacle of each side
  if(p_.keep_release){keep_=best;keep_cs_=cs;}
  return best;
 }

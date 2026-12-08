@@ -804,7 +804,7 @@ TEST(Control, FastSightMinValidation) {
  n=b::NodeConfig{};n.fast_sight_min=-1;EXPECT_NO_THROW(make(n));   // unused while fast_prof is off
 }
 TEST(Control, ClearanceEachPricesEveryNarrowObstacle) {
- // K146 (seed 2030, 8th lap): the plan-wide smallest clearance hid the narrow right gap of the third obstacle,
+ // K146 (a test seed, 8th lap): the plan-wide smallest clearance hid the narrow right gap of the third obstacle,
  // and the same-side run (tight_thr) made the narrow right the cheaper choice.
  TrackGeometry tr({0,4,4,0},{0,0,4,4},Array(4,3.),Array(4,1.5),Array(4,1.5));
  const Obstacle a{4.0,4.3,.10,1.40,0.,0.},b{6.3,6.6,-1.03,-.23,0.,0.};   // a: right only; b: narrow right (0.47 m), wide left
@@ -881,7 +881,7 @@ TEST(Control, SettleTheGroupPlannerReportsTheNextTightGap) {
   EXPECT_FALSE(g.tight_next());}
 }
 TEST(Control, LockRoomierLeavesATightHeldSideForAReachableRoomySide) {
- // 5 obstacles, seed 2040, lap 3: the obstacle after the U-turn comes into view 3 m ahead, right at the lock distance. The first
+ // 5 obstacles, a test seed, lap 3: the obstacle after the U-turn comes into view 3 m ahead, right at the lock distance. The first
  // look picked the tight left by a hair; from the next cycle the roomy right was far cheaper and reachable, but locked out.
  const Obstacle a{8.0,8.3,-.1,.1,0.,0.};
  auto run=[&](int on,double left_wall,double cd,double v) {
@@ -1091,7 +1091,7 @@ TEST(Control, TightAllIsValidatedAndReachesThePlanner) {
  }
 }
 TEST(Control, TightAllDiscountsAWallOnlyWhenTheCarIsPastEveryObstacleOfTheRun) {
- // 5 obstacles, seed 2035, lap 3: the first obstacle sits far left, so the car is "already right of it" anywhere.
+ // 5 obstacles, a test seed, lap 3: the first obstacle sits far left, so the car is "already right of it" anywhere.
  // That alone lowered the wall threshold to tight_thr for a both-right run that squeezes the second obstacle against
  // the right wall. With tight_all the car must already be right of every obstacle of the run, so the run pays the
  // full wall cost while the car is still in front of the second obstacle.
@@ -1135,7 +1135,7 @@ TEST(Control, SliverSideDropsASideTheGrownBoxWouldClose) {
  EXPECT_EQ(side(.25,7.6,.27,sliver),1);   // 0.4 m ahead: the right cannot be reached any more, the left stays
 }
 TEST(Control, KeepLineDoesNotLeaveTheLineForAFarObstacle) {
- // 1 obstacle, seed 2036, lap 4: an obstacle 2.4 m left of the line. Passing it on the right needs no shift at all, but the
+ // 1 obstacle, a test seed, lap 4: an obstacle 2.4 m left of the line. Passing it on the right needs no shift at all, but the
  // pass target was "c_pref beside the obstacle", 1.8 m off the line. keep_line keeps such a target on the line.
  // The scene here is the same case scaled to this small track: the obstacle starts 0.9 m off the line (target 0.495 m).
  TrackGeometry tr({0,4,4,0},{0,0,4,4},Array(4,3.),Array(4,3.5),Array(4,3.5));
@@ -1156,7 +1156,7 @@ TEST(Control, KeepLineDoesNotLeaveTheLineForAFarObstacle) {
  ASSERT_EQ(plain->knots_d.size(),kept->knots_d.size());
  for(std::size_t i=0;i<std::size_t(plain->knots_d.size());++i)EXPECT_DOUBLE_EQ(plain->knots_d[i],kept->knots_d[i]);
  // A far obstacle followed by another one in the same group: its target also sets the car up for the next obstacle,
- // so the group is planned as before (5 obstacles, seed 2035, lap 3: keeping the line there made a narrow wall-side run cheaper).
+ // so the group is planned as before (5 obstacles, a test seed, lap 3: keeping the line there made a narrow wall-side run cheaper).
  auto pair=[&](int keep) {
   b::Options o;o.half_width=.155;o.range=12.;o.merge=1;o.merge_cap=1;o.clearance=1;o.cl_thr=.2;o.cl_w=300;o.c_min=.05;o.keep_line=keep;
   b::GroupPlanner g(tr.data(),o);return g.plan(1.,0.,3.,{left,Obstacle{6.3,6.6,.05,.35,0.,0.}});
@@ -1193,4 +1193,637 @@ TEST(Control, KeepLineTwoNeitherPullsTheCarOutNorBack) {
  EXPECT_NEAR(beside(2,.6),beside(0,.6),1e-9);
  EXPECT_LT(beside(1,.6),.05);
  EXPECT_NEAR(beside(2,.3),.3,1e-6);
+}
+TEST(Control, SliverMppiGrowsTheBoxAwayFromThePlannedSide) {
+ // A plan passing A (a 0.1 m sliver) on the right and B (0.3 m wide) on the left; C (a sliver) is not in the plan.
+ const std::vector<Obstacle> obs{{5.,5.1,0.,.1,0.,0.},{8.,8.3,-.3,0.,0.,0.},{12.,12.05,.2,.25,0.,0.}};
+ GroupPlan g;g.sides={-1,1};g.obs_idx={0,1};g.cost=0;g.n=2;g.car_s=0;
+ auto r=grow_slivers(obs,g,.25);
+ ASSERT_EQ(r.size(),obs.size());
+ EXPECT_DOUBLE_EQ(r[0].d_lo,0.);EXPECT_DOUBLE_EQ(r[0].d_hi,.25);    // passed on the right: grown to the left, 0.25 wide
+ EXPECT_DOUBLE_EQ(r[0].s_start,5.);EXPECT_DOUBLE_EQ(r[0].s_end,5.1);
+ EXPECT_DOUBLE_EQ(r[1].d_lo,-.3);EXPECT_DOUBLE_EQ(r[1].d_hi,0.);    // not a sliver
+ EXPECT_DOUBLE_EQ(r[2].d_lo,.2);EXPECT_DOUBLE_EQ(r[2].d_hi,.25);    // not in the plan
+ g.sides={1,1};r=grow_slivers(obs,g,.25);
+ EXPECT_DOUBLE_EQ(r[0].d_lo,.1-.25);EXPECT_DOUBLE_EQ(r[0].d_hi,.1); // passed on the left: grown to the right
+ r=grow_slivers(obs,g,0.);
+ EXPECT_DOUBLE_EQ(r[0].d_lo,0.);EXPECT_DOUBLE_EQ(r[0].d_hi,.1);     // off
+ g.obs_idx.clear();r=grow_slivers(obs,g,.25);
+ EXPECT_DOUBLE_EQ(r[0].d_lo,0.);EXPECT_DOUBLE_EQ(r[0].d_hi,.1);     // a plan without obstacle indices: nothing to grow
+}
+TEST(Control, SliverMppiPlanNamesItsObstacles) {
+ // The planner sorts its rows by distance; obs_idx names each side's obstacle in the list it was handed.
+ TrackGeometry tr({0,20,20,0},{0,0,20,20},Array(4,3.),Array(4,.9),Array(4,.9));
+ b::Options o;o.half_width=.155;o.range=12.;
+ b::GroupPlanner g(tr.data(),o);
+ auto p=g.plan(1.,0.,3.,{Obstacle{8.0,8.3,-.35,-.05,0.,0.},Obstacle{4.0,4.3,.05,.35,0.,0.},Obstacle{30.,30.3,0.,.3,0.,0.}});
+ ASSERT_TRUE(p);
+ ASSERT_EQ(p->sides.size(),std::size_t(2));
+ EXPECT_EQ(p->obs_idx,(std::vector<int>{1,0}));
+}
+TEST(Control, SliverMppiFeedsTheGrownBoxToTheMppi) {
+ // The test circle; a 0.1 m sliver on the line 3.5 m ahead: the plan passes it on one side and the MPPI now sees the box
+ // grown to the other side, so its command changes. A box wider than the width is left as it is: the same command.
+ Fixture f;f.v=Array(60,6.);
+ auto run=[&](double w,const std::vector<Obstacle>& obs) {
+  MPPIParams p;p.samples=256;p.horizon=30;p.lam=50.;p.grp_plan=1;p.shield_speed=1.5;p.w_speed=2.;p.grp_sliver_mppi=w;
+  b::NodeConfig n;n.diagnostics=true;
+  b::ControlCore c(p,n);EXPECT_TRUE(f.load(c));
+  const double a=.3;c.pose(10*std::cos(a),10*std::sin(a),a+1.57079632679,0);c.odometry(5.);
+  c.tracked(obs);
+  auto out=c.control(0);EXPECT_TRUE(out);
+  return std::make_pair(out?out->steer:NAN,out?out->speed:NAN);
+ };
+ const std::vector<Obstacle> sliver{{6.5,6.6,-.05,.05,0.,0.}},wide{{6.5,6.8,-.3,.3,0.,0.}};
+ auto s0=run(0.,sliver),s1=run(.25,sliver),w0=run(0.,wide),w1=run(.25,wide);
+ EXPECT_TRUE(s1.first!=s0.first || s1.second!=s0.second);
+ EXPECT_DOUBLE_EQ(w1.first,w0.first);EXPECT_DOUBLE_EQ(w1.second,w0.second);
+}
+TEST(Control, NoZigzagDropsAHeldZigzag) {
+ // the scene of LockBreakDropsAHeldZigzag: inside the lock the held left side of the first box makes a 0.9 m jump
+ // in 1 m to the right of the second box. no_zigzag drops it for passing both on the right, without any cost margin
+ TrackGeometry tr({0,10,10,0},{0,0,10,10},Array(4,3.),Array(4,.9),Array(4,.9));
+ const Obstacle first{3.0,3.3,-.25,-.05,0.,0.},block{4.3,4.4,-.2,.85,0.,0.};
+ auto run=[&](int no_zigzag,double v) {
+  b::Options o;o.half_width=.155;o.switching=1;o.switch_lock=3.;o.range=4.;o.no_zigzag=no_zigzag;
+  b::GroupPlanner g(tr.data(),o);
+  auto a=g.plan(0.,.1,v,{first,block});EXPECT_TRUE(a);   // the second box is still out of range
+  if(a){EXPECT_EQ(a->sides.size(),1u);EXPECT_EQ(a->sides[0],1);}   // the car is left of the box: picks and locks the left
+  return g.plan(1.4,.1,v,{first,block});
+ };
+ auto held=run(0,2.);ASSERT_TRUE(held);ASSERT_EQ(held->sides.size(),2u);
+ EXPECT_EQ(held->sides[0],1);EXPECT_EQ(held->sides[1],-1);     // off: the held zigzag
+ auto freed=run(1,2.);ASSERT_TRUE(freed);ASSERT_EQ(freed->sides.size(),2u);
+ EXPECT_EQ(freed->sides[0],-1);EXPECT_EQ(freed->sides[1],-1);  // on: both on the right
+}
+TEST(Control, NoZigzagKeepsAZigzagWhoseReplacementIsOutOfReach) {
+ // the same scene at 8 m/s: the right side of the first box (1.6 m ahead) cannot be reached any more, so nothing changes
+ TrackGeometry tr({0,10,10,0},{0,0,10,10},Array(4,3.),Array(4,.9),Array(4,.9));
+ const Obstacle first{3.0,3.3,-.25,-.05,0.,0.},block{4.3,4.4,-.2,.85,0.,0.};
+ auto run=[&](int no_zigzag) {
+  b::Options o;o.half_width=.155;o.switching=1;o.switch_lock=3.;o.range=4.;o.no_zigzag=no_zigzag;
+  b::GroupPlanner g(tr.data(),o);
+  g.plan(0.,.1,8.,{first,block});
+  return g.plan(1.4,.1,8.,{first,block});
+ };
+ auto off=run(0),on=run(1);ASSERT_TRUE(off);ASSERT_TRUE(on);
+ EXPECT_EQ(on->sides,off->sides);EXPECT_DOUBLE_EQ(on->cost,off->cost);
+}
+TEST(Control, NoZigzagKeepsAPlanWithoutAZigzag) {
+ // one box locked on the left; the car drifts right, so the right side becomes the cheaper one: no zigzag, the lock holds
+ TrackGeometry tr({0,10,10,0},{0,0,10,10},Array(4,3.),Array(4,.9),Array(4,.9));
+ const Obstacle box{3.0,3.3,-.25,-.05,0.,0.};
+ b::Options o;o.half_width=.155;o.switching=1;o.switch_lock=3.;o.range=4.;o.no_zigzag=1;
+ b::GroupPlanner g(tr.data(),o);
+ auto a=g.plan(0.,.1,2.,{box});ASSERT_TRUE(a);ASSERT_EQ(a->sides.size(),1u);EXPECT_EQ(a->sides[0],1);
+ auto c=g.plan(1.4,-.3,2.,{box});ASSERT_TRUE(c);ASSERT_EQ(c->sides.size(),1u);EXPECT_EQ(c->sides[0],1);
+}
+TEST(Control, NoZigzagTwoMeasuresTheShiftOverTheRamp) {
+ // the first box is locked on the left (target about 0.36); a box 1.5 m behind it leaves only its right side (target about -0.05).
+ // the 0.4 m shift over the 1.5 m gap is no zigzag for 1, but the search ramp is 0.9 m (0.3 m off each box): a zigzag for 2
+ TrackGeometry tr({0,10,10,0},{0,0,10,10},Array(4,3.),Array(4,.9),Array(4,.9));
+ const Obstacle first{3.0,3.3,-.25,-.05,0.,0.},block{4.8,5.1,.36,.85,0.,0.};
+ auto run=[&](int no_zigzag) {
+  b::Options o;o.half_width=.155;o.switching=1;o.switch_lock=3.;o.range=4.;o.no_zigzag=no_zigzag;
+  b::GroupPlanner g(tr.data(),o);
+  auto a=g.plan(0.,.1,1.5,{first,block});EXPECT_TRUE(a);
+  if(a){EXPECT_EQ(a->sides.size(),1u);EXPECT_EQ(a->sides[0],1);}
+  return g.plan(1.4,.1,1.5,{first,block});
+ };
+ auto off=run(0),one=run(1),two=run(2);ASSERT_TRUE(off);ASSERT_TRUE(one);ASSERT_TRUE(two);
+ ASSERT_EQ(off->sides.size(),2u);EXPECT_EQ(off->sides[0],1);EXPECT_EQ(off->sides[1],-1);
+ EXPECT_EQ(one->sides,off->sides);
+ ASSERT_EQ(two->sides.size(),2u);EXPECT_EQ(two->sides[0],-1);EXPECT_EQ(two->sides[1],-1);
+}
+TEST(Control, NoZigzagIsValidatedAndReachesThePlanner) {
+ MPPIParams p;p.samples=8;p.horizon=5;p.grp_plan=1;p.grp_clearance=1;
+ {b::NodeConfig n;n.grp_no_zigzag=5;EXPECT_THROW((b::ControlCore(p,n)),std::invalid_argument);}
+ for(int z:{0,1,2,3,4}) {
+  b::NodeConfig n;n.grp_no_zigzag=z;b::ControlCore c(p,n);Fixture f;ASSERT_TRUE(f.load(c));
+  EXPECT_EQ(b::GroupPlannerTestAccess::options(*c.group()).no_zigzag,z);
+ }
+}
+TEST(Control, ReachGeoKeepsTheLockForASideBeyondTheSteeringLimit) {
+ // the scene of LockRoomierLeavesATightHeldSideForAReachableRoomySide. 1.4 m before the box at 1 m/s, from d 0.2, the roomy
+ // right (0.705 m away) passes the shift-acceleration test (0.76 m) but its ramp (1.1 m) needs a curvature of 2.9: beyond the
+ // steering limit. reach_geo keeps the held tight left there; 2.4 m before the box (ramp 2.1 m) it still moves right.
+ const Obstacle a{8.0,8.3,-.1,.1,0.,0.};
+ auto run=[&](int geo,double s,double cd,double v) {
+  TrackGeometry tr({0,4,4,0},{0,0,4,4},Array(4,3.),Array(4,.7),Array(4,1.5));
+  b::Options o;o.half_width=.155;o.switching=1;o.switch_lock=3.;o.range=12.;o.clearance=1;o.cl_thr=.2;o.cl_w=300;o.c_min=.05;
+  o.lock_roomier=1;o.reach_geo=geo;
+  b::GroupPlanner g(tr.data(),o);b::GroupPlannerTestAccess::remember(g,8.15,0.,1,0.);
+  return g.plan(s,cd,v,{a});
+ };
+ auto off=run(0,6.6,.2,1.),on=run(1,6.6,.2,1.);ASSERT_TRUE(off);ASSERT_TRUE(on);
+ EXPECT_EQ(off->sides[0],-1);   // off: lock_roomier moves to the right
+ EXPECT_EQ(on->sides[0],1);     // on: out of steering reach, the lock holds
+ auto far0=run(0,5.6,0.,2.),far1=run(1,5.6,0.,2.);ASSERT_TRUE(far0);ASSERT_TRUE(far1);
+ EXPECT_EQ(far0->sides[0],-1);EXPECT_EQ(far1->sides[0],-1);EXPECT_DOUBLE_EQ(far0->cost,far1->cost);
+}
+TEST(Control, ReachGeoTwoSkipsAFirstChoiceBeyondTheSteeringLimit) {
+ // a new box 1.8 m ahead, the car at d 0.15. The left gap is tight (clearance 0.095), the right roomy but 0.755 m away:
+ // its 1.5 m ramp needs a curvature of 1.66, beyond the steering limit; the left one 0.45. Off and 1 pick the cheaper right,
+ // 2 the left. 1.0 m ahead both ramps are beyond it: 2 then searches as before.
+ const Obstacle box{4.0,4.3,-.2,.1,0.,0.};
+ auto run=[&](int geo,double s) {
+  TrackGeometry tr({0,10,10,0},{0,0,10,10},Array(4,3.),Array(4,.6),Array(4,1.5));
+  b::Options o;o.half_width=.155;o.range=4.;o.clearance=1;o.cl_thr=.2;o.cl_w=300;o.c_min=.05;o.reach_geo=geo;
+  b::GroupPlanner g(tr.data(),o);
+  return g.plan(s,.15,1.,{box});
+ };
+ auto off=run(0,2.2),one=run(1,2.2),two=run(2,2.2);ASSERT_TRUE(off);ASSERT_TRUE(one);ASSERT_TRUE(two);
+ EXPECT_EQ(off->sides[0],-1);EXPECT_EQ(one->sides,off->sides);EXPECT_DOUBLE_EQ(one->cost,off->cost);
+ EXPECT_EQ(two->sides[0],1);
+ auto off_near=run(0,3.0),two_near=run(2,3.0);ASSERT_TRUE(off_near);ASSERT_TRUE(two_near);
+ EXPECT_EQ(two_near->sides,off_near->sides);EXPECT_DOUBLE_EQ(two_near->cost,off_near->cost);
+ // 5: the first choice is free again (as off), the steering limit only guards the replacement of a held side
+ auto five=run(5,2.2);ASSERT_TRUE(five);EXPECT_EQ(five->sides,off->sides);EXPECT_DOUBLE_EQ(five->cost,off->cost);
+}
+TEST(Control, ExitHoldKeepsTheHeldSideBesideTheBox) {
+ // a straight, 1.3 m both sides beside the box, the right closing to 0.4 m past it. exit_reach 3 narrows the right
+ // (the left past the box is roomy): no right target. The right held, the left out of reach at 6 m/s: exit_hold keeps
+ // the right; at 1.5 m/s the left is in reach and it flips as without.
+ Array x,y,l,r;
+ for(int i=0;i<=80;++i){x.push_back(.5*i);y.push_back(0);const double s=.5*i;l.push_back(1.3);r.push_back(s>=8.5 && s<=10.5?.4:1.3);}
+ for(auto [px,py]:{std::pair<double,double>{40,20},{40,40},{20,40},{0,40},{0,20}}){x.push_back(px);y.push_back(py);l.push_back(1.3);r.push_back(1.3);}
+ TrackGeometry tr(x,y,Array(x.size(),6.),l,r);
+ const Obstacle a{8.0,8.3,-.15,.15,0.,0.};
+ auto run=[&](int hold,double v) {
+  b::Options o;o.half_width=.155;o.clearance=1;o.cl_thr=.2;o.cl_w=300;o.cl_each=1;o.exit_reach=3;o.rear=.105;o.exit_hold=hold;
+  o.commit=3;o.commit_fit=1;
+  b::GroupPlanner g(tr.data(),o);b::GroupPlannerTestAccess::remember(g,8.15,0.,-1,0.);
+  return g.plan(4.,0.,v,{a});
+ };
+ auto off=run(0,6.),on=run(1,6.),slow=run(1,1.5);ASSERT_TRUE(off);ASSERT_TRUE(on);ASSERT_TRUE(slow);
+ if(off->sides[0]!=1 || on->sides[0]!=-1 || slow->sides[0]!=1)std::fprintf(stderr,"EXITHOLD off %d on %d slow %d\n",off->sides[0],on->sides[0],slow->sides[0]);
+ EXPECT_EQ(off->sides[0],1);EXPECT_EQ(on->sides[0],-1);EXPECT_EQ(slow->sides[0],1);
+ {MPPIParams p;p.samples=8;p.horizon=5;p.grp_plan=1;p.grp_clearance=1;
+  for(int bad:{-1,3}){b::NodeConfig n;n.grp_exit_hold=bad;EXPECT_THROW((b::ControlCore(p,n)),std::invalid_argument);}
+  b::NodeConfig n;n.grp_exit_hold=1;b::ControlCore c(p,n);Fixture f;ASSERT_TRUE(f.load(c));
+  EXPECT_EQ(b::GroupPlannerTestAccess::options(*c.group()).exit_hold,1);}
+}
+TEST(Control, ExitHoldTwoKeepsAHeldSideNearTheThreshold) {
+ // as ExitHoldKeepsTheHeldSideBesideTheBox with the left wall at 0.98 m: the left past the box keeps 0.52 m, just over
+ // 2*c_pref (0.5). Slow (the left in reach), exit_hold 1 drops the held right and flips; 2 keeps it (0.52 < 0.55).
+ Array x,y,l,r;
+ for(int i=0;i<=80;++i){x.push_back(.5*i);y.push_back(0);const double s=.5*i;l.push_back(.98);r.push_back(s>=8.5 && s<=10.5?.4:1.3);}
+ for(auto [px,py]:{std::pair<double,double>{40,20},{40,40},{20,40},{0,40},{0,20}}){x.push_back(px);y.push_back(py);l.push_back(1.3);r.push_back(1.3);}
+ TrackGeometry tr(x,y,Array(x.size(),6.),l,r);
+ const Obstacle a{8.0,8.3,-.15,.15,0.,0.};
+ auto run=[&](int hold,bool held) {
+  b::Options o;o.half_width=.155;o.clearance=1;o.cl_thr=.2;o.cl_w=300;o.cl_each=1;o.exit_reach=3;o.rear=.105;o.exit_hold=hold;
+  o.commit=3;o.commit_fit=1;
+  b::GroupPlanner g(tr.data(),o);if(held)b::GroupPlannerTestAccess::remember(g,8.15,0.,-1,0.);
+  return g.plan(4.,0.,1.5,{a});
+ };
+ auto one=run(1,true),two=run(2,true),first=run(2,false),first1=run(1,false);
+ ASSERT_TRUE(one);ASSERT_TRUE(two);ASSERT_TRUE(first);ASSERT_TRUE(first1);
+ if(one->sides[0]!=1 || two->sides[0]!=-1)std::fprintf(stderr,"EXITHOLD2 one %d two %d\n",one->sides[0],two->sides[0]);
+ EXPECT_EQ(one->sides[0],1);EXPECT_EQ(two->sides[0],-1);
+ EXPECT_EQ(first->sides,first1->sides);   // the first choice is as with 1
+}
+TEST(Control, BrakeMuIsValidated) {
+ MPPIParams p;p.samples=8;p.horizon=5;
+ for(double bad:{-1.}){b::NodeConfig n;n.brake_mu=bad;EXPECT_THROW((b::ControlCore(p,n)),std::invalid_argument);}
+ {b::NodeConfig n;n.brake_mu=9.;n.brake_k=0.;EXPECT_THROW((b::ControlCore(p,n)),std::invalid_argument);}
+ {b::NodeConfig n;n.brake_mu=9.;EXPECT_NO_THROW((b::ControlCore(p,n)));}
+ for(int bad:{-1,2}){b::NodeConfig n;n.arc_escape_guard_cmd=bad;EXPECT_THROW((b::ControlCore(p,n)),std::invalid_argument);}
+ {b::NodeConfig n;n.arc_escape_guard_cmd=1;EXPECT_NO_THROW((b::ControlCore(p,n)));}
+}
+TEST(Control, BetweenSharesOneTargetForTwoBoxesSideBySide) {
+ // two boxes side by side at s 4.0-4.3, the gap between them d -0.1..0.35. Passed between, without between the two own
+ // targets differ (a jump of the line inside 0.3 m); with between both boxes get the middle of the two.
+ const Obstacle lo{4.0,4.3,-.3,-.1,0.,0.},hi{4.0,4.3,.35,.55,0.,0.};
+ auto run=[&](int between) {
+  TrackGeometry tr({0,10,10,0},{0,0,10,10},Array(4,3.),Array(4,.6),Array(4,.6));
+  b::Options o;o.half_width=.155;o.range=4.;o.clearance=1;o.cl_thr=.2;o.cl_w=300;o.c_min=.05;o.merge=1;o.between=between;
+  b::GroupPlanner g(tr.data(),o);
+  return g.plan(2.0,.1,2.,{lo,hi});
+ };
+ auto off=run(0),on=run(1);ASSERT_TRUE(off);ASSERT_TRUE(on);
+ ASSERT_EQ(on->sides.size(),2u);EXPECT_NE(on->sides[0],on->sides[1]);
+ {
+  double lo_d=1e9,hi_d=-1e9;for(std::size_t i=1;i+1<on->knots_d.size();++i){lo_d=std::min(lo_d,on->knots_d[i]);hi_d=std::max(hi_d,on->knots_d[i]);}
+  EXPECT_NEAR(hi_d-lo_d,0.,1e-9);EXPECT_NEAR(lo_d,.125,1e-6);
+ }
+ {MPPIParams p;p.samples=8;p.horizon=5;p.grp_plan=1;p.grp_clearance=1;
+  for(int bad:{-1,2}){b::NodeConfig n;n.grp_between=bad;EXPECT_THROW((b::ControlCore(p,n)),std::invalid_argument);}
+  b::NodeConfig n;n.grp_between=1;b::ControlCore c(p,n);Fixture f;ASSERT_TRUE(f.load(c));
+  EXPECT_EQ(b::GroupPlannerTestAccess::options(*c.group()).between,1);}
+}
+TEST(Control, ReachGeoIsValidatedAndReachesThePlanner) {
+ MPPIParams p;p.samples=8;p.horizon=5;p.grp_plan=1;p.grp_clearance=1;
+ for(int bad:{-1,6}){b::NodeConfig n;n.grp_reach_geo=bad;EXPECT_THROW((b::ControlCore(p,n)),std::invalid_argument);}
+ for(int z:{0,1,2,3,4,5}) {
+  b::NodeConfig n;n.grp_reach_geo=z;b::ControlCore c(p,n);Fixture f;ASSERT_TRUE(f.load(c));
+  EXPECT_EQ(b::GroupPlannerTestAccess::options(*c.group()).reach_geo,z);
+ }
+}
+TEST(Control, NoZigzagThreeDropsAHeldZigzag) {
+ // the scene of NoZigzagDropsAHeldZigzag: from the left of the first box to the right of the second the body moves 0.46 m
+ // in a 1.0 m gap, where two full-lock arcs make 0.39 m. Three drops it like one.
+ TrackGeometry tr({0,10,10,0},{0,0,10,10},Array(4,3.),Array(4,.9),Array(4,.9));
+ const Obstacle first{3.0,3.3,-.25,-.05,0.,0.},block{4.3,4.4,-.2,.85,0.,0.};
+ b::Options o;o.half_width=.155;o.switching=1;o.switch_lock=3.;o.range=4.;o.no_zigzag=3;
+ b::GroupPlanner g(tr.data(),o);
+ auto a=g.plan(0.,.1,2.,{first,block});ASSERT_TRUE(a);ASSERT_EQ(a->sides.size(),1u);EXPECT_EQ(a->sides[0],1);
+ auto c=g.plan(1.4,.1,2.,{first,block});ASSERT_TRUE(c);ASSERT_EQ(c->sides.size(),2u);
+ EXPECT_EQ(c->sides[0],-1);EXPECT_EQ(c->sides[1],-1);
+}
+TEST(Control, NoZigzagThreeKeepsACrossingTheCarCanSteer) {
+ // right of a box (d 0 to 0.35) and left of a box (d -0.4 to 0) 1.6 m behind it: the cheapest pair, as the other sides are
+ // tight. One measures the 0.81 m between the targets as a zigzag (1.56 > 1.35) and moves to both on the left; the body only
+ // moves 0.31 m and the gap is longer than two full-lock arcs (1.48 m): three keeps the crossing.
+ TrackGeometry tr({0,10,10,0},{0,0,10,10},Array(4,3.),Array(4,.9),Array(4,.9));
+ const Obstacle first{3.0,3.3,0.,.35,0.,0.},second{4.9,5.2,-.4,0.,0.,0.};
+ auto run=[&](int z) {
+  b::Options o;o.half_width=.155;o.range=6.;o.clearance=1;o.cl_thr=.2;o.cl_w=300;o.c_min=.05;o.no_zigzag=z;
+  b::GroupPlanner g(tr.data(),o);
+  return g.plan(0.,-.2,2.,{first,second});
+ };
+ auto off=run(0),one=run(1),three=run(3);ASSERT_TRUE(off);ASSERT_TRUE(one);ASSERT_TRUE(three);
+ ASSERT_EQ(off->sides.size(),2u);EXPECT_EQ(off->sides[0],-1);EXPECT_EQ(off->sides[1],1);
+ EXPECT_NE(one->sides,off->sides);
+ EXPECT_EQ(three->sides,off->sides);EXPECT_DOUBLE_EQ(three->cost,off->cost);
+}
+TEST(Control, ReachGeoTwoKeepsAnInnerShiftIntoACurve) {
+ // a stadium (straights 10 m, half circles of radius 1 m turning left). A box 1 m into the curve, the car 1.8 m before it on
+ // the straight at d 0. The inner (left) gap is tight, the outer (right) one roomy but 0.55 m away: at the ramp end, in the
+ // curve, the right ramp needs 0.65 + 1.21 > 1.35. The left ramp (0.225 m inward) starts on the straight and ends where the
+ // offset alone needs 1.29: nothing beyond the steering limit. Off picks the cheaper right; 2 the left.
+ Array x,y;
+ for(int i=0;i<20;++i){x.push_back(.5*i);y.push_back(0.);}
+ for(int k=0;k<18;++k){double a=-1.57079632679+k*3.14159265359/18;x.push_back(10+std::cos(a));y.push_back(1+std::sin(a));}
+ for(int i=0;i<20;++i){x.push_back(10-.5*i);y.push_back(2.);}
+ for(int k=0;k<18;++k){double a=1.57079632679+k*3.14159265359/18;x.push_back(std::cos(a));y.push_back(1+std::sin(a));}
+ const std::size_t n=x.size();
+ TrackGeometry tr(x,y,Array(n,3.),Array(n,.45),Array(n,.9));
+ const Obstacle box{11.0,11.3,-.2,0.,0.,0.};
+ auto run=[&](int geo) {
+  b::Options o;o.half_width=.155;o.range=4.;o.clearance=1;o.cl_thr=.2;o.cl_w=300;o.c_min=.05;o.kappa_soft=1;o.reach_geo=geo;
+  b::GroupPlanner g(tr.data(),o);
+  return g.plan(9.2,0.,1.,{box});
+ };
+ auto off=run(0),two=run(2);ASSERT_TRUE(off);ASSERT_TRUE(two);
+ EXPECT_EQ(off->sides[0],-1);
+ EXPECT_EQ(two->sides[0],1);
+}
+TEST(Control, NoZigzagThreeGrowsASliverTowardTheSidePassed) {
+ // 5 obstacles, a test seed, lap 2: a 1 cm sliver (d 0.70) and, 0.39 m behind it, a box (d 0.04 to 0.27). As seen, the body
+ // fits between them (d 0.425 to 0.545): no zigzag. The sliver is a box not fully seen yet: grown to sliver_w (0.25) toward
+ // the side passed, the body has to move 0.12 m in the gap, where two full-lock arcs make 0.05 m: a zigzag.
+ TrackGeometry tr({0,10,10,0},{0,0,10,10},Array(4,3.),Array(4,.9),Array(4,.9));
+ const Obstacle sliver{3.0,3.01,.70,.71,0.,0.},box{3.4,3.6,.04,.27,0.,0.};
+ auto run=[&](int z,double sw) {
+  b::Options o;o.half_width=.155;o.range=5.;o.no_zigzag=z;o.sliver_w=sw;
+  b::GroupPlanner g(tr.data(),o);
+  return g.plan(0.,.3,2.,{sliver,box});
+ };
+ auto off=run(0,.25),seen=run(3,0.),grown=run(3,.25);ASSERT_TRUE(off);ASSERT_TRUE(seen);ASSERT_TRUE(grown);
+ ASSERT_EQ(off->sides.size(),2u);EXPECT_EQ(off->sides[0],-1);EXPECT_EQ(off->sides[1],1);
+ EXPECT_EQ(seen->sides,off->sides);
+ ASSERT_EQ(grown->sides.size(),2u);EXPECT_EQ(grown->sides[0],-1);EXPECT_EQ(grown->sides[1],-1);
+}
+TEST(Control, ReachGeoThreeReleasesAHeldRampBeyondTheSteeringLimit) {
+ // a box 1.4 m ahead, its left side held. From d -0.3 the left target (0.505) needs a 1.1 m ramp of curvature 3.3, beyond the
+ // steering limit; the right one (0.205 m away) 0.84. Off and 2 keep the held left; 3 moves to the right.
+ TrackGeometry tr({0,10,10,0},{0,0,10,10},Array(4,3.),Array(4,.9),Array(4,.9));
+ const Obstacle box{3.0,3.3,-.1,.1,0.,0.};
+ auto run=[&](int geo) {
+  b::Options o;o.half_width=.155;o.switching=1;o.switch_lock=3.;o.range=4.;o.reach_geo=geo;
+  b::GroupPlanner g(tr.data(),o);b::GroupPlannerTestAccess::remember(g,3.15,0.,1,0.);
+  return g.plan(1.6,-.3,2.,{box});
+ };
+ auto off=run(0),two=run(2),three=run(3);ASSERT_TRUE(off);ASSERT_TRUE(two);ASSERT_TRUE(three);
+ EXPECT_EQ(off->sides[0],1);EXPECT_EQ(two->sides[0],1);
+ EXPECT_EQ(three->sides[0],-1);
+}
+TEST(Control, ReachGeoThreeKeepsTheHeldSideWhenNoSideIsWithinTheLimit) {
+ // the same box 0.9 m ahead from d -0.3: the right ramp (0.6 m) needs 2.8 too. Nothing within the limit: the lock holds.
+ TrackGeometry tr({0,10,10,0},{0,0,10,10},Array(4,3.),Array(4,.9),Array(4,.9));
+ const Obstacle box{3.0,3.3,-.1,.1,0.,0.};
+ b::Options o;o.half_width=.155;o.switching=1;o.switch_lock=3.;o.range=4.;o.reach_geo=3;
+ b::GroupPlanner g(tr.data(),o);b::GroupPlannerTestAccess::remember(g,3.15,0.,1,0.);
+ auto a=g.plan(2.1,-.3,2.,{box});ASSERT_TRUE(a);EXPECT_EQ(a->sides[0],1);
+}
+TEST(Control, NoZigzagFourKeepsTheMinimumClearanceFromEachBox) {
+ // 5 obstacles, a test seed, lap 2: right of a box (d 0.63 to 0.84) and left of a box (d 0.05 to 0.29) 0.28 m behind it.
+ // Three takes only the half widths: the body fits between them, no zigzag. The search keeps c_min from each box; with it
+ // the body has to move 0.07 m in a gap where two full-lock arcs make 0.03 m. Four (three plus c_min) drops the crossing;
+ // with c_min 0 four is three.
+ TrackGeometry tr({0,10,10,0},{0,0,10,10},Array(4,3.),Array(4,.9),Array(4,.4));
+ const Obstacle first{3.0,3.2,.63,.84,0.,0.},second{3.48,3.72,.05,.29,0.,0.};
+ auto run=[&](int z,double cm) {
+  b::Options o;o.half_width=.155;o.range=5.;o.clearance=1;o.cl_thr=.2;o.cl_w=300;o.c_min=cm;o.no_zigzag=z;
+  b::GroupPlanner g(tr.data(),o);
+  return g.plan(1.8,.12,1.,{first,second});
+ };
+ auto off=run(0,.05),three=run(3,.05),four=run(4,.05),three0=run(3,0.),four0=run(4,0.);
+ ASSERT_TRUE(off);ASSERT_TRUE(three);ASSERT_TRUE(four);ASSERT_TRUE(three0);ASSERT_TRUE(four0);
+ ASSERT_EQ(off->sides.size(),2u);EXPECT_EQ(off->sides[0],-1);EXPECT_EQ(off->sides[1],1);
+ EXPECT_EQ(three->sides,off->sides);
+ EXPECT_EQ(four0->sides,three0->sides);
+ ASSERT_EQ(four->sides.size(),2u);EXPECT_EQ(four->sides[0],-1);EXPECT_EQ(four->sides[1],-1);
+}
+TEST(Control, ExtentMemKeepsTheBoxSeenBeforeASliver) {
+ // 5 obstacles, a test seed, lap 8: a box seen whole (d -0.07 to 0.17), then only its face, a 1 cm sliver at d 0.05.
+ std::vector<ExtentEntry> mem;
+ const Obstacle box{23.31,23.54,-.07,.17,0.,0.},face{23.44,23.45,.05,.06,0.,0.},far{30.,30.3,0.,.3,0.,0.};
+ auto r=merge_extents(mem,{box},3,.45);
+ ASSERT_EQ(r.size(),1u);EXPECT_DOUBLE_EQ(r[0].d_lo,-.07);EXPECT_DOUBLE_EQ(r[0].d_hi,.17);
+ r=merge_extents(mem,{face,far},3,.45);
+ ASSERT_EQ(r.size(),2u);
+ EXPECT_DOUBLE_EQ(r[0].d_lo,-.07);EXPECT_DOUBLE_EQ(r[0].d_hi,.17);EXPECT_DOUBLE_EQ(r[0].s_start,23.31);EXPECT_DOUBLE_EQ(r[0].s_end,23.54);
+ EXPECT_DOUBLE_EQ(r[1].d_lo,0.);EXPECT_DOUBLE_EQ(r[1].d_hi,.3);   // nothing seen near it: as it is
+ r=merge_extents(mem,{face},3,.45);EXPECT_DOUBLE_EQ(r[0].d_hi,.17);   // the merged box is what is remembered
+ for(int k=0;k<4;++k)merge_extents(mem,{},3,.45);   // not seen for more than 3 ticks: forgotten
+ r=merge_extents(mem,{face},3,.45);EXPECT_DOUBLE_EQ(r[0].d_lo,.05);EXPECT_DOUBLE_EQ(r[0].d_hi,.06);
+ mem.clear();merge_extents(mem,{box},3,.45);
+ const Obstacle joined{23.2,23.5,-.6,.1,0.,0.};   // the box run together with a wall: 0.7 m wide, not merged
+ r=merge_extents(mem,{joined},3,.45);EXPECT_DOUBLE_EQ(r[0].d_lo,-.6);EXPECT_DOUBLE_EQ(r[0].d_hi,.1);
+}
+TEST(Control, ExtentMemFeedsTheUnionToThePlannerAndTheMppi) {
+ // The test circle: a 0.3 m box 3.5 m ahead, then only a 1 cm face of it. With the memory the second command is the one
+ // for the box; without it, the one for the face. A box seen far away first changes nothing.
+ Fixture f;f.v=Array(60,6.);
+ auto run=[&](int mem,const std::vector<Obstacle>& first,const std::vector<Obstacle>& second) {
+  MPPIParams p;p.samples=256;p.horizon=30;p.lam=50.;p.grp_plan=1;p.shield_speed=1.5;p.w_speed=2.;p.grp_extent_mem=mem;
+  b::NodeConfig n;n.diagnostics=true;
+  b::ControlCore c(p,n);EXPECT_TRUE(f.load(c));
+  const double a=.3;c.pose(10*std::cos(a),10*std::sin(a),a+1.57079632679,0);c.odometry(5.);
+  c.tracked(first);auto o1=c.control(0);EXPECT_TRUE(o1);
+  c.tracked(second);auto o2=c.control(.05);EXPECT_TRUE(o2);
+  return std::make_pair(o2?o2->steer:NAN,o2?o2->speed:NAN);
+ };
+ const std::vector<Obstacle> box{{6.5,6.8,-.15,.15,0.,0.}},face{{6.6,6.61,-.15,-.14,0.,0.}},away{{20.,20.3,-.15,.15,0.,0.}};
+ auto off=run(0,box,face),on=run(40,box,face);
+ EXPECT_TRUE(on.first!=off.first || on.second!=off.second);
+ auto off2=run(0,away,face),on2=run(40,away,face);
+ EXPECT_DOUBLE_EQ(on2.first,off2.first);EXPECT_DOUBLE_EQ(on2.second,off2.second);
+}
+TEST(Control, ExtentOnlyWidensSliversNotBoxesSeenWhole) {
+ // a box seen at d -0.07 to 0.17, then again whole but shifted (d -0.03 to 0.23: perception jitter), then as a sliver.
+ // With only=0.25 the box seen whole is used as seen; the sliver becomes the union of what was seen.
+ std::vector<ExtentEntry> mem;
+ const Obstacle box{23.31,23.54,-.07,.17,0.,0.},jitter{23.33,23.56,-.03,.23,0.,0.},face{23.44,23.45,.05,.06,0.,0.};
+ merge_extents(mem,{box},3,.45,.25);
+ auto r=merge_extents(mem,{jitter},3,.45,.25);
+ EXPECT_DOUBLE_EQ(r[0].d_lo,-.03);EXPECT_DOUBLE_EQ(r[0].d_hi,.23);EXPECT_DOUBLE_EQ(r[0].s_start,23.33);
+ r=merge_extents(mem,{face},3,.45,.25);
+ EXPECT_DOUBLE_EQ(r[0].d_lo,-.07);EXPECT_DOUBLE_EQ(r[0].d_hi,.23);EXPECT_DOUBLE_EQ(r[0].s_start,23.31);EXPECT_DOUBLE_EQ(r[0].s_end,23.56);
+ mem.clear();merge_extents(mem,{box},3,.45,0.);
+ r=merge_extents(mem,{jitter},3,.45,0.);   // 0: every box, as fx94
+ EXPECT_DOUBLE_EQ(r[0].d_lo,-.07);EXPECT_DOUBLE_EQ(r[0].d_hi,.23);
+}
+TEST(Control, ReachGeoFourDoesNotMoveIntoATighterGap) {
+ // a box 1.4 m ahead with a narrow right gap (target clearance 0.12) and a roomy left one (0.245), the left held.
+ // From d -0.55 the left ramp is beyond the steering limit, the right one is not: 3 moves to the right, 4 keeps the left.
+ TrackGeometry tr({0,10,10,0},{0,0,10,10},Array(4,3.),Array(4,.9),Array(4,.9));
+ const Obstacle box{3.0,3.3,-.35,.1,0.,0.};
+ auto run=[&](int geo) {
+  b::Options o;o.half_width=.155;o.switching=1;o.switch_lock=3.;o.range=4.;o.reach_geo=geo;
+  b::GroupPlanner g(tr.data(),o);b::GroupPlannerTestAccess::remember(g,3.15,0.,1,0.);
+  return g.plan(1.6,-.55,2.,{box});
+ };
+ auto three=run(3),four=run(4);ASSERT_TRUE(three);ASSERT_TRUE(four);
+ EXPECT_EQ(three->sides[0],-1);
+ EXPECT_EQ(four->sides[0],1);
+}
+TEST(Control, ReachGeoFourStillReleasesTowardAsMuchRoom) {
+ // the fx92 scene: both gaps keep the full clearance, so 4 moves to the right as 3 does
+ TrackGeometry tr({0,10,10,0},{0,0,10,10},Array(4,3.),Array(4,.9),Array(4,.9));
+ const Obstacle box{3.0,3.3,-.1,.1,0.,0.};
+ b::Options o;o.half_width=.155;o.switching=1;o.switch_lock=3.;o.range=4.;o.reach_geo=4;
+ b::GroupPlanner g(tr.data(),o);b::GroupPlannerTestAccess::remember(g,3.15,0.,1,0.);
+ auto a=g.plan(1.6,-.3,2.,{box});ASSERT_TRUE(a);EXPECT_EQ(a->sides[0],-1);
+}
+
+#include "arc_escape.hpp"
+namespace {
+// A 20 m square loop: straight edges, 2 m wide (1 m each side).
+const TrackGeometry& square_track() {
+ static std::unique_ptr<TrackGeometry> tr;
+ if(!tr) {
+  Array x,y;
+  for(int i=0;i<200;++i){x.push_back(.1*i);y.push_back(0);}
+  for(int i=0;i<200;++i){x.push_back(20);y.push_back(.1*i);}
+  for(int i=0;i<200;++i){x.push_back(20-.1*i);y.push_back(20);}
+  for(int i=0;i<200;++i){x.push_back(0);y.push_back(20-.1*i);}
+  tr=std::make_unique<TrackGeometry>(x,y,Array(800,1.),Array(800,1.),Array(800,1.));
+ }
+ return *tr;
+}
+}
+TEST(ArcEscape, FindsTheWayRoundABoxAhead) {
+ b::ArcEscapeOptions o;
+ auto p=b::find_arc_escape(square_track(),5.,0.,0.,{{6.,6.3,-.15,.15,0,0}},o);   // 1 m ahead (0.7 m is too close to swing round from straight)
+ ASSERT_TRUE(p);EXPECT_GE(p->clearance,o.margin);EXPECT_NEAR(p->goal_ds,1.6,1e-9);EXPECT_TRUE(p->k1!=0. || p->k2!=0.);
+}
+TEST(ArcEscape, NoWayPastAWallToWallBox) {
+ b::ArcEscapeOptions o;
+ EXPECT_FALSE(b::find_arc_escape(square_track(),5.,0.,0.,{{5.7,6.,-1.,1.,0,0}},o));
+}
+TEST(ArcEscape, NothingAheadIsClear) {
+ b::ArcEscapeOptions o;
+ auto p=b::find_arc_escape(square_track(),5.,0.,0.,{{2.,2.3,-.15,.15,0,0}},o);   // 2.7 m behind
+ ASSERT_TRUE(p);EXPECT_DOUBLE_EQ(p->goal_ds,0.);
+}
+TEST(ArcEscape, ThinBoxGrowsAwayFromTheCar) {
+ b::ArcEscapeOptions o;std::vector<Obstacle> sliver{{5.6,5.61,.10,.11,0,0}};
+ // the car on the left (d 0.5): the sliver is taken as 0.25 long and 0.25 wide, down to d -0.14
+ EXPECT_LT(b::arc_escape_clearance(square_track(),5.,.5,5.6,-.05,0.,sliver,o),0.);
+ EXPECT_GT(b::arc_escape_clearance(square_track(),5.,.5,5.6,.45,0.,sliver,o),.1);
+}
+namespace {
+struct StopPlanner:PlannerRuntime {
+ void bind_group_planner(mppi_racer::GroupPlanner&,GroupEvaluator)override{}
+ std::optional<int> current_idx()const override{return 0;}
+ double speed_profile(int)const override{return 1;}
+ void apply_speed_profile(PreparedSpeedProfile)override{}
+ MPPIResult step(const State&,const std::vector<Obstacle>&,bool,std::optional<double>,Profile*)override{
+  MPPIResult r{};r.steer=0;r.accel=-2;r.speed=0;r.min_ttc=INFINITY;r.traj={{0,0,0,0},{0,0,0,0}};return r;
+ }
+};
+struct EscapeRun { std::vector<double> speed,steer;std::vector<int> diag; };
+EscapeRun escape_run(double wait,std::vector<Obstacle> boxes,double until,double max_s=4.) {
+ b::NodeConfig n;n.arc_escape_s=wait;n.arc_escape_v=1.;n.arc_escape_max=max_s;n.arc_escape_margin=.03;n.speed_lookahead_steps=1;n.diagnostics=true;
+ MPPIParams p;p.samples=8;p.horizon=5;
+ b::ControlCore c(p,n);Fixture f;EXPECT_TRUE(f.load(c));
+ b::ControlCoreTestAccess::planner(c,std::make_unique<StopPlanner>());
+ EscapeRun out;
+ for(int i=0;.025*i<=until+1e-9;++i) {
+  const double now=.025*i;c.pose(10,0,1.57079632679,now);c.odometry(0);c.tracked(boxes);
+  auto cmd=c.control(now);EXPECT_TRUE(cmd);if(!cmd)return out;
+  out.speed.push_back(cmd->speed);out.steer.push_back(cmd->steer);out.diag.push_back(c.diagnostics().forced_stop);
+  c.published(float(cmd->steer),float(cmd->speed),now);
+ }
+ return out;
+}
+}
+TEST(Control, ArcEscapeDrivesAStandingCarRoundTheBox) {
+ const std::vector<Obstacle> box{{1.,1.3,-.15,.15,0,0}};
+ auto off=escape_run(0.,box,1.);
+ for(double v:off.speed)EXPECT_DOUBLE_EQ(v,0.);                                     // off: stands, as before
+ auto on=escape_run(.5,box,1.);
+ EXPECT_DOUBLE_EQ(on.speed[19],0.);EXPECT_EQ(on.diag[19],0);                       // waits 0.5 s
+ EXPECT_DOUBLE_EQ(on.speed[20],1.);EXPECT_EQ(on.diag[20],4);EXPECT_TRUE(std::isfinite(on.steer[20]));   // then drives round
+ EXPECT_DOUBLE_EQ(on.speed.back(),1.);
+}
+TEST(Control, ArcEscapeStandsWhenThereIsNoWay) {
+ auto r=escape_run(.5,{{.7,1.,-2.5,2.5,0,0}},1.1);
+ for(double v:r.speed)EXPECT_DOUBLE_EQ(v,0.);
+ EXPECT_EQ(r.diag[20],5);EXPECT_EQ(r.diag[21],0);EXPECT_EQ(r.diag[40],5);         // looks again every 0.5 s
+}
+TEST(Control, ArcEscapeGivesBackAfterItsTime) {
+ auto r=escape_run(.5,{{1.,1.3,-.15,.15,0,0}},1.6,.3);                             // the car never moves (odometry 0)
+ EXPECT_EQ(r.diag[20],4);EXPECT_EQ(r.diag[32],4);EXPECT_EQ(r.diag[33],0);EXPECT_DOUBLE_EQ(r.speed[33],0.);
+ EXPECT_EQ(r.diag[53],0);EXPECT_EQ(r.diag[54],4);                                 // 0.5 s after giving back it tries again
+}
+TEST(Control, ArcEscapeIsValidated) {
+ auto make=[](double s,double v,double mx,double m){b::NodeConfig n;n.arc_escape_s=s;n.arc_escape_v=v;n.arc_escape_max=mx;n.arc_escape_margin=m;b::ControlCore c(MPPIParams{},n);};
+ EXPECT_THROW(make(-.1,1.,4.,.03),std::invalid_argument);
+ EXPECT_THROW(make(.5,0.,4.,.03),std::invalid_argument);
+ EXPECT_THROW(make(.5,1.,0.,.03),std::invalid_argument);
+ EXPECT_THROW(make(.5,1.,4.,-.01),std::invalid_argument);
+ EXPECT_NO_THROW(make(0.,0.,0.,-1.));
+ EXPECT_NO_THROW(make(.5,1.,4.,.03));
+}
+
+#include <chrono>
+#include <cstdio>
+TEST(ArcEscape, SlowWheelsRuleOutAThrowOver) {
+ b::ArcEscapeOptions o;const std::vector<Obstacle> box{{6.,6.3,-1.,.15,0,0}};   // only the left is open
+ auto fast=b::find_arc_escape(square_track(),5.,0.,0.,box,o);
+ ASSERT_TRUE(fast);
+ o.kappa0=-1.35;o.krate=.5;                                          // wheels hard right, slow to come over
+ EXPECT_FALSE(b::find_arc_escape(square_track(),5.,0.,0.,box,o));
+}
+TEST(ArcEscape, CapKeepsTheTurnAlreadyDriven) {
+ b::ArcEscapeOptions o;o.cap=.05;const std::vector<Obstacle> box{{6.,6.3,-.15,.15,0,0}};
+ o.k1_pref=1.35;auto l=b::find_arc_escape(square_track(),5.,0.,0.,box,o);
+ o.k1_pref=-1.35;auto r=b::find_arc_escape(square_track(),5.,0.,0.,box,o);
+ ASSERT_TRUE(l);ASSERT_TRUE(r);EXPECT_GT(l->k1,0.);EXPECT_LT(r->k1,0.);
+ EXPECT_GE(l->clearance,o.margin);EXPECT_GE(r->clearance,o.margin);
+}
+TEST(ArcEscape, GuardSeesTheDeadEndAhead) {
+ b::ArcEscapeOptions o;const std::vector<Obstacle> box{{6.,6.3,-.15,.15,0,0}};
+ EXPECT_TRUE(b::arc_escape_way_after(square_track(),5.,0.,0.,0.,0.,box,o));
+ EXPECT_FALSE(b::arc_escape_way_after(square_track(),5.,0.,0.,0.,.5,box,o));    // 0.5 m on, straight at it: too close
+ EXPECT_TRUE(b::arc_escape_way_after(square_track(),5.,0.,0.,0.,.5,{{2.,2.3,-.15,.15,0,0}},o));   // nothing ahead
+}
+TEST(ArcEscape, SearchIsQuick) {
+ b::ArcEscapeOptions o;o.kappa0=.3;o.krate=9.;o.cap=.05;o.k1_pref=-.5;
+ const std::vector<Obstacle> box{{6.,6.3,-.15,.15,0,0},{7.5,7.8,.2,.5,0,0}};
+ const auto t0=std::chrono::steady_clock::now();int found=0;
+ for(int i=0;i<20;++i){found+=bool(b::find_arc_escape(square_track(),5.,.01*i,0.,box,o));}
+ const double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t0).count()/20;
+ std::printf("[arc_escape] full search %.2f ms\n",ms);EXPECT_GT(found,0);EXPECT_LT(ms,20.);
+}
+namespace {
+struct DrivePlanner:PlannerRuntime {
+ void bind_group_planner(mppi_racer::GroupPlanner&,GroupEvaluator)override{}
+ std::optional<int> current_idx()const override{return 0;}
+ double speed_profile(int)const override{return 1;}
+ void apply_speed_profile(PreparedSpeedProfile)override{}
+ MPPIResult step(const State&,const std::vector<Obstacle>&,bool,std::optional<double>,Profile*)override{
+  MPPIResult r{};r.steer=0;r.accel=0;r.speed=.6;r.min_ttc=INFINITY;r.traj={{0,0,0,0},{0,0,0,0}};return r;
+ }
+};
+EscapeRun guard_run(double guard,std::vector<Obstacle> boxes) {
+ b::NodeConfig n;n.arc_escape_s=.5;n.arc_escape_v=1.;n.arc_escape_max=4.;n.arc_escape_margin=.03;
+ n.arc_escape_sv=3.2;n.arc_escape_cap=.05;n.arc_escape_guard=guard;n.arc_escape_guard_v=1.;n.speed_lookahead_steps=1;n.diagnostics=true;
+ MPPIParams p;p.samples=8;p.horizon=5;
+ b::ControlCore c(p,n);Fixture f;EXPECT_TRUE(f.load(c));
+ b::ControlCoreTestAccess::planner(c,std::make_unique<DrivePlanner>());
+ EscapeRun out;
+ for(int i=0;i<4;++i) {
+  const double now=.025*i;c.pose(10,0,1.57079632679,now);c.odometry(.6);c.tracked(boxes);
+  auto cmd=c.control(now);EXPECT_TRUE(cmd);if(!cmd)return out;
+  out.speed.push_back(cmd->speed);out.steer.push_back(cmd->steer);out.diag.push_back(c.diagnostics().forced_stop);
+  c.published(float(cmd->steer),float(cmd->speed),now);
+ }
+ return out;
+}
+}
+TEST(Control, ArcEscapeGuardTakesOverBeforeTheDeadEnd) {
+ const std::vector<Obstacle> box{{1.,1.3,-.15,.15,0,0}};
+ auto off=guard_run(0.,box);
+ for(int dg:off.diag)EXPECT_EQ(dg,0);                                // off: the MPPI drives on at it
+ auto on=guard_run(.8,box);                                          // 0.48 m on there is no way left; from here there is
+ EXPECT_EQ(on.diag[0],6);EXPECT_DOUBLE_EQ(on.speed[0],1.);EXPECT_NE(on.steer[0],0.);
+ auto far=guard_run(.8,{{2.5,2.8,-.15,.15,0,0}});                    // a box far enough ahead: no need
+ for(int dg:far.diag)EXPECT_EQ(dg,0);
+}
+TEST(Control, ArcEscapeGuardIsValidated) {
+ auto make=[](double sv,double cap,double g,double gv){b::NodeConfig n;n.arc_escape_s=.5;n.arc_escape_sv=sv;n.arc_escape_cap=cap;n.arc_escape_guard=g;n.arc_escape_guard_v=gv;b::ControlCore c(MPPIParams{},n);};
+ EXPECT_THROW(make(-1.,0.,0.,1.),std::invalid_argument);
+ EXPECT_THROW(make(0.,-.1,0.,1.),std::invalid_argument);
+ EXPECT_THROW(make(0.,0.,-.1,1.),std::invalid_argument);
+ EXPECT_THROW(make(0.,0.,.5,0.),std::invalid_argument);
+ EXPECT_NO_THROW(make(0.,0.,0.,0.));
+ EXPECT_NO_THROW(make(3.2,.05,.5,1.));
+}
+
+TEST(ArcEscape, MemoryKeepsTheBoxSeenBefore) {
+ b::ArcEscapeMemory mem;
+ auto a=b::arc_escape_remember(square_track(),mem,{{6.,6.3,-.15,.15,0,0}},0.,1.5);
+ ASSERT_EQ(a.size(),1u);
+ auto c=b::arc_escape_remember(square_track(),mem,{{6.2,6.21,.1,.11,0,0},{9.,9.3,-.1,.1,0,0}},.5,1.5);   // a sliver of it, and another box
+ ASSERT_EQ(c.size(),2u);
+ EXPECT_DOUBLE_EQ(c[0].s_start,6.);EXPECT_DOUBLE_EQ(c[0].s_end,6.3);EXPECT_DOUBLE_EQ(c[0].d_lo,-.15);EXPECT_DOUBLE_EQ(c[0].d_hi,.15);
+ auto d=b::arc_escape_remember(square_track(),mem,{{6.05,6.4,-.2,.1,0,0}},1.,1.5);   // seen again a bit larger: the union
+ EXPECT_DOUBLE_EQ(d[0].s_end,6.4);EXPECT_DOUBLE_EQ(d[0].d_lo,-.2);EXPECT_DOUBLE_EQ(d[0].d_hi,.15);
+ auto e=b::arc_escape_remember(square_track(),mem,{},2.1,1.5);                       // the far box was last seen at 0.5
+ ASSERT_EQ(e.size(),1u);EXPECT_DOUBLE_EQ(e[0].s_end,6.4);
+ EXPECT_TRUE(b::arc_escape_remember(square_track(),mem,{},2.6,1.5).empty());
+}
+namespace {
+EscapeRun lost_run(int lost) {
+ b::NodeConfig n;n.arc_escape_s=.5;n.arc_escape_v=1.;n.arc_escape_max=4.;n.arc_escape_margin=.03;n.arc_escape_lost=lost;
+ n.speed_lookahead_steps=1;n.diagnostics=true;
+ MPPIParams p;p.samples=8;p.horizon=5;
+ b::ControlCore c(p,n);Fixture f;EXPECT_TRUE(f.load(c));
+ b::ControlCoreTestAccess::planner(c,std::make_unique<DrivePlanner>());
+ EscapeRun out;
+ for(int i=0;i<=30;++i) {
+  const double now=.025*i;c.pose(10,0,1.57079632679,now);c.odometry(0);
+  if(i<24)c.tracked({{1.,1.3,-.15,.15,0,0}});else c.tracked({{.7,1.,-2.5,2.5,0,0}});   // the way closes on the way
+  auto cmd=c.control(now);EXPECT_TRUE(cmd);if(!cmd)return out;
+  out.speed.push_back(cmd->speed);out.steer.push_back(cmd->steer);out.diag.push_back(c.diagnostics().forced_stop);
+  c.published(float(cmd->steer),float(cmd->speed),now);
+ }
+ return out;
+}
+}
+TEST(Control, ArcEscapeLostGivesBackToTheMpc) {
+ auto stand=lost_run(0);
+ EXPECT_EQ(stand.diag[20],4);EXPECT_EQ(stand.diag[24],5);EXPECT_DOUBLE_EQ(stand.speed[24],0.);EXPECT_EQ(stand.diag[30],5);
+ auto give=lost_run(1);
+ EXPECT_EQ(give.diag[20],4);EXPECT_EQ(give.diag[24],7);for(int i=25;i<=30;++i)EXPECT_EQ(give.diag[i],0);   // the MPPI drives (here it stands: the way is shut)
+}
+TEST(Control, ArcEscapeMemIsValidated) {
+ auto make=[](double m,int l){b::NodeConfig n;n.arc_escape_s=.5;n.arc_escape_mem=m;n.arc_escape_lost=l;b::ControlCore c(MPPIParams{},n);};
+ EXPECT_THROW(make(-.1,0),std::invalid_argument);
+ EXPECT_THROW(make(0.,2),std::invalid_argument);
+ EXPECT_NO_THROW(make(1.5,1));
+ auto ok=[](double m){b::NodeConfig n;n.obs_keep=m;b::ControlCore c(MPPIParams{},n);};
+ EXPECT_THROW(ok(-.1),std::invalid_argument);EXPECT_NO_THROW(ok(1.5));
+}
+
+TEST(ArcEscape, GoalStopsBehindTheFirstGroupOfBoxes) {
+ b::ArcEscapeOptions o;
+ const std::vector<Obstacle> apart{{6.,6.3,-.15,.15,0,0},{6.9,7.2,-.9,-.6,0,0}},close{{6.,6.3,-.15,.15,0,0},{6.6,6.9,-.9,-.6,0,0}};
+ auto all=b::find_arc_escape(square_track(),5.,0.,0.,apart,o);
+ if(all)EXPECT_NEAR(all->goal_ds,2.5,1e-9);                           // as before: behind the farthest box (if a way reaches it)
+ o.goal_link=.5;
+ auto first=b::find_arc_escape(square_track(),5.,0.,0.,apart,o);
+ ASSERT_TRUE(first);EXPECT_NEAR(first->goal_ds,1.6,1e-9);              // behind the first box only
+ auto group=b::find_arc_escape(square_track(),5.,0.,0.,close,o);
+ ASSERT_TRUE(group);EXPECT_NEAR(group->goal_ds,2.2,1e-9);              // a box 0.3 m on belongs to the group
+}
+TEST(Control, ArcEscapeLinkIsValidated) {
+ auto make=[](double l){b::NodeConfig n;n.arc_escape_s=.5;n.arc_escape_link=l;b::ControlCore c(MPPIParams{},n);};
+ EXPECT_THROW(make(-.1),std::invalid_argument);
+ EXPECT_NO_THROW(make(.5));
 }

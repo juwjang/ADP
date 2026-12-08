@@ -74,6 +74,33 @@ struct Options {
  // lock_break >0: inside the lock distance, a held combination with a side change sharper than kappa_hard (a zigzag)
  // is dropped for a free choice without one that costs this much less.
  double lock_break=0;
+ // no_zigzag 1: a chosen combination (held or free) with a zigzag is replaced by the cheapest one without,
+ // whatever the cost, when every changed side can still be reached. 2: as 1, the shift measured over the ramp
+ // the search draws (the gap less 0.3 m off each box) instead of the whole gap.
+ // no_zigzag 3: a zigzag is a body shift between neighbouring boxes (box edges and the half width, no clearance)
+ // larger than two full-lock arcs (radius 1/kappa_hard) make in the gap between them; none for a gap of 2/kappa_hard or more.
+ // A box narrower than sliver_w (not fully seen yet) is taken as reaching sliver_w toward the side passed.
+ // no_zigzag 4: as 3, with c_min (the clearance the search keeps) added on each side of the shift.
+ int no_zigzag=0;
+ // reach_geo 1: lock_roomier and no_zigzag leave a held side only for sides whose cosine ramp (ending 0.3 m before
+ // the box) stays within the steering limit the road leaves (kappa_hard less the largest road curvature on the way).
+ // 2: also skip, in the search, a first ramp toward a new obstacle that somewhere needs more curvature (road at the offset
+ // plus ramp) than both the steering limit and the offset alone (searched again without, if none is left).
+ // 3: also, when the first ramp of the chosen (held) combination needs that much, the free choice within the limit
+ // (held rows checked too) replaces it; with none within the limit the choice stays.
+ // 4: as 3, but not when a changed obstacle would lose target clearance (no move into a tighter gap).
+ // 5: as 4, but the search does not check the first ramp when it first picks a side for a new obstacle: only the
+ // replacement of a held choice (3, 4) uses the steering limit.
+ int reach_geo=0;
+ // between 1: two neighbouring boxes passed on the two sides of the gap between them (above the lower one, below the
+ // upper one) closer along s than the car body (front+rear) share one target, the middle of the gap between them, with
+ // each clearance taken at it; such a pair is no zigzag for lock_break and lock_roomier.
+ int between=0;
+ // exit_hold 1: with commit, a locked side whose target the walls past the box (exit_reach) took away is kept, aimed at
+ // the walls beside the box, while the other side is out of reach (the commit fallback otherwise measures the narrowed walls).
+ // exit_hold 2: as 1, and exit_reach 3 narrows a held side only when the other side keeps 2*c_pref+0.05 past the box
+ // (a 0.05 m hysteresis: box extents jitter by about a centimetre).
+ int exit_hold=0;
  int merge=0, ramp_k=0, diag=0, real=0, alt_diag=0;
  double hw_real=.1016, front=.435, rear=.105, err_shift=.62, err_speed=0, err_cap=0;
  double pair_w=0.0;

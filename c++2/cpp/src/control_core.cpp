@@ -17,7 +17,7 @@ Options options(const MPPIParams& p,const NodeConfig& c) {
  o.kappa_max=p.grp_kappa_max;o.shift_ay=p.grp_shift_ay;o.release=p.grp_release;o.clip=p.grp_clip;
  o.clip_margin=p.grp_clip_margin;o.switching=p.grp_switch;o.switch_margin=p.grp_switch_margin;
  o.switch_lock=p.grp_switch_lock;o.clearance=p.grp_clearance;o.cl_thr=p.grp_cl_thr;o.cl_w=p.grp_cl_w;
- o.real=c.grp_real==1;o.hw_real=c.grp_hw_real;o.front=p.fp_front;o.rear=p.fp_rear;o.err_shift=c.grp_err_shift;o.err_speed=c.grp_err_speed;o.err_cap=c.grp_err_cap;o.diag=c.grp_diag==1;o.alt_diag=c.grp_alt_diag==1;o.merge=c.grp_merge;o.ramp_k=c.grp_ramp_k;o.pair_w=c.grp_pair_w;o.lock_override=c.grp_lock_override;o.cl_release=c.grp_cl_release;o.force_side=c.grp_force_side;o.force_s0=c.grp_force_s0;o.force_s1=c.grp_force_s1;o.os=c.grp_os;o.new_margin=c.grp_new_margin;o.new_front=c.grp_new_front;o.new_move=c.grp_new_move;o.commit=c.grp_commit;o.merge_cap=c.grp_merge_cap;o.tight_thr=c.grp_tight_thr;o.roomy_margin=c.grp_roomy_margin;o.commit_fit=c.grp_commit_fit;o.switch_hold=c.grp_switch_hold;o.tight_body=c.grp_tight_body;o.kappa_soft=c.grp_kappa_soft;o.switch_prog=c.grp_switch_prog;o.lock_break=c.grp_lock_break;o.cl_each=c.grp_cl_each;o.lock_roomier=c.grp_lock_roomier;o.keep_release=c.grp_keep_release;o.exit_reach=c.grp_exit_reach;o.exit_ms=p.obs_margin_s;o.tight_all=c.grp_tight_all;o.sliver_w=c.grp_sliver_w;o.keep_line=c.grp_keep_line;return o;
+ o.real=c.grp_real==1;o.hw_real=c.grp_hw_real;o.front=p.fp_front;o.rear=p.fp_rear;o.err_shift=c.grp_err_shift;o.err_speed=c.grp_err_speed;o.err_cap=c.grp_err_cap;o.diag=c.grp_diag==1;o.alt_diag=c.grp_alt_diag==1;o.merge=c.grp_merge;o.ramp_k=c.grp_ramp_k;o.pair_w=c.grp_pair_w;o.lock_override=c.grp_lock_override;o.cl_release=c.grp_cl_release;o.force_side=c.grp_force_side;o.force_s0=c.grp_force_s0;o.force_s1=c.grp_force_s1;o.os=c.grp_os;o.new_margin=c.grp_new_margin;o.new_front=c.grp_new_front;o.new_move=c.grp_new_move;o.commit=c.grp_commit;o.merge_cap=c.grp_merge_cap;o.tight_thr=c.grp_tight_thr;o.roomy_margin=c.grp_roomy_margin;o.commit_fit=c.grp_commit_fit;o.switch_hold=c.grp_switch_hold;o.tight_body=c.grp_tight_body;o.kappa_soft=c.grp_kappa_soft;o.switch_prog=c.grp_switch_prog;o.lock_break=c.grp_lock_break;o.cl_each=c.grp_cl_each;o.lock_roomier=c.grp_lock_roomier;o.keep_release=c.grp_keep_release;o.exit_reach=c.grp_exit_reach;o.exit_ms=p.obs_margin_s;o.tight_all=c.grp_tight_all;o.sliver_w=c.grp_sliver_w;o.keep_line=c.grp_keep_line;o.no_zigzag=c.grp_no_zigzag;o.reach_geo=c.grp_reach_geo;o.between=c.grp_between;o.exit_hold=c.grp_exit_hold;return o;
 }
 // fast_prof rule profile; with fast_sight_min, capped at the waypoint speed on the short-sight points (blind).
 PreparedSpeedProfile rule_profile(TrackGeometry& t,const NodeConfig& c,const std::vector<bool>& blind,const Array& vx) {
@@ -48,10 +48,24 @@ ControlCore::ControlCore(MPPIParams p,NodeConfig c):p_(p),c_(c),steering_(p.stee
  if(!(std::isfinite(c.control_rate)&&c.control_rate>0&&p.dt>0&&p.horizon>0&&p.samples>0&&c.k_accel>0&&c.k_brake>0&&
  c.state_timeout>0&&c.steer_lpf_alpha>=0&&c.steer_lpf_alpha<=1))throw std::invalid_argument("invalid control parameters");
  if(c.grp_real!=0 && c.grp_real!=1)throw std::invalid_argument("grp_real must be 0 or 1");
+ if(!(c.arc_escape_s>=0) || (c.arc_escape_s>0 && !(c.arc_escape_v>0 && c.arc_escape_max>0 && c.arc_escape_margin>=0)))
+  throw std::invalid_argument("arc_escape_s must be >= 0, and with it arc_escape_v, arc_escape_max > 0 and arc_escape_margin >= 0");
+ if(!(c.arc_escape_sv>=0 && c.arc_escape_cap>=0 && c.arc_escape_guard>=0) || (c.arc_escape_guard>0 && !(c.arc_escape_guard_v>0)))
+  throw std::invalid_argument("arc_escape_sv, arc_escape_cap, arc_escape_guard must be >= 0, and arc_escape_guard_v > 0 with the guard");
+ if(!(c.arc_escape_mem>=0) || (c.arc_escape_lost!=0 && c.arc_escape_lost!=1))
+  throw std::invalid_argument("arc_escape_mem must be >= 0 and arc_escape_lost 0 or 1");
+ if(!(c.arc_escape_link>=0))throw std::invalid_argument("arc_escape_link must be >= 0");
+ if(!(c.obs_keep>=0))throw std::invalid_argument("obs_keep must be >= 0");
+ if(!(c.brake_mu>=0) || !(c.brake_k>0))throw std::invalid_argument("brake_mu must be >= 0 and brake_k > 0");
+ if(c.arc_escape_guard_cmd!=0 && c.arc_escape_guard_cmd!=1)throw std::invalid_argument("arc_escape_guard_cmd must be 0 or 1");
  if(c.grp_cl_each!=0 && c.grp_cl_each!=1)throw std::invalid_argument("grp_cl_each must be 0 or 1");
  if(c.grp_keep_line<0 || c.grp_keep_line>2)throw std::invalid_argument("grp_keep_line must be 0, 1 or 2");
  if(c.grp_tight_all!=0 && c.grp_tight_all!=1)throw std::invalid_argument("grp_tight_all must be 0 or 1");
  if(!(c.grp_sliver_w>=0))throw std::invalid_argument("grp_sliver_w must be >= 0");
+ if(c.grp_no_zigzag<0 || c.grp_no_zigzag>4)throw std::invalid_argument("grp_no_zigzag must be 0 to 4");
+ if(c.grp_reach_geo<0 || c.grp_reach_geo>5)throw std::invalid_argument("grp_reach_geo must be 0 to 5");
+ if(c.grp_between<0 || c.grp_between>1)throw std::invalid_argument("grp_between must be 0 or 1");
+ if(c.grp_exit_hold<0 || c.grp_exit_hold>2)throw std::invalid_argument("grp_exit_hold must be 0 to 2");
  if(c.grp_settle!=0 && c.grp_settle!=1)throw std::invalid_argument("grp_settle must be 0 or 1");
  if(c.grp_lock_roomier!=0 && c.grp_lock_roomier!=1)throw std::invalid_argument("grp_lock_roomier must be 0 or 1");
  if(c.grp_keep_release!=0 && c.grp_keep_release!=1)throw std::invalid_argument("grp_keep_release must be 0 or 1");
@@ -190,6 +204,23 @@ std::optional<Drive> ControlCore::control(double now) {
  State state=*pose_;state.v=std::max(*velocity_,0.);
  if(c_.diagnostics){diag_.x=state.x;diag_.y=state.y;diag_.yaw=state.yaw;diag_.v=state.v;}
  if(!std::isfinite(state.x)||!std::isfinite(state.y)||!std::isfinite(state.yaw)||!std::isfinite(*velocity_))throw std::runtime_error("nonfinite state");
+ if(c_.obs_keep>0) {   // st16: a shrunk box is replaced by its last whole view
+  const auto& tr=*track_;
+  obs_keep_.erase(std::remove_if(obs_keep_.begin(),obs_keep_.end(),[&](const auto& m){return now-m.t>c_.obs_keep+1e-9;}),obs_keep_.end());
+  std::vector<Obstacle> out;out.reserve(obstacles_.size());
+  for(const auto& b:obstacles_) {
+   const double bl=std::max(tr.s_diff(b.s_end,b.s_start),0.),bw=b.d_hi-b.d_lo;ObsKeep* hit=nullptr;
+   for(auto& m:obs_keep_) {
+    const double ml=std::max(tr.s_diff(m.box.s_end,m.box.s_start),0.),b0=tr.s_diff(b.s_start,m.box.s_start),b1=b0+bl;
+    if(b1<-.2 || b0>ml+.2 || b.d_hi<m.box.d_lo-.2 || b.d_lo>m.box.d_hi+.2)continue;
+    hit=&m;break;
+   }
+   if(!hit){obs_keep_.push_back({b,bw,bl,now});out.push_back(b);continue;}
+   hit->t=now;hit->maxw=std::max(hit->maxw,bw);hit->maxl=std::max(hit->maxl,bl);
+   if(bw>=.6*hit->maxw && bl>=.6*hit->maxl){hit->box=b;out.push_back(b);}else out.push_back(hit->box);
+  }
+  obstacles_=std::move(out);
+ }
  if(last_step_)since_shift_+=now-*last_step_;
  last_step_=now;bool shift=since_shift_>=p_.dt;
  if(shift)since_shift_=std::min(since_shift_-p_.dt,p_.dt);
@@ -220,6 +251,7 @@ std::optional<Drive> ControlCore::control(double now) {
    for(const auto& o:obstacles_) {
     if(track_->s_diff(o.s_end,at.s)<-p_.half_length)continue;   // already behind the car
     if(c_.fast_revert_sel && std::max(o.d_lo-hi,lo-o.d_hi)-p_.half_width>=p_.obs_margin_d)continue;
+    if(c_.fast_revert_tight && group_ && group_->roomy())continue;   // fast_revert_tight: a roomy pass keeps the fast profile
     spans.push_back({o.s_start-c_.fast_revert_win,o.s_end+p_.half_length});
    }
    if(!spans.empty()){fast_seen_=now;fast_spans_=std::move(spans);}
@@ -318,6 +350,51 @@ std::optional<Drive> ControlCore::control(double now) {
  const double cap=v*c_.vis_cap_scale;
  if(c_.diagnostics)diag_.vis_cap=cap;
  speed=std::min(speed,cap);
+ }
+ if(c_.arc_escape_s>0) {
+  // arc_escape: see NodeConfig
+  if(obstacles_.empty()){esc_from_.reset();esc_goal_.reset();esc_k1_.reset();}
+  else {
+   const auto pr=project();
+   const double heading=std::remainder(state.yaw-track_->data().psi[pr.idx],2*std::acos(-1.));
+   if(!esc_goal_){if(state.v<.1){if(!esc_from_)esc_from_=now;}else esc_from_.reset();}
+   const bool start=!esc_goal_ && esc_from_ && now-*esc_from_>=c_.arc_escape_s-1e-9;
+   ArcEscapeOptions o;o.kappa_max=std::tan(p_.steer_max)/p_.wheelbase;o.margin=c_.arc_escape_margin;
+   o.front=p_.fp_front;o.rear=p_.fp_rear;o.half_width=p_.fp_half_width;
+   if(c_.arc_escape_sv>0) {                                  // the wheels turn at sv rad/s from where they are
+    o.kappa0=std::tan(last_steer_)/p_.wheelbase;
+    o.krate=c_.arc_escape_sv/(std::max(std::max(c_.arc_escape_v,state.v),.3)*p_.wheelbase);
+   }
+   o.cap=c_.arc_escape_cap;if(esc_k1_)o.k1_pref=*esc_k1_;o.goal_link=c_.arc_escape_link;
+   const std::vector<Obstacle> eobs=c_.arc_escape_mem>0?arc_escape_remember(*track_,esc_mem_,obstacles_,now,c_.arc_escape_mem):obstacles_;
+   bool guard=false;
+   if(!esc_goal_ && !start && c_.arc_escape_guard>0 && state.v>=.1 && state.v<c_.arc_escape_guard_v
+      && (!c_.arc_escape_guard_cmd || speed<c_.arc_escape_guard_v))   // guard_cmd: not while the command speeds up
+    guard=!arc_escape_way_after(*track_,pr.s,pr.d,heading,std::tan(steer)/p_.wheelbase,
+                                std::max(state.v,speed)*c_.arc_escape_guard,eobs,o);
+   if(start||guard||esc_goal_) {
+    const auto path=find_arc_escape(*track_,pr.s,pr.d,heading,eobs,o);
+    int dg=-1;
+    if(start||guard) {
+     if(path && path->goal_ds>0){esc_goal_=pr.s+path->goal_ds;esc_start_=now;esc_k1_.reset();}
+     else if(start){esc_from_=now;dg=5;}                     // no way (or nothing ahead): wait, then look again
+    }                                                        // the guard with no way from here either leaves it to the MPPI
+    if(esc_goal_) {
+     const bool done=now-*esc_start_>c_.arc_escape_max+1e-9 || track_->s_diff(pr.s,*esc_goal_)>=0 || (path && path->goal_ds<=0);
+     if(done){esc_goal_.reset();esc_from_.reset();esc_k1_.reset();dg=0;}
+     else if(path){steer=std::clamp(std::atan(path->k1*p_.wheelbase),-p_.steer_max,p_.steer_max);last_steer_=steer;
+                   speed=std::max(c_.arc_escape_v,guard?state.v:0.);esc_k1_=path->k1;dg=guard?6:4;}
+     else if(c_.arc_escape_lost){esc_goal_.reset();esc_from_.reset();esc_k1_.reset();dg=7;}   // lost the way: back to the MPPI
+     else{speed=0;dg=5;}                                     // blocked on the way: stand, the next ticks look again
+    }
+    if(c_.diagnostics && dg>=0)diag_.forced_stop=dg;
+   }
+  }
+ }
+ if(c_.brake_mu>0 && speed<state.v && (result.shield || tight)) {   // brake_mu: no hard shield brake in a turn (see NodeConfig)
+  const double alat=state.v*state.v*std::abs(std::tan(steer))/p_.wheelbase;
+  const double room=std::max(std::sqrt(std::max(c_.brake_mu*c_.brake_mu-alat*alat,0.)),4.);
+  speed=std::max(speed,state.v-room/c_.brake_k);
  }
  if(c_.unstick_s>0) {
  if(state.v>.1||!moved_)moved_=now;
