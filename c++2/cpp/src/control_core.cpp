@@ -17,7 +17,7 @@ Options options(const MPPIParams& p,const NodeConfig& c) {
  o.kappa_max=p.grp_kappa_max;o.shift_ay=p.grp_shift_ay;o.release=p.grp_release;o.clip=p.grp_clip;
  o.clip_margin=p.grp_clip_margin;o.switching=p.grp_switch;o.switch_margin=p.grp_switch_margin;
  o.switch_lock=p.grp_switch_lock;o.clearance=p.grp_clearance;o.cl_thr=p.grp_cl_thr;o.cl_w=p.grp_cl_w;
- o.real=c.grp_real==1;o.hw_real=c.grp_hw_real;o.front=p.fp_front;o.rear=p.fp_rear;o.err_shift=c.grp_err_shift;o.err_speed=c.grp_err_speed;o.err_cap=c.grp_err_cap;o.diag=c.grp_diag==1;o.alt_diag=c.grp_alt_diag==1;o.merge=c.grp_merge;o.ramp_k=c.grp_ramp_k;o.pair_w=c.grp_pair_w;o.lock_override=c.grp_lock_override;o.cl_release=c.grp_cl_release;o.force_side=c.grp_force_side;o.force_s0=c.grp_force_s0;o.force_s1=c.grp_force_s1;o.os=c.grp_os;o.new_margin=c.grp_new_margin;o.new_front=c.grp_new_front;o.new_move=c.grp_new_move;o.commit=c.grp_commit;o.merge_cap=c.grp_merge_cap;o.tight_thr=c.grp_tight_thr;o.roomy_margin=c.grp_roomy_margin;o.commit_fit=c.grp_commit_fit;o.switch_hold=c.grp_switch_hold;o.tight_body=c.grp_tight_body;o.kappa_soft=c.grp_kappa_soft;o.switch_prog=c.grp_switch_prog;o.lock_break=c.grp_lock_break;o.cl_each=c.grp_cl_each;o.lock_roomier=c.grp_lock_roomier;o.keep_release=c.grp_keep_release;o.exit_reach=c.grp_exit_reach;o.exit_ms=p.obs_margin_s;o.tight_all=c.grp_tight_all;o.sliver_w=c.grp_sliver_w;o.keep_line=c.grp_keep_line;o.no_zigzag=c.grp_no_zigzag;o.reach_geo=c.grp_reach_geo;o.between=c.grp_between;o.exit_hold=c.grp_exit_hold;return o;
+ o.real=c.grp_real==1;o.hw_real=c.grp_hw_real;o.front=p.fp_front;o.rear=p.fp_rear;o.err_shift=c.grp_err_shift;o.err_speed=c.grp_err_speed;o.err_cap=c.grp_err_cap;o.diag=c.grp_diag==1;o.alt_diag=c.grp_alt_diag==1;o.merge=c.grp_merge;o.ramp_k=c.grp_ramp_k;o.pair_w=c.grp_pair_w;o.lock_override=c.grp_lock_override;o.cl_release=c.grp_cl_release;o.force_side=c.grp_force_side;o.force_s0=c.grp_force_s0;o.force_s1=c.grp_force_s1;o.os=c.grp_os;o.new_margin=c.grp_new_margin;o.new_front=c.grp_new_front;o.new_move=c.grp_new_move;o.commit=c.grp_commit;o.merge_cap=c.grp_merge_cap;o.tight_thr=c.grp_tight_thr;o.roomy_margin=c.grp_roomy_margin;o.commit_fit=c.grp_commit_fit;o.switch_hold=c.grp_switch_hold;o.tight_body=c.grp_tight_body;o.kappa_soft=c.grp_kappa_soft;o.switch_prog=c.grp_switch_prog;o.lock_break=c.grp_lock_break;o.cl_each=c.grp_cl_each;o.lock_roomier=c.grp_lock_roomier;o.switch_reach=c.grp_switch_reach;o.keep_release=c.grp_keep_release;o.exit_reach=c.grp_exit_reach;o.exit_ms=p.obs_margin_s;o.tight_all=c.grp_tight_all;o.sliver_w=c.grp_sliver_w;o.keep_line=c.grp_keep_line;o.no_zigzag=c.grp_no_zigzag;o.reach_geo=c.grp_reach_geo;o.between=c.grp_between;o.exit_hold=c.grp_exit_hold;return o;
 }
 // fast_prof rule profile; with fast_sight_min, capped at the waypoint speed on the short-sight points (blind).
 PreparedSpeedProfile rule_profile(TrackGeometry& t,const NodeConfig& c,const std::vector<bool>& blind,const Array& vx) {
@@ -68,6 +68,7 @@ ControlCore::ControlCore(MPPIParams p,NodeConfig c):p_(p),c_(c),steering_(p.stee
  if(c.grp_exit_hold<0 || c.grp_exit_hold>2)throw std::invalid_argument("grp_exit_hold must be 0 to 2");
  if(c.grp_settle!=0 && c.grp_settle!=1)throw std::invalid_argument("grp_settle must be 0 or 1");
  if(c.grp_lock_roomier!=0 && c.grp_lock_roomier!=1)throw std::invalid_argument("grp_lock_roomier must be 0 or 1");
+ if(c.grp_switch_reach!=0 && c.grp_switch_reach!=1)throw std::invalid_argument("grp_switch_reach must be 0 or 1");
  if(c.grp_keep_release!=0 && c.grp_keep_release!=1)throw std::invalid_argument("grp_keep_release must be 0 or 1");
  if(c.grp_exit_reach<0 || c.grp_exit_reach>3)throw std::invalid_argument("grp_exit_reach must be 0, 1, 2 or 3");
  if(c.grp_real==1 && !(std::isfinite(p.fp_front)&&p.fp_front>=0 && std::isfinite(p.fp_rear)&&p.fp_rear>=0))throw std::invalid_argument("invalid footprint lengths");
@@ -164,7 +165,8 @@ bool ControlCore::waypoints(Array x,Array y,Array v,Array l,Array r) {
  ++generation_;return true;
  }catch(const std::exception&){return false;}
 }
-void ControlCore::pose(double x,double y,double yaw,double time){pose_=State{x,y,yaw,0};pose_time_=time;}
+void ControlCore::pose(double x,double y,double yaw,double time){pose_=State{x,y,yaw,0};pose_time_=time;
+ if(c_.pose_lead_s>0){yaw_hist_.push_back({time,yaw});if(yaw_hist_.size()>8)yaw_hist_.erase(yaw_hist_.begin());}}
 void ControlCore::refresh(){obstacles_=c_.raw_obstacles&&raw_?merge_obstacles(published_,raw_->confirmed(),track_->data()):published_;}
 void ControlCore::tracked(std::vector<Obstacle> obs){if(!c_.raw_obstacles && perception_frames_<1000)++perception_frames_;published_=std::move(obs);refresh();}
 void ControlCore::raw(double now,const std::vector<std::array<double,4>>& det) {
@@ -225,7 +227,17 @@ std::optional<Drive> ControlCore::control(double now) {
  last_step_=now;bool shift=since_shift_>=p_.dt;
  if(shift)since_shift_=std::min(since_shift_-p_.dt,p_.dt);
  double steer_now=steering_.estimate(now);State plan_state=state;
- if(c_.delay_comp_s>0) {
+ if(c_.pose_lead_s>0) {   // st30: start from where the car is now (see NodeConfig)
+  const double lead=std::clamp(now-*pose_time_+c_.pose_lead_s,0.,.2),rmax=p_.v_max*std::tan(p_.steer_max)/p_.wheelbase;
+  double r=0;
+  for(int k=int(yaw_hist_.size())-2;k>=0;--k) {
+   const double dt=yaw_hist_.back().first-yaw_hist_[k].first;
+   if(dt>=.035){r=std::remainder(yaw_hist_.back().second-yaw_hist_[k].second,2*std::acos(-1.))/dt;break;}
+  }
+  r=std::clamp(r,-rmax,rmax);
+  const int n=std::max(1,int(std::ceil(lead/.01)));const double h=lead/n;
+  for(int i=0;i<n;++i){const double ym=plan_state.yaw+.5*r*h;plan_state.x+=plan_state.v*std::cos(ym)*h;plan_state.y+=plan_state.v*std::sin(ym)*h;plan_state.yaw+=r*h;}
+ } else if(c_.delay_comp_s>0) {
  auto prediction=predict_state(state,steer_now,steering_.target_angle(),last_accel_,c_.delay_comp_s,p_.wheelbase,p_.v_max,p_.steer_max,p_.steer_rate_max);
  plan_state=prediction.first;steer_now=prediction.second;
  }
@@ -275,6 +287,8 @@ std::optional<Drive> ControlCore::control(double now) {
  auto result=planner_->step(plan_state,obstacles_,shift,steer_now);
  if(c_.diagnostics){diag_.accel=result.accel;diag_.min_ttc=result.min_ttc;diag_.shield=result.shield;diag_.forced_stop=0;
  if(result.traj.size()>1)diag_.plan_v0=result.traj[1][3];
+ if(!result.traj.empty()){diag_.px0=result.traj[0][0];diag_.py0=result.traj[0][1];}
+ if(result.traj.size()>10){diag_.px5=result.traj[5][0];diag_.py5=result.traj[5][1];diag_.px10=result.traj[10][0];diag_.py10=result.traj[10][1];}
  if(!result.traj.empty()){diag_.plan_vmin=result.traj[0][3];for(const auto& p:result.traj)diag_.plan_vmin=std::min(diag_.plan_vmin,p[3]);}}
  if(!std::isfinite(result.steer)||!std::isfinite(result.accel)||!std::isfinite(result.speed))throw std::runtime_error("nonfinite planner command");
  double steer=std::clamp(lowpass(last_steer_,result.steer,c_.steer_lpf_alpha),-p_.steer_max,p_.steer_max);

@@ -15,6 +15,9 @@ struct MPPIParams {
     double steer_max = 0.4189;
     double steer_rate_max = 3.2;
     int model_st_substeps = 0;
+    // st_init_obs 1: the ST rollout starts from the yaw rate and slip angle carried tick to tick with the same ST
+    // equations (steer estimate, current speed) instead of the kinematic values for the current steer.
+    int st_init_obs = 0;
     double yaw_understeer = 0.0;
     double v_max = 10.0;
     double a_max = 8.0;
@@ -69,6 +72,8 @@ struct MPPIParams {
     int grp_plan = 0;
     double grp_extent_only = 0.0;  // >0: grp_extent_mem widens only boxes narrower in d than this
     int grp_extent_mem = 0;  // >0: planner and MPPI costs see merge_extents(obstacles, memory, this many calls, 0.45)
+    double under_slope = 0.0;  // >0: no w_speed_under on a step whose group plan has |dd/ds| above this within under_look m
+    double under_look = 3.0;   // under_slope: how far ahead (m) a plan segment may start to count
     double grp_sliver_mppi = 0.0;  // >0: the MPPI costs see grow_slivers(obstacles, group plan, this width)
     double grp_range = 9.0;
     double grp_gap = 4.0;

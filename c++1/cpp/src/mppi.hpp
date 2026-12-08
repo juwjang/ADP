@@ -76,8 +76,12 @@ private:
     GroupPlanner* group_planner_=nullptr;
     bool group_started_=false;
     std::vector<ExtentEntry> extent_mem_;   // grp_extent_mem: the boxes seen
+    bool under_off_=false;   // under_slope: this step's plan turns steeply, use the symmetric speed weight
     double vref_cap_=std::numeric_limits<double>::infinity();   // plan_vref: speed reference cap for this step
     GroupEvaluator group_evaluator_;
+    std::optional<double> st_obs_t_;   // st_init_obs: time, steer, yaw rate, slip angle of the last step
+    double st_obs_d_=0., st_obs_r_=0., st_obs_b_=0.;
+    std::optional<std::pair<double,double>> st_init_;   // this step's rollout start (yaw rate, slip angle)
     Clock clock_;
     std::mt19937_64 rng_;
     std::normal_distribution<double> normal_;

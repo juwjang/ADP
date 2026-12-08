@@ -62,6 +62,8 @@ MPPI::MPPI(const TrackGeometry& geometry,MPPIParams p,std::optional<std::uint64_
         throw std::invalid_argument("grp_extent_only must be >= 0");
     if (p.grp_extent_mem<0)
         throw std::invalid_argument("grp_extent_mem must be >= 0");
+    if (!(p.under_slope>=0.) || !(p.under_look>0.))
+        throw std::invalid_argument("under_slope must be >= 0 and under_look > 0");
     if (!(p.grp_sliver_mppi>=0.))
         throw std::invalid_argument("grp_sliver_mppi must be >= 0");
     if (p.margin_squeeze && !(0. < p.squeeze_floor_d && p.squeeze_floor_d <= p.obs_margin_d))
@@ -167,7 +169,9 @@ Frenet MPPI::frenet(const ModelBatch& traj,int idx0) const {
 ModelRollout MPPI::rollout(State state,double steer,const ModelBatch& controls) const {
     const auto& p=params;
     if (!obs_mode && p.model_st_substeps>0)
-        return rollout_st_fast(state,steer,controls,p.dt,p.v_max,p.steer_max,p.steer_rate_max,p.model_st_substeps);
+        return st_init_ ? rollout_st_fast(state,steer,controls,p.dt,p.v_max,p.steer_max,p.steer_rate_max,p.model_st_substeps,
+                                          STParams{},st_init_->first,st_init_->second)
+                        : rollout_st_fast(state,steer,controls,p.dt,p.v_max,p.steer_max,p.steer_rate_max,p.model_st_substeps);
     return rollout_with_steering_lag(state,steer,controls,p.dt,p.wheelbase,p.v_max,p.steer_max,
                                      p.steer_rate_max,obs_mode ? p.obs_yaw_understeer : p.yaw_understeer);
 }

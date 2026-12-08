@@ -86,6 +86,11 @@ TEST(Footprint, ExtentOnlyRejectsANegativeWidth) {
     EXPECT_THROW(MPPI(tr,p),std::invalid_argument);
     p.grp_extent_only=.25; EXPECT_NO_THROW(MPPI(tr,p));
 }
+TEST(Footprint, UnderSlopeRejectsBadValues) {
+    auto tr=track(); MPPIParams p; p.under_slope=-.1; EXPECT_THROW(MPPI(tr,p),std::invalid_argument);
+    p=MPPIParams{}; p.under_look=0.; EXPECT_THROW(MPPI(tr,p),std::invalid_argument);
+    p=MPPIParams{}; p.under_slope=.45; EXPECT_NO_THROW(MPPI(tr,p));
+}
 TEST(Footprint, ExtentMemRejectsANegativeCount) {
     auto tr=track(); MPPIParams p; p.grp_extent_mem=-1;
     EXPECT_THROW(MPPI(tr,p),std::invalid_argument);

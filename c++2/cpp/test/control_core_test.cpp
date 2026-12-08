@@ -909,6 +909,14 @@ TEST(Control, LockRoomierIsValidatedAndReachesThePlanner) {
   EXPECT_EQ(b::GroupPlannerTestAccess::options(*c.group()).lock_roomier,on);
  }
 }
+TEST(Control, SwitchReachIsValidatedAndReachesThePlanner) {
+ MPPIParams p;p.samples=8;p.horizon=5;p.grp_plan=1;p.grp_clearance=1;
+ for(int bad:{-1,2}){b::NodeConfig n;n.grp_switch_reach=bad;EXPECT_THROW((b::ControlCore(p,n)),std::invalid_argument);}
+ for(int on:{0,1}) {
+  b::NodeConfig n;n.grp_switch_reach=on;b::ControlCore c(p,n);Fixture f;ASSERT_TRUE(f.load(c));
+  EXPECT_EQ(b::GroupPlannerTestAccess::options(*c.group()).switch_reach,on);
+ }
+}
 TEST(Control, FastRevertSelRevertsOnlyForObstaclesNearTheLine) {
  // radius 10 m circle (rule profile 7.4, waypoints 1 m/s), car on the line. A box whose near edge is 1.2 m off the line is
  // 1.045 m away after the half width (0.155), more than obs_margin_d (0.4): with fast_revert_sel the rule profile stays.

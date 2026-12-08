@@ -48,6 +48,9 @@ struct Options {
  // changes keeps at least the clearance it had and one gains, each new side can be reached in the distance left (the shift
  // acceleration limit of the search) and it is no zigzag. The lock otherwise keeps the first look at an obstacle that came into view at the lock distance.
  int lock_roomier=0;
+ // switch_reach 1: a switch outside the lock distance also needs every changed side reachable in the distance left
+ // (the check of lock_roomier); the lock distance is fixed, so at speed a far switch can already be out of reach.
+ int switch_reach=0;
  // keep_release 1: when the car centre passes the end of the last obstacle the plan has no rows left, while the car is
  // still beside it and the release ramp back to the line is not driven yet. Keep the rest of the last plan made with
  // obstacles, measured from the car (no sides), until the car reaches its end.

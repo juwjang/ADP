@@ -93,7 +93,7 @@ StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>&
         if (trace) trace->terms.emplace("terminal",std::move(terminal));
     }
     add("speed_cost",speed_cost(v,vx,kappa,p.w_speed,p.a_lat_max,p.w_alat,
-            p.w_speed_under>=0. ? std::optional<double>(p.w_speed_under) : std::nullopt,p.vref_gain));
+            p.w_speed_under>=0. && !under_off_ ? std::optional<double>(p.w_speed_under) : std::nullopt,p.vref_gain));
     add("lateral_accel_cost",lateral_accel_cost(previous_v,angle,p.wheelbase,p.a_lat_max,p.w_alat_car));
     std::optional<FootprintExtents> fp;
     if (p.footprint) fp=footprint_extents(heading,p.fp_front,p.fp_rear,p.fp_half_width,p.fp_margin);

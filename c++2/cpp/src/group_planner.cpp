@@ -384,6 +384,13 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  if(best && free && progressed && !near && free->sides[0]!=rows[0].fixed){const int kn=free->sides[0]>0?0:1;
  tighter=rows[0].target[kn] && rows[0].target[1-kn] && rows[0].target[kn]->second<rows[0].target[1-kn]->second;}
  bool win=best && free && !tighter && free->cost+margin<best->cost;
+ if(p_.switch_reach && win) {   // st31: a far switch must also be reachable (see the option)
+  const double sp=std::max(v,1.);
+  for(std::size_t i=0;i<count && win;++i)if(rows[i].fixed && free->sides[i]!=rows[i].fixed) {
+   const auto& f=rows[i].target[free->sides[i]>0?0:1];
+   if(!f || std::sqrt(pi*pi*std::abs(f->first-cd)*sp*sp/(2*p_.shift_ay))>std::max(rows[i].a,0.) || (p_.reach_geo && !geo_ok(f->first,rows[i].a)))win=false;
+  }
+ }
  if(p_.switch_hold>1){   // a far switch must win this many cycles in a row, unless it only moves to more room (a blocked held side does not wait)
  bool roomier=false,tighter_any=false;   // roomier: no changed obstacle loses clearance and at least one gains
  if(win)for(std::size_t i=0;i<count;++i)if(free->sides[i]!=best->sides[i]){const auto& f=rows[i].target[free->sides[i]>0?0:1];const auto& h=rows[i].target[best->sides[i]>0?0:1];

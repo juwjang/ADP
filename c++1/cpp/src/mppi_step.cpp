@@ -1,5 +1,6 @@
 #include "mppi.hpp"
 #include "numeric.hpp"
+#include "model.hpp"
 #include <chrono>
 #include <cmath>
 
@@ -117,9 +118,38 @@ MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bo
         throw std::logic_error("grp_plan requires a bound GroupPlanner");
     const auto K=std::size_t(p.samples),T=std::size_t(p.horizon);
     const double steer=steer_now.value_or(prev_u.steer);
+    st_init_.reset();
+    if (p.st_init_obs && !obs_mode && p.model_st_substeps>0) {   // see st_init_obs
+        const STParams sp{};
+        const double now=clock_(), len=sp.lf+sp.lr, v=state.v, acc=prev_u.accel;
+        double r=v*std::tan(steer)/len, b=std::atan(sp.lr*std::tan(steer)/len);
+        if (st_obs_t_ && v>=.5 && now>*st_obs_t_ && now-*st_obs_t_<=.2) {
+            r=st_obs_r_; b=st_obs_b_;
+            const int n=std::max(1,int(std::ceil((now-*st_obs_t_)/.005)));
+            const double h=(now-*st_obs_t_)/n;
+            const double af=9.81*sp.lr-acc*sp.h, ar=9.81*sp.lf+acc*sp.h, k=sp.mu*sp.m/(sp.inertia*len);
+            auto f=[&](double rr,double bb,double d) {
+                return std::pair<double,double>{
+                    -k/v*(sp.lf*sp.lf*sp.c_sf*af+sp.lr*sp.lr*sp.c_sr*ar)*rr+k*(sp.lr*sp.c_sr*ar-sp.lf*sp.c_sf*af)*bb+k*sp.lf*sp.c_sf*af*d,
+                    (sp.mu/(v*v*len)*(sp.c_sr*ar*sp.lr-sp.c_sf*af*sp.lf)-1.)*rr-sp.mu/(v*len)*(sp.c_sr*ar+sp.c_sf*af)*bb
+                        +sp.mu/(v*len)*sp.c_sf*af*d};
+            };
+            for (int i=0;i<n;++i) {
+                const double d0=st_obs_d_+(steer-st_obs_d_)*i/n, d1=st_obs_d_+(steer-st_obs_d_)*(i+1)/n, dm=.5*(d0+d1);
+                const auto k1=f(r,b,d0), k2=f(r+.5*h*k1.first,b+.5*h*k1.second,dm);
+                const auto k3=f(r+.5*h*k2.first,b+.5*h*k2.second,dm), k4=f(r+h*k3.first,b+h*k3.second,d1);
+                r+=h/6*(k1.first+2*k2.first+2*k3.first+k4.first);
+                b+=h/6*(k1.second+2*k2.second+2*k3.second+k4.second);
+            }
+        }
+        if (!std::isfinite(r) || !std::isfinite(b)) { r=v*std::tan(steer)/len; b=std::atan(sp.lr*std::tan(steer)/len); }
+        st_obs_t_=now; st_obs_d_=steer; st_obs_r_=r; st_obs_b_=b;
+        if (v>=.5) st_init_=std::pair<double,double>{r,b};
+    }
     const auto pos=track.project(state.x,state.y,idx ? *idx : track.locate(state.x,state.y));
     idx=pos.idx;
     group.reset();
+    under_off_=false;
     std::vector<Obstacle> grown;   // grp_sliver_mppi: the obstacles the costs see (empty: obs as given)
     std::vector<Obstacle> merged;   // grp_extent_mem: each box widened to what was seen of it
     if (p.grp_extent_mem>0) merged=merge_extents(extent_mem_,obs,p.grp_extent_mem,.45,p.grp_extent_only);
@@ -129,6 +159,13 @@ MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bo
         auto plan=group_planner_->plan(pos.s,pos.d,state.v,pobs);
         if (plan) {
             plan->car_s=pos.s;
+            if (p.under_slope>0.) {
+                const auto& ks=plan->knots_s; const auto& kd=plan->knots_d;
+                for (std::size_t i=0;i+1<ks.size() && i+1<kd.size();++i) {
+                    if (ks[i]>p.under_look || ks[i+1]-ks[i]<1e-6) continue;
+                    if (std::abs(kd[i+1]-kd[i])>p.under_slope*(ks[i+1]-ks[i])) { under_off_=true; break; }
+                }
+            }
             if (p.grp_sliver_mppi>0.) grown=grow_slivers(pobs,*plan,p.grp_sliver_mppi);
             group=GroupGuide{pos.s,[g=std::move(*plan),eval=group_evaluator_](const costs::Field& s){return eval(g,s);}};
         }
