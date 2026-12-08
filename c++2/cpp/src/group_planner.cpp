@@ -182,6 +182,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
   const double L=std::max(a-.3,.2);double km=0;
   for(double x=0;x<=L+1e-9;x+=.1)km=std::max(km,std::abs(tr_.kappa[index(cs+x)]));
   return pi*pi*std::abs(target-cd)/(2*L*L)<=std::max(p_.kappa_hard-km,.05);};
+ std::vector<GroupPlan>* pool=nullptr;   // geo_grade: every complete candidate of a search
  auto search=[&](bool use_fixed) {
  std::optional<GroupPlan> best;std::vector<int> combo(count);
  const int si=use_fixed?0:1;if(p_.diag && !use_fixed)diag_.free_run=true;
@@ -213,6 +214,18 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  if(p_.between)for(std::size_t j=0;j+1<count;++j)if(corridor(j,combo)) {
   const auto& up=combo[j]>0?rows[j].o:rows[j+1].o;const auto& dn=combo[j]>0?rows[j+1].o:rows[j].o;
   const double m=.5*(up.d_hi+dn.d_lo);   // the middle of the gap: equal clearance to both boxes
+  if(p_.between_fit) {   // the middle of the range every box of both runs leaves the car centre
+   double lo=-INFINITY,hi=INFINITY;
+   auto add=[&](std::size_t q){const auto& o=rows[q].o;if(combo[q]>0)lo=std::max(lo,o.d_hi+p_.half_width+p_.c_min);else hi=std::min(hi,o.d_lo-p_.half_width-p_.c_min);};
+   for(std::size_t q=j+1;q-->0 && combo[q]==combo[j];)add(q);
+   for(std::size_t q=j+1;q<count && combo[q]==combo[j+1];++q)add(q);
+   if(lo<=hi) {
+    const double mf=.5*(lo+hi);
+    for(std::size_t q=j+1;q-->0 && combo[q]==combo[j];){run_targets[q]=mf;mid[q]=true;}
+    for(std::size_t q=j+1;q<count && combo[q]==combo[j+1];++q){run_targets[q]=mf;mid[q]=true;}
+   } else {run_targets[j]=m;run_targets[j+1]=m;mid[j]=mid[j+1]=true;}
+   continue;
+  }
   for(std::size_t q=j+1;q-->0 && combo[q]==combo[j];){run_targets[q]=m;mid[q]=true;}
   for(std::size_t q=j+1;q<count && combo[q]==combo[j+1];++q){run_targets[q]=m;mid[q]=true;}
  }
@@ -355,6 +368,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  diag_cl=p_.cl_each?p_.cl_w*(obs_short+std::max(thr-mw,0.)):p_.cl_w*std::max(thr-mc,0.);out.cost+=diag_cl;}
  if(p_.diag){auto& q=diag_.search[si][combo[0]==1?0:1];++q.complete;if(out.cost<q.cost){q.cost=out.cost;q.clearance_cost=diag_cl;q.min_clearance=diag_mc;q.min_s=diag_ms;q.real_clearance=real_mc;q.err_margin=err;q.release_clearance=release_mc;q.body_clearance=body_extra;q.directional_error=error_extra;q.corridor_width=width_extra;q.applied_error=error_extra;q.error_capped=capped_extra;}}
  if(ad_.run && (!best || out.cost<best->cost)){ad_.complete=true;ad_.cost=out.cost;ad_.cl_cost=diag_cl;ad_.min_clear=diag_mc;ad_.min_s=diag_ms;ad_.dd=first_dd;ad_.L=first_L;ad_.kshift=first_ks;ad_.reach=first_reach;}
+ if(pool)pool->push_back(out);
  if(nozig && zig_combo(combo))return;
  if(!best || out.cost<best->cost)best=out;
  {int fk=combo[0]==1?0:1;alt_[fk]=std::min(alt_[fk],out.cost);}
@@ -384,6 +398,15 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  if(best && free && progressed && !near && free->sides[0]!=rows[0].fixed){const int kn=free->sides[0]>0?0:1;
  tighter=rows[0].target[kn] && rows[0].target[1-kn] && rows[0].target[kn]->second<rows[0].target[1-kn]->second;}
  bool win=best && free && !tighter && free->cost+margin<best->cost;
+ const bool win_cost=win;
+ auto reach_ratio=[&](const GroupPlan& g) {   // reach_grade: the worst shift, needed length over the length it has
+  const double sp=std::max(v,1.);double rr=0;
+  for(std::size_t i=0;i+2<g.knots_s.size();++i) {
+   const double dd=std::abs(g.knots_d[i+1]-g.knots_d[i]);if(dd<1e-9)continue;
+   const double L=std::max(g.knots_s[i+1]-g.knots_s[i],.05);
+   rr=std::max(rr,std::sqrt(pi*pi*dd*sp*sp/(2*p_.shift_ay))/L);
+  }
+  return rr;};
  if(p_.switch_reach && win) {   // st31: a far switch must also be reachable (see the option)
   const double sp=std::max(v,1.);
   for(std::size_t i=0;i<count && win;++i)if(rows[i].fixed && free->sides[i]!=rows[i].fixed) {
@@ -391,6 +414,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
    if(!f || std::sqrt(pi*pi*std::abs(f->first-cd)*sp*sp/(2*p_.shift_ay))>std::max(rows[i].a,0.) || (p_.reach_geo && !geo_ok(f->first,rows[i].a)))win=false;
   }
  }
+ if(p_.reach_grade>0 && p_.switch_reach && win_cost && !win && reach_ratio(*free)<reach_ratio(*best)*(1-p_.reach_grade))win=true;
  if(p_.switch_hold>1){   // a far switch must win this many cycles in a row, unless it only moves to more room (a blocked held side does not wait)
  bool roomier=false,tighter_any=false;   // roomier: no changed obstacle loses clearance and at least one gains
  if(win)for(std::size_t i=0;i<count;++i)if(free->sides[i]!=best->sides[i]){const auto& f=rows[i].target[free->sides[i]>0?0:1];const auto& h=rows[i].target[best->sides[i]>0?0:1];
@@ -457,7 +481,36 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
    over=std::max(over,std::abs(eff+dd0*pi*pi/(2*L*L)*cw)-std::max(std::abs(eff),p_.kappa_hard));
   }
   return over;};
- if(p_.reach_geo>=3 && best && fixed && first_over(*best)>1e-9) {
+ auto plan_over=[&](const GroupPlan& g) {   // geo_grade: first_over over every shift of the plan but the way back
+  double over=0;
+  for(std::size_t i=0;i+2<g.knots_s.size();++i) {
+   const double x0=g.knots_s[i],x1=g.knots_s[i+1],d0=g.knots_d[i],dd0=g.knots_d[i+1]-d0;if(std::abs(dd0)<1e-9)continue;
+   const double L=std::max(x1-x0,.2);
+   for(double x=x0;x<=x1+1e-9;x+=.1) {
+    const double w=std::clamp((x-x0)/L,0.,1.),cw=std::cos(pi*w),d=d0+dd0*.5*(1-cw),road=tr_.kappa[index(cs+x)];
+    if(1-road*d<.1)continue;
+    const double eff=road/(1-road*d);
+    over=std::max(over,std::abs(eff+dd0*pi*pi/(2*L*L)*cw)-std::max(std::abs(eff),p_.kappa_hard));
+   }
+  }
+  return over;};
+ if(p_.geo_grade>0 && p_.reach_geo>=3 && best && fixed && first_over(*best)>1e-9) {
+  std::vector<GroupPlan> all;pool=&all;search(false);pool=nullptr;
+  const double ob=plan_over(*best);int pick=-1;double po=INFINITY;bool within=false;
+  for(std::size_t k=0;k<all.size();++k) {
+   const auto& g=all[k];if(g.sides==best->sides || (p_.no_zigzag && zig_combo(g.sides)))continue;
+   bool tighter=false;   // reach_geo 4: a changed obstacle loses target clearance
+   if(p_.reach_geo>=4)for(std::size_t i=0;i<count && i<g.sides.size() && i<best->sides.size();++i)if(g.sides[i]!=best->sides[i]) {
+    const auto& f=rows[i].target[g.sides[i]>0?0:1];const auto& h=rows[i].target[best->sides[i]>0?0:1];
+    if(!f || (h && f->second<h->second-1e-3))tighter=true;}
+   if(tighter)continue;
+   const double o=plan_over(g);const bool in=o<=1e-9;
+   if(in && (!within || g.cost<all[pick].cost)){pick=int(k);po=o;within=true;}
+   else if(!within && (o<po-1e-9 || (std::abs(o-po)<=1e-9 && g.cost<all[pick].cost))){pick=int(k);po=o;}
+  }
+  if(pick>=0 && (within || (po<ob*(1-p_.geo_grade) && po<=p_.kappa_hard)))best=all[pick];
+  // geo_grade end
+ } else if(p_.reach_geo>=3 && best && fixed && first_over(*best)>1e-9) {
   geo_all=true;geo_fell=false;auto alt=search(false);geo_all=false;
   bool tighter=false;   // reach_geo 4: a changed obstacle loses target clearance
   if(alt && p_.reach_geo>=4)for(std::size_t i=0;i<count && i<alt->sides.size() && i<best->sides.size();++i)if(alt->sides[i]!=best->sides[i]) {

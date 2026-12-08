@@ -95,6 +95,17 @@ struct Options {
  // 5: as 4, but the search does not check the first ramp when it first picks a side for a new obstacle: only the
  // replacement of a held choice (3, 4) uses the steering limit.
  int reach_geo=0;
+ // geo_grade >0 (with reach_geo 3-5): the replacement of a held combination measures every shift of a plan (not the
+ // way back to the line), not only the first. A candidate with every shift within the limit is taken as before (the
+ // cheapest); with none, the one needing the least curvature past the limit replaces the held combination when it
+ // needs less than (1-geo_grade) times as much (0<=geo_grade<1) and no more than kappa_hard past the limit.
+ double geo_grade=0;
+ // between_fit 1: the shared target of between is the middle of the car-centre range (half width + c_min clear) that
+ // every box of the two same-side runs leaves; with no such range only the two boxes of the gap take the gap middle.
+ int between_fit=0;
+ // reach_grade >0 (with switch_reach): a far switch switch_reach blocks is still made when the plan's worst shift
+ // (length the shift needs at shift_ay over the length it has) is below (1-reach_grade) times the held plan's.
+ double reach_grade=0;
  // between 1: two neighbouring boxes passed on the two sides of the gap between them (above the lower one, below the
  // upper one) closer along s than the car body (front+rear) share one target, the middle of the gap between them, with
  // each clearance taken at it; such a pair is no zigzag for lock_break and lock_roomier.

@@ -462,6 +462,24 @@ TEST(Control, CurvatureLimitIsAPenaltyUpToTheHardLimit) {
  auto hard=run(1,0.);ASSERT_TRUE(hard);ASSERT_EQ(hard->sides.size(),1u);
  EXPECT_EQ(hard->sides[0],-1);                               // on: still thrown out above the hard limit
 }
+TEST(Control, ReachGradeIsValidatedAndReachesThePlanner) {
+ MPPIParams p;p.samples=8;p.horizon=5;p.grp_plan=1;p.grp_clearance=1;
+ for(double bad:{-1.,1.,std::nan("")}){b::NodeConfig n;n.grp_reach_grade=bad;EXPECT_THROW((b::ControlCore(p,n)),std::invalid_argument);}
+ b::NodeConfig n;n.grp_reach_grade=.3;b::ControlCore c(p,n);Fixture f;ASSERT_TRUE(f.load(c));
+ EXPECT_EQ(b::GroupPlannerTestAccess::options(*c.group()).reach_grade,.3);
+}
+TEST(Control, BetweenFitIsValidatedAndReachesThePlanner) {
+ MPPIParams p;p.samples=8;p.horizon=5;p.grp_plan=1;p.grp_clearance=1;
+ for(int bad:{-1,2}){b::NodeConfig n;n.grp_between_fit=bad;EXPECT_THROW((b::ControlCore(p,n)),std::invalid_argument);}
+ b::NodeConfig n;n.grp_between_fit=1;b::ControlCore c(p,n);Fixture f;ASSERT_TRUE(f.load(c));
+ EXPECT_EQ(b::GroupPlannerTestAccess::options(*c.group()).between_fit,1);
+}
+TEST(Control, GeoGradeIsValidatedAndReachesThePlanner) {
+ MPPIParams p;p.samples=8;p.horizon=5;p.grp_plan=1;p.grp_clearance=1;
+ for(double bad:{-1.,1.,std::nan("")}){b::NodeConfig n;n.grp_geo_grade=bad;EXPECT_THROW((b::ControlCore(p,n)),std::invalid_argument);}
+ b::NodeConfig n;n.grp_geo_grade=.25;b::ControlCore c(p,n);Fixture f;ASSERT_TRUE(f.load(c));
+ EXPECT_EQ(b::GroupPlannerTestAccess::options(*c.group()).geo_grade,.25);
+}
 TEST(Control, PlanGivesTheSpeedItsShiftsCanBeDrivenAt) {
  TrackGeometry tr({0,4,4,0},{0,0,4,4},Array(4,3.),Array(4,1.5),Array(4,1.5));
  b::Options o;o.half_width=.155;o.range=12.;
