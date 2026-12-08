@@ -1,0 +1,4913 @@
+[
+  {
+    "id": "ff1208-u-direct-s2",
+    "result": {
+      "reason": "laps_done",
+      "laps_completed": 3,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 12.106,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 11.56,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 12.253,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "callback_ms": {
+        "n": 1598,
+        "p50": 10.6763105,
+        "p95": 14.39836295,
+        "max": 23.478431,
+        "p99": 16.642833789999997
+      },
+      "scan_counters_lifetime": {
+        "unique": 1552,
+        "accepted_tf": 1552,
+        "age_drop": 0,
+        "unavailable": 0,
+        "frame_drop": 0,
+        "exact_tf": 13,
+        "fallback": 1539
+      },
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 1971,
+            "rmse": 0.14264860793311274,
+            "p95_abs": 0.17120166113369678,
+            "max_abs": 2.9044315632544846
+          },
+          "yaw": {
+            "n": 1971,
+            "rmse": 0.029068064596188135,
+            "p95_abs": 0.04860360236373995,
+            "max_abs": 0.5119396687117512
+          }
+        },
+        "model": {
+          "n": 1971,
+          "rmse": 0.09886208416455419,
+          "p95_abs": 0.18442848539081247,
+          "max_abs": 0.5346899386345074
+        },
+        "ekf": {
+          "n": 1970,
+          "rmse": 0.2134925881674964,
+          "p95_abs": 0.4118393769029108,
+          "max_abs": 0.9559078400390135
+        }
+      }
+    },
+    "init": {
+      "pos_tol": 0.1,
+      "yaw_tol": 0.05,
+      "wait_s": 1.0,
+      "hold_s": 2.0,
+      "max_retries": 4,
+      "attempts": [
+        {
+          "attempt": 0,
+          "sent_wall": 1796633371.6278896,
+          "check_err_pos": 0.013221761067836903,
+          "check_err_yaw": 0.00013415478042766438,
+          "success": true,
+          "final_err_pos": 0.016899847148560538,
+          "final_err_yaw": 0.001777592594491395
+        }
+      ],
+      "success": true,
+      "first_try_success": true,
+      "retries_used": 0
+    },
+    "streams": {
+      "model": {
+        "n": 3350,
+        "active_n": 1971,
+        "first_from_drive_s": -26.96867583,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1970,
+          "p50": 19.994534,
+          "p95": 20.499972,
+          "p99": 20.840793,
+          "max": 634.427209
+        },
+        "active_hz": 48.59630331128067
+      },
+      "ekf": {
+        "n": 3349,
+        "active_n": 1971,
+        "first_from_drive_s": -26.953712464,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1970,
+          "p50": 19.99936,
+          "p95": 20.856304,
+          "p99": 21.555075,
+          "max": 634.706772
+        },
+        "active_hz": 48.59633096839775
+      },
+      "gt_pose": {
+        "n": 6553,
+        "active_n": 3939,
+        "first_from_drive_s": -25.523862927,
+        "header_backwards": 0,
+        "duplicate_headers": 354,
+        "active_gap_ms": {
+          "n": 3938,
+          "p50": 10.006196,
+          "p95": 11.76382,
+          "p99": 13.833052,
+          "max": 624.662262
+        },
+        "active_hz": 97.14159155403885
+      },
+      "gt_odom": {
+        "n": 6553,
+        "active_n": 3939,
+        "first_from_drive_s": -25.523589594,
+        "header_backwards": 0,
+        "duplicate_headers": 354,
+        "active_gap_ms": {
+          "n": 3938,
+          "p50": 10.009316,
+          "p95": 11.663454,
+          "p99": 13.676803,
+          "max": 625.022728
+        },
+        "active_hz": 97.14388956835262
+      },
+      "scan": {
+        "n": 6553,
+        "active_n": 3939,
+        "first_from_drive_s": -25.523002559,
+        "header_backwards": 0,
+        "duplicate_headers": 354,
+        "active_gap_ms": {
+          "n": 3938,
+          "p50": 10.00517,
+          "p95": 11.343739,
+          "p99": 13.574495,
+          "max": 623.40481
+        },
+        "active_hz": 97.14248390470205
+      },
+      "imu": {
+        "n": 6553,
+        "active_n": 3939,
+        "first_from_drive_s": -25.518330098,
+        "header_backwards": 0,
+        "duplicate_headers": 354,
+        "active_gap_ms": {
+          "n": 3938,
+          "p50": 9.996362,
+          "p95": 12.255745,
+          "p99": 14.054741,
+          "max": 624.928349
+        },
+        "active_hz": 97.14345983024175
+      },
+      "pf": {
+        "n": 3244,
+        "active_n": 1971,
+        "first_from_drive_s": -24.858048945,
+        "header_backwards": 2,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1970,
+          "p50": 19.948162,
+          "p95": 24.67664,
+          "p99": 27.985532,
+          "max": 639.725716
+        },
+        "active_hz": 48.60950240749098
+      },
+      "control_pose": {
+        "n": 3237,
+        "active_n": 1971,
+        "first_from_drive_s": -24.853195567,
+        "header_backwards": 2,
+        "duplicate_headers": 88,
+        "active_gap_ms": {
+          "n": 1970,
+          "p50": 19.996826,
+          "p95": 20.803981,
+          "p99": 21.492951,
+          "max": 634.617425
+        },
+        "active_hz": 48.59675892347034
+      },
+      "control_odom": {
+        "n": 3237,
+        "active_n": 1971,
+        "first_from_drive_s": -24.852589758,
+        "header_backwards": 2,
+        "duplicate_headers": 88,
+        "active_gap_ms": {
+          "n": 1970,
+          "p50": 20.007828,
+          "p95": 20.858944,
+          "p99": 21.50428,
+          "max": 635.008057
+        },
+        "active_hz": 48.59641942079512
+      },
+      "raw": {
+        "n": 1552,
+        "active_n": 1551,
+        "first_from_drive_s": -0.008414474,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1550,
+          "p50": 25.268515,
+          "p95": 27.198298,
+          "p99": 27.894482,
+          "max": 624.64146
+        },
+        "active_hz": 38.24878078864349
+      },
+      "drive": {
+        "n": 1597,
+        "active_n": 1597,
+        "first_from_drive_s": 0.0,
+        "header_backwards": 2,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1596,
+          "p50": 25.337094,
+          "p95": 29.297881,
+          "p99": 31.87199,
+          "max": 35.483103
+        },
+        "active_hz": 39.3586606973858
+      },
+      "tracked": {
+        "n": 1577,
+        "active_n": 1576,
+        "first_from_drive_s": 0.021774552,
+        "header_backwards": 0,
+        "duplicate_headers": 28,
+        "active_gap_ms": {
+          "n": 1575,
+          "p50": 25.003886,
+          "p95": 25.699635,
+          "p99": 26.454585,
+          "max": 638.707925
+        },
+        "active_hz": 38.884663597812335
+      }
+    },
+    "clock_steps": [
+      {
+        "from_start_s": 3.410246826,
+        "offset_delta_ms": -524.84001,
+        "ros_backward": true
+      },
+      {
+        "from_start_s": 35.943787647,
+        "offset_delta_ms": -613.376498,
+        "ros_backward": true
+      }
+    ],
+    "stop_samples": 8,
+    "stop_episodes": [
+      {
+        "first_index": 156,
+        "samples": 2,
+        "resumed": true,
+        "callback_ms": 0.200404,
+        "state_x": "nan",
+        "from_start_s": 3.916842388,
+        "recorder_pose_age_ms": 510.08084,
+        "nearest_clock_step_s": 0.5065955620000002
+      },
+      {
+        "first_index": 1432,
+        "samples": 6,
+        "resumed": true,
+        "callback_ms": 0.096886,
+        "state_x": "nan",
+        "from_start_s": 36.441642521,
+        "recorder_pose_age_ms": 510.224904,
+        "nearest_clock_step_s": 0.49785487399999795
+      }
+    ],
+    "trace_matched": 1597,
+    "trace_rows": 1598,
+    "first_drive_trace_to_recorder_s": 1.2874603271484375e-05,
+    "imu_pairs": {
+      "method": "unique header timestamp in both streams, receipt distance <=100ms; duplicates excluded; recorder scheduling included",
+      "pairs": 0,
+      "ambiguous_keys": 0,
+      "unpaired_raw_rows": 6553,
+      "unpaired_relay_rows": 0,
+      "max_abs_wz_difference": null,
+      "receipt_difference_ms": {
+        "n": 0
+      }
+    },
+    "graph": {
+      "samples": 13,
+      "single_drive": true,
+      "gt_free": true,
+      "ekf_relay_subscribed": false
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 2,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/vesc/sensors/imu/raw",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "last_commands": [
+      {
+        "t": "1796633421.2690",
+        "speed": "2.75449443",
+        "steer": "-0.16680393",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.00479327",
+        "y": "-17.68945041"
+      },
+      {
+        "t": "1796633421.3032",
+        "speed": "2.70754814",
+        "steer": "-0.17771877",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.92286034",
+        "y": "-17.78135903"
+      },
+      {
+        "t": "1796633421.3233",
+        "speed": "2.70567560",
+        "steer": "-0.19192374",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.89322431",
+        "y": "-17.81834050"
+      },
+      {
+        "t": "1796633421.3478",
+        "speed": "2.70980406",
+        "steer": "-0.20103338",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.83513819",
+        "y": "-17.86663801"
+      },
+      {
+        "t": "1796633421.3730",
+        "speed": "2.71702409",
+        "steer": "-0.21206497",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.81813984",
+        "y": "-17.88295266"
+      }
+    ],
+    "sha256": {
+      "ff1208-u-direct-s2-monitor/signals.csv": "267f67efc68a858db9412a2a4fe145c1a50fb96787c99df7789a0efafc971fe0",
+      "ff1208-u-direct-s2/trace.csv": "8888e01f30c29175c7597f030a471cf9b1e286ec01bc2e852d3fc7f15b0b8796",
+      "ff1208-u-direct-s2/run.json": "7db328a7fa97ab68301fe115ff4a05bac2341e82ea3c616009de891d46ac2f18",
+      "ff1208-u-direct-s2-monitor/graph.json": "d94dfb153ec9fe0eac2182f94e9b56265f652585008fb533106d4a9817a2b029",
+      "ff1208-u-direct-s2-monitor/parameters.json": "b022b89145e534e088cab0b36ed3dc058c49ef3ffc334cda3d8c73cb9826241b"
+    }
+  },
+  {
+    "id": "ff1208-u-zero-s2",
+    "result": {
+      "reason": "collision",
+      "laps_completed": 0,
+      "laps": [],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "callback_ms": {
+        "n": 617,
+        "p50": 11.568072,
+        "p95": 43.691501399999986,
+        "max": 127.401649,
+        "p99": 79.17641164000032
+      },
+      "scan_counters_lifetime": {
+        "unique": 654,
+        "accepted_tf": 635,
+        "age_drop": 16,
+        "unavailable": 3,
+        "frame_drop": 0,
+        "exact_tf": 2,
+        "fallback": 633
+      },
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 711,
+            "rmse": 0.944381619663868,
+            "p95_abs": 2.608978919334791,
+            "max_abs": 4.426584828364226
+          },
+          "yaw": {
+            "n": 711,
+            "rmse": 0.40259810022895054,
+            "p95_abs": 0.4890694384874583,
+            "max_abs": 2.663139816513542
+          }
+        },
+        "model": {
+          "n": 834,
+          "rmse": 0.897900706358437,
+          "p95_abs": 2.562898296865899,
+          "max_abs": 4.707034688221845
+        },
+        "ekf": {
+          "n": 834,
+          "rmse": 0.9491905630240552,
+          "p95_abs": 2.500893388372943,
+          "max_abs": 5.211084043496098
+        }
+      }
+    },
+    "init": {
+      "pos_tol": 0.1,
+      "yaw_tol": 0.05,
+      "wait_s": 1.0,
+      "hold_s": 2.0,
+      "max_retries": 4,
+      "attempts": [
+        {
+          "attempt": 0,
+          "sent_wall": 1796633545.4855611,
+          "check_err_pos": 0.02571408261411009,
+          "check_err_yaw": 0.0023662032890863216,
+          "success": true,
+          "final_err_pos": 0.021066402503682167,
+          "final_err_yaw": 0.0022846470044415312
+        }
+      ],
+      "success": true,
+      "first_try_success": true,
+      "retries_used": 0
+    },
+    "streams": {
+      "model": {
+        "n": 2355,
+        "active_n": 844,
+        "first_from_drive_s": -29.568689383,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 843,
+          "p50": 20.001039,
+          "p95": 21.849567,
+          "p99": 26.873444,
+          "max": 41.613083
+        },
+        "active_hz": 49.99286836313885
+      },
+      "ekf": {
+        "n": 2353,
+        "active_n": 843,
+        "first_from_drive_s": -29.558240743,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 842,
+          "p50": 20.006019,
+          "p95": 22.110986,
+          "p99": 27.448997,
+          "max": 67.647501
+        },
+        "active_hz": 49.93708606821683
+      },
+      "scan": {
+        "n": 4478,
+        "active_n": 1550,
+        "first_from_drive_s": -28.816909414,
+        "header_backwards": 0,
+        "duplicate_headers": 289,
+        "active_gap_ms": {
+          "n": 1549,
+          "p50": 10.152464,
+          "p95": 16.154116,
+          "p99": 28.75321,
+          "max": 80.312381
+        },
+        "active_hz": 91.85195173269594
+      },
+      "gt_pose": {
+        "n": 4478,
+        "active_n": 1550,
+        "first_from_drive_s": -28.816084643,
+        "header_backwards": 1,
+        "duplicate_headers": 288,
+        "active_gap_ms": {
+          "n": 1549,
+          "p50": 10.165064,
+          "p95": 16.925875,
+          "p99": 26.934335,
+          "max": 82.975914
+        },
+        "active_hz": 91.84848055059514
+      },
+      "gt_odom": {
+        "n": 4478,
+        "active_n": 1550,
+        "first_from_drive_s": -28.815818436,
+        "header_backwards": 0,
+        "duplicate_headers": 288,
+        "active_gap_ms": {
+          "n": 1549,
+          "p50": 10.166105,
+          "p95": 16.678302,
+          "p99": 28.127247,
+          "max": 83.580428
+        },
+        "active_hz": 91.84990558382347
+      },
+      "imu": {
+        "n": 4477,
+        "active_n": 1550,
+        "first_from_drive_s": -28.814872525,
+        "header_backwards": 0,
+        "duplicate_headers": 302,
+        "active_gap_ms": {
+          "n": 1549,
+          "p50": 10.136679,
+          "p95": 18.034686,
+          "p99": 29.871165,
+          "max": 77.101139
+        },
+        "active_hz": 91.82167087521158
+      },
+      "noisy_imu": {
+        "n": 4417,
+        "active_n": 1550,
+        "first_from_drive_s": -28.215098492,
+        "header_backwards": 0,
+        "duplicate_headers": 302,
+        "active_gap_ms": {
+          "n": 1549,
+          "p50": 10.098908,
+          "p95": 18.820367,
+          "p99": 30.771702,
+          "max": 71.726611
+        },
+        "active_hz": 91.81243093844421
+      },
+      "pf": {
+        "n": 2085,
+        "active_n": 713,
+        "first_from_drive_s": -27.603647357,
+        "header_backwards": 1,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 712,
+          "p50": 20.84583,
+          "p95": 41.320591,
+          "p99": 71.618901,
+          "max": 109.820897
+        },
+        "active_hz": 42.218771803757214
+      },
+      "control_pose": {
+        "n": 2252,
+        "active_n": 843,
+        "first_from_drive_s": -27.537375976,
+        "header_backwards": 1,
+        "duplicate_headers": 237,
+        "active_gap_ms": {
+          "n": 842,
+          "p50": 20.019778,
+          "p95": 22.499901,
+          "p99": 31.441424,
+          "max": 90.68612
+        },
+        "active_hz": 49.93375203423708
+      },
+      "control_odom": {
+        "n": 2252,
+        "active_n": 843,
+        "first_from_drive_s": -27.537159368,
+        "header_backwards": 1,
+        "duplicate_headers": 237,
+        "active_gap_ms": {
+          "n": 842,
+          "p50": 19.983197,
+          "p95": 22.903567,
+          "p99": 29.548055,
+          "max": 88.212184
+        },
+        "active_hz": 49.932240242095375
+      },
+      "raw": {
+        "n": 635,
+        "active_n": 618,
+        "first_from_drive_s": -0.343981405,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 617,
+          "p50": 25.510133,
+          "p95": 30.882381,
+          "p99": 74.652336,
+          "max": 233.74783
+        },
+        "active_hz": 36.61042165459185
+      },
+      "tracked": {
+        "n": 691,
+        "active_n": 675,
+        "first_from_drive_s": -0.289284615,
+        "header_backwards": 0,
+        "duplicate_headers": 61,
+        "active_gap_ms": {
+          "n": 674,
+          "p50": 25.009831,
+          "p95": 27.44285,
+          "p99": 36.561827,
+          "max": 52.04386
+        },
+        "active_hz": 39.99551882611484
+      },
+      "drive": {
+        "n": 616,
+        "active_n": 616,
+        "first_from_drive_s": 0.0,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 615,
+          "p50": 25.667024,
+          "p95": 41.243928,
+          "p99": 76.572544,
+          "max": 126.535535
+        },
+        "active_hz": 36.43664771005496
+      }
+    },
+    "clock_steps": [
+      {
+        "from_start_s": -11.519416168,
+        "offset_delta_ms": -579.377,
+        "ros_backward": true
+      }
+    ],
+    "stop_samples": 0,
+    "stop_episodes": [],
+    "trace_matched": 616,
+    "trace_rows": 617,
+    "first_drive_trace_to_recorder_s": -4.1961669921875e-05,
+    "imu_pairs": {
+      "method": "unique header timestamp in both streams, receipt distance <=100ms; duplicates excluded; recorder scheduling included",
+      "pairs": 3853,
+      "ambiguous_keys": 262,
+      "unpaired_raw_rows": 624,
+      "unpaired_relay_rows": 564,
+      "max_abs_wz_difference": 0.0,
+      "receipt_difference_ms": {
+        "n": 3853,
+        "p50": 0.553037,
+        "p95": 1.181287,
+        "p99": 2.965657,
+        "max": 22.457726
+      }
+    },
+    "graph": {
+      "samples": 5,
+      "single_drive": true,
+      "gt_free": true,
+      "ekf_relay_subscribed": true
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 2,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/b_noise/imu",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "last_commands": [
+      {
+        "t": "1796633572.5412",
+        "speed": "1.50000000",
+        "steer": "0.39314598",
+        "stop": "0",
+        "shield": "1",
+        "forced_stop": "0",
+        "x": "5.91426667",
+        "y": "-12.98124174"
+      },
+      {
+        "t": "1796633572.6222",
+        "speed": "1.50000000",
+        "steer": "0.40122303",
+        "stop": "0",
+        "shield": "1",
+        "forced_stop": "0",
+        "x": "5.61692567",
+        "y": "-12.82935223"
+      },
+      {
+        "t": "1796633572.7156",
+        "speed": "1.50000000",
+        "steer": "0.39883545",
+        "stop": "0",
+        "shield": "1",
+        "forced_stop": "0",
+        "x": "5.50458159",
+        "y": "-12.80769380"
+      },
+      {
+        "t": "1796633572.7863",
+        "speed": "1.50000000",
+        "steer": "0.40886772",
+        "stop": "0",
+        "shield": "1",
+        "forced_stop": "0",
+        "x": "5.28682604",
+        "y": "-12.72649404"
+      },
+      {
+        "t": "1796633572.9129",
+        "speed": "1.50000000",
+        "steer": "0.41388386",
+        "stop": "0",
+        "shield": "1",
+        "forced_stop": "0",
+        "x": "5.19851678",
+        "y": "-12.69860107"
+      }
+    ],
+    "sha256": {
+      "ff1208-u-zero-s2-monitor/signals.csv": "325d0f3bf7e8c453274d28b4d0d5a2577740fc7c1551f9406f5cef9f21932e5a",
+      "ff1208-u-zero-s2/trace.csv": "e3dd068f2e25aa7066fce8019112797d0af6da899bdf31ebbdb6b90580d50023",
+      "ff1208-u-zero-s2/run.json": "56b3d9b65c333ca0960497adf4ea364afa6c7ac322ba2dcc96c0aec623ff1912",
+      "ff1208-u-zero-s2-monitor/graph.json": "8dd0c265a9cbd7ae8e7ab477d9d5536ba41fe75bcef20ccae216b937466f8050",
+      "ff1208-u-zero-s2-monitor/parameters.json": "6dad1e3687cebff1d867d59e8924a58f9e995ae499dec4f1475dd6f92aee888d"
+    },
+    "relay": {
+      "settings": {
+        "gaussian_std": 0.0,
+        "constant_bias": 0.0,
+        "noise_seed": 1001,
+        "input_topic": "/vesc/sensors/imu/raw",
+        "output_topic": "/b_noise/imu",
+        "enabled": true,
+        "stats_path": "/evidence/ff1208-u-zero-s2-monitor/relay.json"
+      },
+      "received": 4417,
+      "published": 4417,
+      "delay_samples": 4417,
+      "delay_scope": "local callback entry through publish return; not DDS end-to-end",
+      "delay_ms": {
+        "p50": 0.261515,
+        "p95": 0.637226,
+        "p99": 0.929889,
+        "max": 2.838665
+      }
+    }
+  },
+  {
+    "id": "ff1208-f101-direct-s2",
+    "result": {
+      "reason": "collision",
+      "laps_completed": 2,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 11.846,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 13.489,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "callback_ms": {
+        "n": 1325,
+        "p50": 19.850209,
+        "p95": 32.754500799999995,
+        "max": 83.411234,
+        "p99": 48.002786199999996
+      },
+      "scan_counters_lifetime": {
+        "unique": 1284,
+        "accepted_tf": 1269,
+        "age_drop": 15,
+        "unavailable": 0,
+        "frame_drop": 0,
+        "exact_tf": 2,
+        "fallback": 1267
+      },
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 1178,
+            "rmse": 0.4774878206821025,
+            "p95_abs": 0.8907571968152768,
+            "max_abs": 2.780440610920144
+          },
+          "yaw": {
+            "n": 1178,
+            "rmse": 0.1430449042420089,
+            "p95_abs": 0.38190847456265387,
+            "max_abs": 0.7105533691603929
+          }
+        },
+        "model": {
+          "n": 1707,
+          "rmse": 0.5952193416391326,
+          "p95_abs": 1.8793959637334694,
+          "max_abs": 3.132623432400985
+        },
+        "ekf": {
+          "n": 1705,
+          "rmse": 0.6181420681650935,
+          "p95_abs": 1.831020166029048,
+          "max_abs": 3.0621166044013917
+        }
+      }
+    },
+    "init": {
+      "pos_tol": 0.1,
+      "yaw_tol": 0.05,
+      "wait_s": 1.0,
+      "hold_s": 2.0,
+      "max_retries": 4,
+      "attempts": [
+        {
+          "attempt": 0,
+          "sent_wall": 1796633638.9018085,
+          "check_err_pos": 0.012427164049764754,
+          "check_err_yaw": 0.0016172266235479071,
+          "success": true,
+          "final_err_pos": 0.013151300820777477,
+          "final_err_yaw": 3.74323088339068e-05
+        }
+      ],
+      "success": true,
+      "first_try_success": true,
+      "retries_used": 0
+    },
+    "streams": {
+      "model": {
+        "n": 3185,
+        "active_n": 1705,
+        "first_from_drive_s": -28.750294201,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1704,
+          "p50": 19.980203,
+          "p95": 22.849696,
+          "p99": 25.821567,
+          "max": 585.841875
+        },
+        "active_hz": 49.183511567182606
+      },
+      "ekf": {
+        "n": 3182,
+        "active_n": 1703,
+        "first_from_drive_s": -28.730840603,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1702,
+          "p50": 19.981459,
+          "p95": 22.948378,
+          "p99": 26.286468,
+          "max": 587.021049
+        },
+        "active_hz": 49.15258225168148
+      },
+      "scan": {
+        "n": 5940,
+        "active_n": 3109,
+        "first_from_drive_s": -28.085927314,
+        "header_backwards": 1,
+        "duplicate_headers": 712,
+        "active_gap_ms": {
+          "n": 3108,
+          "p50": 10.484086,
+          "p95": 17.6746,
+          "p99": 23.650802,
+          "max": 562.867964
+        },
+        "active_hz": 89.72718299656238
+      },
+      "gt_pose": {
+        "n": 5940,
+        "active_n": 3109,
+        "first_from_drive_s": -28.084750955,
+        "header_backwards": 4,
+        "duplicate_headers": 713,
+        "active_gap_ms": {
+          "n": 3108,
+          "p50": 10.343045,
+          "p95": 17.599651,
+          "p99": 24.150301,
+          "max": 563.309842
+        },
+        "active_hz": 89.72116528393725
+      },
+      "gt_odom": {
+        "n": 5940,
+        "active_n": 3109,
+        "first_from_drive_s": -28.084529749,
+        "header_backwards": 2,
+        "duplicate_headers": 713,
+        "active_gap_ms": {
+          "n": 3108,
+          "p50": 10.32488,
+          "p95": 17.826257,
+          "p99": 23.819526,
+          "max": 562.49698
+        },
+        "active_hz": 89.72059972074418
+      },
+      "imu": {
+        "n": 5939,
+        "active_n": 3109,
+        "first_from_drive_s": -28.084414881,
+        "header_backwards": 2,
+        "duplicate_headers": 748,
+        "active_gap_ms": {
+          "n": 3108,
+          "p50": 10.203947,
+          "p95": 19.277458,
+          "p99": 28.083612,
+          "max": 561.077758
+        },
+        "active_hz": 89.72568784959385
+      },
+      "pf": {
+        "n": 2438,
+        "active_n": 1173,
+        "first_from_drive_s": -26.457029559,
+        "header_backwards": 2,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1172,
+          "p50": 27.518625,
+          "p95": 41.660449,
+          "p99": 58.580587,
+          "max": 574.477932
+        },
+        "active_hz": 33.84409544826868
+      },
+      "control_pose": {
+        "n": 3068,
+        "active_n": 1704,
+        "first_from_drive_s": -26.448826025,
+        "header_backwards": 2,
+        "duplicate_headers": 707,
+        "active_gap_ms": {
+          "n": 1703,
+          "p50": 19.979729,
+          "p95": 24.383191,
+          "p99": 33.896264,
+          "max": 586.44585
+        },
+        "active_hz": 49.1539323046771
+      },
+      "control_odom": {
+        "n": 3068,
+        "active_n": 1704,
+        "first_from_drive_s": -26.44854769,
+        "header_backwards": 2,
+        "duplicate_headers": 707,
+        "active_gap_ms": {
+          "n": 1703,
+          "p50": 20.009609,
+          "p95": 24.698507,
+          "p99": 34.107835,
+          "max": 588.231812
+        },
+        "active_hz": 49.153871753057786
+      },
+      "raw": {
+        "n": 1269,
+        "active_n": 1267,
+        "first_from_drive_s": -0.025849411,
+        "header_backwards": 1,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1266,
+          "p50": 25.545361,
+          "p95": 43.728042,
+          "p99": 53.771477,
+          "max": 585.518962
+        },
+        "active_hz": 36.57003777553788
+      },
+      "drive": {
+        "n": 1324,
+        "active_n": 1324,
+        "first_from_drive_s": 0.0,
+        "header_backwards": 1,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1323,
+          "p50": 25.375038,
+          "p95": 34.794454,
+          "p99": 49.815793,
+          "max": 103.510426
+        },
+        "active_hz": 38.18034056958157
+      },
+      "tracked": {
+        "n": 1304,
+        "active_n": 1303,
+        "first_from_drive_s": 1.48780792,
+        "header_backwards": 1,
+        "duplicate_headers": 101,
+        "active_gap_ms": {
+          "n": 1302,
+          "p50": 24.945847,
+          "p95": 28.499325,
+          "p99": 32.642719,
+          "max": 595.069763
+        },
+        "active_hz": 39.28386024946915
+      }
+    },
+    "clock_steps": [
+      {
+        "from_start_s": -10.89845155,
+        "offset_delta_ms": -569.972375,
+        "ros_backward": true
+      },
+      {
+        "from_start_s": 21.350211958,
+        "offset_delta_ms": -567.01732,
+        "ros_backward": true
+      }
+    ],
+    "stop_samples": 0,
+    "stop_episodes": [],
+    "trace_matched": 1324,
+    "trace_rows": 1325,
+    "first_drive_trace_to_recorder_s": 2.5033950805664062e-05,
+    "imu_pairs": {
+      "method": "unique header timestamp in both streams, receipt distance <=100ms; duplicates excluded; recorder scheduling included",
+      "pairs": 0,
+      "ambiguous_keys": 0,
+      "unpaired_raw_rows": 5939,
+      "unpaired_relay_rows": 0,
+      "max_abs_wz_difference": null,
+      "receipt_difference_ms": {
+        "n": 0
+      }
+    },
+    "graph": {
+      "samples": 12,
+      "single_drive": true,
+      "gt_free": true,
+      "ekf_relay_subscribed": false
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 2,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/vesc/sensors/imu/raw",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "last_commands": [
+      {
+        "t": "1796633684.6101",
+        "speed": "2.36065102",
+        "steer": "-0.41888815",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "0.02376127",
+        "y": "-14.51678900"
+      },
+      {
+        "t": "1796633684.6309",
+        "speed": "2.23890162",
+        "steer": "-0.41788596",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "-0.01686261",
+        "y": "-14.51169357"
+      },
+      {
+        "t": "1796633684.6558",
+        "speed": "2.25440168",
+        "steer": "-0.41839299",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "-0.01686261",
+        "y": "-14.51169357"
+      },
+      {
+        "t": "1796633684.6786",
+        "speed": "2.11139250",
+        "steer": "-0.41864648",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "-0.05695989",
+        "y": "-14.50495083"
+      },
+      {
+        "t": "1796633684.7446",
+        "speed": "2.35603023",
+        "steer": "-0.41877323",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "-0.55775994",
+        "y": "-14.43132497"
+      }
+    ],
+    "sha256": {
+      "ff1208-f101-direct-s2-monitor/signals.csv": "51d88a1447cb20b10becba8945248e1a71a5d310860f1379238757bfffd7fc7c",
+      "ff1208-f101-direct-s2/trace.csv": "87b7d1ab2485ba34cec1489ff46f369884a506fec26ba50373fe7b81c78ef79a",
+      "ff1208-f101-direct-s2/run.json": "09d6178001e446aab41db8d775caf2aa6ff33fc733597fa461c9fa27de5c48cb",
+      "ff1208-f101-direct-s2-monitor/graph.json": "6f43dfb9eec0d692e41d39ba6f5ea65ab806acd859205727892efcd0b0050d02",
+      "ff1208-f101-direct-s2-monitor/parameters.json": "b022b89145e534e088cab0b36ed3dc058c49ef3ffc334cda3d8c73cb9826241b"
+    }
+  },
+  {
+    "id": "ff1208-f101-zero-s2",
+    "result": {
+      "reason": "laps_done",
+      "laps_completed": 3,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 11.831,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 11.59,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 12.661,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "callback_ms": {
+        "n": 1662,
+        "p50": 14.7000085,
+        "p95": 23.66742084999999,
+        "max": 64.881741,
+        "p99": 32.417112509999896
+      },
+      "scan_counters_lifetime": {
+        "unique": 1603,
+        "accepted_tf": 1601,
+        "age_drop": 2,
+        "unavailable": 0,
+        "frame_drop": 0,
+        "exact_tf": 1,
+        "fallback": 1600
+      },
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 1805,
+            "rmse": 0.39093703229713755,
+            "p95_abs": 1.124890061917683,
+            "max_abs": 3.024798171220483
+          },
+          "yaw": {
+            "n": 1805,
+            "rmse": 0.08960371239125992,
+            "p95_abs": 0.14189835690117247,
+            "max_abs": 0.7552795248014365
+          }
+        },
+        "model": {
+          "n": 2057,
+          "rmse": 0.33129955466453054,
+          "p95_abs": 0.3534280401149144,
+          "max_abs": 5.235307300623156
+        },
+        "ekf": {
+          "n": 2058,
+          "rmse": 0.33699386057773956,
+          "p95_abs": 0.5517669357615473,
+          "max_abs": 3.081507203151839
+        }
+      }
+    },
+    "init": {
+      "pos_tol": 0.1,
+      "yaw_tol": 0.05,
+      "wait_s": 1.0,
+      "hold_s": 2.0,
+      "max_retries": 4,
+      "attempts": [
+        {
+          "attempt": 0,
+          "sent_wall": 1796633754.4155138,
+          "check_err_pos": 0.014241163039199657,
+          "check_err_yaw": 0.0005739253368397534,
+          "success": true,
+          "final_err_pos": 0.016865294063892075,
+          "final_err_yaw": 0.0025080203154330682
+        }
+      ],
+      "success": true,
+      "first_try_success": true,
+      "retries_used": 0
+    },
+    "streams": {
+      "model": {
+        "n": 3705,
+        "active_n": 2064,
+        "first_from_drive_s": -31.009042487,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 2063,
+          "p50": 19.992816,
+          "p95": 20.995048,
+          "p99": 22.62005,
+          "max": 628.994946
+        },
+        "active_hz": 48.61239530311752
+      },
+      "ekf": {
+        "n": 3703,
+        "active_n": 2065,
+        "first_from_drive_s": -31.001783403,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 2064,
+          "p50": 20.007051,
+          "p95": 21.424543,
+          "p99": 23.223021,
+          "max": 588.139164
+        },
+        "active_hz": 48.63409054986392
+      },
+      "scan": {
+        "n": 7138,
+        "active_n": 4040,
+        "first_from_drive_s": -30.264895484,
+        "header_backwards": 1,
+        "duplicate_headers": 493,
+        "active_gap_ms": {
+          "n": 4039,
+          "p50": 10.045087,
+          "p95": 12.997222,
+          "p99": 17.803225,
+          "max": 579.10244
+        },
+        "active_hz": 95.15158162382598
+      },
+      "gt_pose": {
+        "n": 7138,
+        "active_n": 4041,
+        "first_from_drive_s": -30.264161498,
+        "header_backwards": 1,
+        "duplicate_headers": 493,
+        "active_gap_ms": {
+          "n": 4040,
+          "p50": 10.053687,
+          "p95": 13.07985,
+          "p99": 17.5624,
+          "max": 578.907318
+        },
+        "active_hz": 95.1508326069012
+      },
+      "gt_odom": {
+        "n": 7138,
+        "active_n": 4041,
+        "first_from_drive_s": -30.263985046,
+        "header_backwards": 1,
+        "duplicate_headers": 493,
+        "active_gap_ms": {
+          "n": 4040,
+          "p50": 10.047017,
+          "p95": 13.173232,
+          "p99": 17.544174,
+          "max": 578.918103
+        },
+        "active_hz": 95.14930859651281
+      },
+      "imu": {
+        "n": 7138,
+        "active_n": 4040,
+        "first_from_drive_s": -30.263810183,
+        "header_backwards": 2,
+        "duplicate_headers": 497,
+        "active_gap_ms": {
+          "n": 4039,
+          "p50": 10.03046,
+          "p95": 13.549144,
+          "p99": 19.634601,
+          "max": 577.13526
+        },
+        "active_hz": 95.15066717626785
+      },
+      "noisy_imu": {
+        "n": 7138,
+        "active_n": 4040,
+        "first_from_drive_s": -30.26341302,
+        "header_backwards": 2,
+        "duplicate_headers": 497,
+        "active_gap_ms": {
+          "n": 4039,
+          "p50": 10.053909,
+          "p95": 13.580762,
+          "p99": 19.981282,
+          "max": 577.507665
+        },
+        "active_hz": 95.15136158436924
+      },
+      "pf": {
+        "n": 3332,
+        "active_n": 1809,
+        "first_from_drive_s": -28.882847178,
+        "header_backwards": 2,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1808,
+          "p50": 21.275936,
+          "p95": 32.586724,
+          "p99": 41.432572,
+          "max": 584.818661
+        },
+        "active_hz": 42.595145181010125
+      },
+      "control_pose": {
+        "n": 3554,
+        "active_n": 2065,
+        "first_from_drive_s": -28.87558377,
+        "header_backwards": 2,
+        "duplicate_headers": 407,
+        "active_gap_ms": {
+          "n": 2064,
+          "p50": 19.994047,
+          "p95": 21.395899,
+          "p99": 23.496091,
+          "max": 588.704769
+        },
+        "active_hz": 48.63445598412283
+      },
+      "control_odom": {
+        "n": 3554,
+        "active_n": 2065,
+        "first_from_drive_s": -28.875288737,
+        "header_backwards": 2,
+        "duplicate_headers": 407,
+        "active_gap_ms": {
+          "n": 2064,
+          "p50": 20.00925,
+          "p95": 21.444445,
+          "p99": 23.905104,
+          "max": 588.224965
+        },
+        "active_hz": 48.63525090983899
+      },
+      "drive": {
+        "n": 1662,
+        "active_n": 1662,
+        "first_from_drive_s": 0.0,
+        "header_backwards": 2,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1661,
+          "p50": 25.412657,
+          "p95": 29.511149,
+          "p99": 34.451347,
+          "max": 76.704555
+        },
+        "active_hz": 39.1180046349911
+      },
+      "tracked": {
+        "n": 1653,
+        "active_n": 1653,
+        "first_from_drive_s": 0.026313588,
+        "header_backwards": 1,
+        "duplicate_headers": 71,
+        "active_gap_ms": {
+          "n": 1652,
+          "p50": 25.019487,
+          "p95": 27.065113,
+          "p99": 29.394442,
+          "max": 594.154276
+        },
+        "active_hz": 38.948375810493765
+      },
+      "raw": {
+        "n": 1601,
+        "active_n": 1601,
+        "first_from_drive_s": 0.049836884,
+        "header_backwards": 1,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1600,
+          "p50": 25.442669,
+          "p95": 27.472146,
+          "p99": 50.016051,
+          "max": 562.082235
+        },
+        "active_hz": 37.747967626738806
+      }
+    },
+    "clock_steps": [
+      {
+        "from_start_s": -30.264895484,
+        "offset_delta_ms": -565.28434,
+        "ros_backward": true
+      },
+      {
+        "from_start_s": 1.83482715,
+        "offset_delta_ms": -569.635969,
+        "ros_backward": true
+      },
+      {
+        "from_start_s": 34.104301947,
+        "offset_delta_ms": -568.341146,
+        "ros_backward": true
+      }
+    ],
+    "stop_samples": 6,
+    "stop_episodes": [
+      {
+        "first_index": 93,
+        "samples": 3,
+        "resumed": true,
+        "callback_ms": 0.307743,
+        "state_x": "nan",
+        "from_start_s": 2.345068319,
+        "recorder_pose_age_ms": 519.637192,
+        "nearest_clock_step_s": 0.5102411690000002
+      },
+      {
+        "first_index": 1361,
+        "samples": 3,
+        "resumed": true,
+        "callback_ms": 0.190487,
+        "state_x": "nan",
+        "from_start_s": 34.609615033,
+        "recorder_pose_age_ms": 513.329521,
+        "nearest_clock_step_s": 0.5053130859999939
+      }
+    ],
+    "trace_matched": 1662,
+    "trace_rows": 1662,
+    "first_drive_trace_to_recorder_s": 2.574920654296875e-05,
+    "imu_pairs": {
+      "method": "unique header timestamp in both streams, receipt distance <=100ms; duplicates excluded; recorder scheduling included",
+      "pairs": 6182,
+      "ambiguous_keys": 459,
+      "unpaired_raw_rows": 956,
+      "unpaired_relay_rows": 956,
+      "max_abs_wz_difference": 0.0,
+      "receipt_difference_ms": {
+        "n": 6182,
+        "p50": 0.633498,
+        "p95": 1.7335,
+        "p99": 2.525091,
+        "max": 15.872655
+      }
+    },
+    "graph": {
+      "samples": 14,
+      "single_drive": true,
+      "gt_free": true,
+      "ekf_relay_subscribed": true
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 2,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/b_noise/imu",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "last_commands": [
+      {
+        "t": "1796633806.8641",
+        "speed": "2.71288157",
+        "steer": "-0.33983731",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.32182017",
+        "y": "-18.34578209"
+      },
+      {
+        "t": "1796633806.8904",
+        "speed": "2.71782970",
+        "steer": "-0.35018954",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.24966203",
+        "y": "-18.38035075"
+      },
+      {
+        "t": "1796633806.9114",
+        "speed": "2.72573137",
+        "steer": "-0.36069345",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.19651807",
+        "y": "-18.41165113"
+      },
+      {
+        "t": "1796633806.9387",
+        "speed": "2.83447552",
+        "steer": "-0.35535106",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.10729884",
+        "y": "-18.45755884"
+      },
+      {
+        "t": "1796633806.9625",
+        "speed": "2.72991753",
+        "steer": "-0.34623963",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "4.10729884",
+        "y": "-18.45755884"
+      }
+    ],
+    "sha256": {
+      "ff1208-f101-zero-s2-monitor/signals.csv": "f05bd75a314d1f096acf2b2c3f4dd27e3bc7c2bdec666b969659649f9fe0fddd",
+      "ff1208-f101-zero-s2/trace.csv": "acca4a6ab26081350e61093b8797cae40514ef5152812a64ce8055e88b6c4929",
+      "ff1208-f101-zero-s2/run.json": "cac19ef9cf5199438885d774d92d4e7afa5af81808eee694b8d8713fe5f7485d",
+      "ff1208-f101-zero-s2-monitor/graph.json": "27945190dcb4f8539b9ae6ef35c229a8a3539f63cf3616bdd85a1a12a202cbe6",
+      "ff1208-f101-zero-s2-monitor/parameters.json": "6dad1e3687cebff1d867d59e8924a58f9e995ae499dec4f1475dd6f92aee888d"
+    },
+    "relay": {
+      "settings": {
+        "gaussian_std": 0.0,
+        "constant_bias": 0.0,
+        "noise_seed": 1001,
+        "input_topic": "/vesc/sensors/imu/raw",
+        "output_topic": "/b_noise/imu",
+        "enabled": true,
+        "stats_path": "/evidence/ff1208-f101-zero-s2-monitor/relay.json"
+      },
+      "received": 7138,
+      "published": 7138,
+      "delay_samples": 7138,
+      "delay_scope": "local callback entry through publish return; not DDS end-to-end",
+      "delay_ms": {
+        "p50": 0.296343,
+        "p95": 0.555679,
+        "p99": 0.811369,
+        "max": 8.811085
+      }
+    }
+  },
+  {
+    "id": "ff1208-timefix-s1-direct",
+    "result": {
+      "reason": "laps_done",
+      "laps_completed": 3,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 11.57,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 11.54,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 11.571,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "callback_ms": {
+        "n": 1552,
+        "p50": 10.433259,
+        "p95": 14.395306449999998,
+        "max": 22.173234,
+        "p99": 17.3344164
+      },
+      "scan_counters_lifetime": {
+        "unique": 1548,
+        "accepted_tf": 1548,
+        "age_drop": 0,
+        "unavailable": 0,
+        "frame_drop": 0,
+        "exact_tf": 17,
+        "fallback": 1531
+      },
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 1923,
+            "rmse": 0.1178918943482094,
+            "p95_abs": 0.1783333308392649,
+            "max_abs": 0.25638579759002855
+          },
+          "yaw": {
+            "n": 1923,
+            "rmse": 0.029551610151123477,
+            "p95_abs": 0.05377222001079054,
+            "max_abs": 0.09984653645537822
+          }
+        },
+        "model": {
+          "n": 1938,
+          "rmse": 0.10794404218015087,
+          "p95_abs": 0.20101093202892226,
+          "max_abs": 0.6208554283935288
+        },
+        "ekf": {
+          "n": 1938,
+          "rmse": 0.2098019469047028,
+          "p95_abs": 0.4228108558076706,
+          "max_abs": 1.0092092879429417
+        }
+      }
+    },
+    "init": {
+      "pos_tol": 0.1,
+      "yaw_tol": 0.05,
+      "wait_s": 1.0,
+      "hold_s": 2.0,
+      "max_retries": 4,
+      "attempts": [
+        {
+          "attempt": 0,
+          "sent_wall": 1796706957.3836405,
+          "check_err_pos": 0.014758577322814439,
+          "check_err_yaw": 0.0007871696806502904,
+          "success": true,
+          "final_err_pos": 0.017875773999656258,
+          "final_err_yaw": 0.0018109935250985032
+        }
+      ],
+      "success": true,
+      "first_try_success": true,
+      "retries_used": 0
+    },
+    "streams": {
+      "model": {
+        "n": 3445,
+        "active_n": 1938,
+        "first_from_drive_s": -28.465117497,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1937,
+          "p50": 19.981878,
+          "p95": 20.781394,
+          "p99": 21.358525,
+          "max": 60.848883
+        },
+        "active_hz": 50.001414647664106
+      },
+      "ekf": {
+        "n": 3445,
+        "active_n": 1939,
+        "first_from_drive_s": -28.458923037,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1938,
+          "p50": 19.998015,
+          "p95": 20.655767,
+          "p99": 22.17453,
+          "max": 68.332168
+        },
+        "active_hz": 50.000895581056504
+      },
+      "scan": {
+        "n": 6711,
+        "active_n": 3873,
+        "first_from_drive_s": -26.7058898,
+        "header_backwards": 0,
+        "duplicate_headers": 582,
+        "active_gap_ms": {
+          "n": 3872,
+          "p50": 10.011784,
+          "p95": 11.920427,
+          "p99": 14.398612,
+          "max": 52.74801
+        },
+        "active_hz": 99.92571353418312
+      },
+      "gt_pose": {
+        "n": 6711,
+        "active_n": 3873,
+        "first_from_drive_s": -26.705110601,
+        "header_backwards": 0,
+        "duplicate_headers": 582,
+        "active_gap_ms": {
+          "n": 3872,
+          "p50": 10.010439,
+          "p95": 11.975178,
+          "p99": 14.356447,
+          "max": 51.729775
+        },
+        "active_hz": 99.9234869034821
+      },
+      "gt_odom": {
+        "n": 6711,
+        "active_n": 3873,
+        "first_from_drive_s": -26.704905464,
+        "header_backwards": 0,
+        "duplicate_headers": 582,
+        "active_gap_ms": {
+          "n": 3872,
+          "p50": 10.005572,
+          "p95": 12.060455,
+          "p99": 14.400884,
+          "max": 51.947244
+        },
+        "active_hz": 99.92482861083724
+      },
+      "imu": {
+        "n": 6710,
+        "active_n": 3872,
+        "first_from_drive_s": -26.704219532,
+        "header_backwards": 0,
+        "duplicate_headers": 583,
+        "active_gap_ms": {
+          "n": 3871,
+          "p50": 10.014955,
+          "p95": 12.419804,
+          "p99": 15.135139,
+          "max": 61.954808
+        },
+        "active_hz": 99.89565557102014
+      },
+      "pf": {
+        "n": 3212,
+        "active_n": 1923,
+        "first_from_drive_s": -26.451833987,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1922,
+          "p50": 20.019658,
+          "p95": 23.571855,
+          "p99": 27.023978,
+          "max": 57.035359
+        },
+        "active_hz": 49.61620790064108
+      },
+      "control_pose": {
+        "n": 3340,
+        "active_n": 1939,
+        "first_from_drive_s": -26.299713917,
+        "header_backwards": 0,
+        "duplicate_headers": 223,
+        "active_gap_ms": {
+          "n": 1938,
+          "p50": 19.985246,
+          "p95": 20.990725,
+          "p99": 22.302044,
+          "max": 67.206578
+        },
+        "active_hz": 50.0015576620438
+      },
+      "control_odom": {
+        "n": 3340,
+        "active_n": 1939,
+        "first_from_drive_s": -26.299552504,
+        "header_backwards": 0,
+        "duplicate_headers": 223,
+        "active_gap_ms": {
+          "n": 1938,
+          "p50": 19.978735,
+          "p95": 21.236432,
+          "p99": 23.188808,
+          "max": 67.363857
+        },
+        "active_hz": 50.00126676067901
+      },
+      "drive": {
+        "n": 1552,
+        "active_n": 1552,
+        "first_from_drive_s": 0.0,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1551,
+          "p50": 24.992559,
+          "p95": 28.389991,
+          "p99": 30.512261,
+          "max": 66.61669
+        },
+        "active_hz": 40.009102289002215
+      },
+      "raw": {
+        "n": 1548,
+        "active_n": 1547,
+        "first_from_drive_s": 0.095266567,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1546,
+          "p50": 25.013072,
+          "p95": 26.276127,
+          "p99": 27.51401,
+          "max": 64.826526
+        },
+        "active_hz": 39.9996854327455
+      },
+      "tracked": {
+        "n": 1497,
+        "active_n": 1497,
+        "first_from_drive_s": 1.063021399,
+        "header_backwards": 0,
+        "duplicate_headers": 9,
+        "active_gap_ms": {
+          "n": 1496,
+          "p50": 24.995285,
+          "p95": 26.105983,
+          "p99": 27.032356,
+          "max": 356.126133
+        },
+        "active_hz": 39.682897851976634
+      }
+    },
+    "clock_steps": [],
+    "stop_samples": 0,
+    "stop_episodes": [],
+    "trace_matched": 1552,
+    "trace_rows": 1552,
+    "first_drive_trace_to_recorder_s": 2.8133392333984375e-05,
+    "imu_pairs": {
+      "method": "unique header timestamp in both streams, receipt distance <=100ms; duplicates excluded; recorder scheduling included",
+      "pairs": 0,
+      "ambiguous_keys": 0,
+      "unpaired_raw_rows": 6710,
+      "unpaired_relay_rows": 0,
+      "max_abs_wz_difference": null,
+      "receipt_difference_ms": {
+        "n": 0
+      }
+    },
+    "graph": {
+      "samples": 13,
+      "single_drive": true,
+      "gt_free": true,
+      "ekf_relay_subscribed": false
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 1,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/vesc/sensors/imu/raw",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "last_commands": [
+      {
+        "t": "1796707006.2129",
+        "speed": "3.44330049",
+        "steer": "-0.08823929",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.73125491",
+        "y": "-16.12993389"
+      },
+      {
+        "t": "1796707006.2396",
+        "speed": "3.42941809",
+        "steer": "-0.08823878",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.71581018",
+        "y": "-16.20528191"
+      },
+      {
+        "t": "1796707006.2636",
+        "speed": "3.35840821",
+        "steer": "-0.07946727",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.68613813",
+        "y": "-16.34640835"
+      },
+      {
+        "t": "1796707006.2912",
+        "speed": "3.32750511",
+        "steer": "-0.07625319",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.66140884",
+        "y": "-16.41850110"
+      },
+      {
+        "t": "1796707006.3139",
+        "speed": "3.29053187",
+        "steer": "-0.07007126",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.64373989",
+        "y": "-16.48327396"
+      }
+    ],
+    "sha256": {
+      "ff1208-timefix-s1-direct-monitor/signals.csv": "1c7c996c6198f3410abb6c4f5aace8715d5b1b907fa57cb6780ced069e1d97ec",
+      "ff1208-timefix-s1-direct/trace.csv": "61f1f1bda660c8a5dff6a94223ec43198f18d3e53a4672bda2e244c63ad43bd8",
+      "ff1208-timefix-s1-direct/run.json": "aa3d9eedb8a8ab1d750f423bae0b39a0d25fed68147649e4209b6bf976a96bc4",
+      "ff1208-timefix-s1-direct-monitor/graph.json": "a13c97c8bc436b616472326b9a95cd12fbfd891c6964ca12085e39ee5b7d1035",
+      "ff1208-timefix-s1-direct-monitor/parameters.json": "01644fc204e7486ac78f735e45f7534dab0d301d31b4a8b29f35a0d70a85725a"
+    }
+  },
+  {
+    "id": "ff1208-timefix-s1-zero",
+    "result": {
+      "reason": "laps_done",
+      "laps_completed": 3,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 12.019,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 11.6,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 11.589,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "callback_ms": {
+        "n": 1535,
+        "p50": 10.374796,
+        "p95": 13.966647099999998,
+        "max": 22.766148,
+        "p99": 16.763987280000016
+      },
+      "scan_counters_lifetime": {
+        "unique": 1547,
+        "accepted_tf": 1522,
+        "age_drop": 0,
+        "unavailable": 25,
+        "frame_drop": 0,
+        "exact_tf": 5,
+        "fallback": 1517
+      },
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 1915,
+            "rmse": 0.1282601710906737,
+            "p95_abs": 0.21139697219503106,
+            "max_abs": 0.6355878887640655
+          },
+          "yaw": {
+            "n": 1915,
+            "rmse": 0.03031054377660796,
+            "p95_abs": 0.0574415257087121,
+            "max_abs": 0.08937160722047999
+          }
+        },
+        "model": {
+          "n": 1917,
+          "rmse": 0.10887276619315658,
+          "p95_abs": 0.20632578919241387,
+          "max_abs": 0.6313734924644525
+        },
+        "ekf": {
+          "n": 1916,
+          "rmse": 0.21866282548893798,
+          "p95_abs": 0.4520749893033209,
+          "max_abs": 1.0265090959785002
+        }
+      }
+    },
+    "init": {
+      "pos_tol": 0.1,
+      "yaw_tol": 0.05,
+      "wait_s": 1.0,
+      "hold_s": 2.0,
+      "max_retries": 4,
+      "attempts": [
+        {
+          "attempt": 0,
+          "sent_wall": 1796707040.8323407,
+          "check_err_pos": 8.526078357599237,
+          "check_err_yaw": 1.1240442862725208,
+          "success": true,
+          "last_err_pos": 0.12837089276040237,
+          "last_err_yaw": 0.017889678558146827,
+          "final_err_pos": 0.016022174165225167,
+          "final_err_yaw": 0.0001865462731700518
+        }
+      ],
+      "success": true,
+      "first_try_success": true,
+      "retries_used": 0
+    },
+    "streams": {
+      "model": {
+        "n": 3256,
+        "active_n": 1917,
+        "first_from_drive_s": -26.505011287,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1916,
+          "p50": 19.985703,
+          "p95": 20.990234,
+          "p99": 22.388102,
+          "max": 440.109679
+        },
+        "active_hz": 49.43512930662893
+      },
+      "ekf": {
+        "n": 3262,
+        "active_n": 1917,
+        "first_from_drive_s": -26.485296251,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1916,
+          "p50": 20.014231,
+          "p95": 21.472447,
+          "p99": 23.008015,
+          "max": 438.019756
+        },
+        "active_hz": 49.43538838224038
+      },
+      "scan": {
+        "n": 6480,
+        "active_n": 3834,
+        "first_from_drive_s": -26.003252871,
+        "header_backwards": 2,
+        "duplicate_headers": 808,
+        "active_gap_ms": {
+          "n": 3833,
+          "p50": 10.006115,
+          "p95": 12.586607,
+          "p99": 14.373891,
+          "max": 428.383489
+        },
+        "active_hz": 98.8685287267979
+      },
+      "gt_pose": {
+        "n": 6479,
+        "active_n": 3833,
+        "first_from_drive_s": -26.002317386,
+        "header_backwards": 2,
+        "duplicate_headers": 808,
+        "active_gap_ms": {
+          "n": 3832,
+          "p50": 10.012546,
+          "p95": 12.437016,
+          "p99": 14.07234,
+          "max": 428.248729
+        },
+        "active_hz": 98.8444132152044
+      },
+      "gt_odom": {
+        "n": 6480,
+        "active_n": 3834,
+        "first_from_drive_s": -26.002027561,
+        "header_backwards": 2,
+        "duplicate_headers": 808,
+        "active_gap_ms": {
+          "n": 3833,
+          "p50": 10.019752,
+          "p95": 12.532618,
+          "p99": 14.150435,
+          "max": 428.268173
+        },
+        "active_hz": 98.87310995704271
+      },
+      "imu": {
+        "n": 6479,
+        "active_n": 3833,
+        "first_from_drive_s": -26.001623426,
+        "header_backwards": 2,
+        "duplicate_headers": 809,
+        "active_gap_ms": {
+          "n": 3832,
+          "p50": 10.002569,
+          "p95": 12.811134,
+          "p99": 14.835109,
+          "max": 429.640923
+        },
+        "active_hz": 98.84814702772279
+      },
+      "noisy_imu": {
+        "n": 6479,
+        "active_n": 3832,
+        "first_from_drive_s": -26.000777699,
+        "header_backwards": 2,
+        "duplicate_headers": 809,
+        "active_gap_ms": {
+          "n": 3831,
+          "p50": 9.970528,
+          "p95": 12.895968,
+          "p99": 14.957521,
+          "max": 430.118071
+        },
+        "active_hz": 98.84315897926298
+      },
+      "pf": {
+        "n": 3140,
+        "active_n": 1915,
+        "first_from_drive_s": -24.68853781,
+        "header_backwards": 1,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1914,
+          "p50": 19.972755,
+          "p95": 23.708303,
+          "p99": 27.461408,
+          "max": 446.097554
+        },
+        "active_hz": 49.3830078370424
+      },
+      "control_pose": {
+        "n": 3161,
+        "active_n": 1917,
+        "first_from_drive_s": -24.464009544,
+        "header_backwards": 0,
+        "duplicate_headers": 134,
+        "active_gap_ms": {
+          "n": 1916,
+          "p50": 19.99795,
+          "p95": 21.631184,
+          "p99": 23.937186,
+          "max": 438.627563
+        },
+        "active_hz": 49.433079181134985
+      },
+      "control_odom": {
+        "n": 3161,
+        "active_n": 1917,
+        "first_from_drive_s": -24.462486713,
+        "header_backwards": 0,
+        "duplicate_headers": 134,
+        "active_gap_ms": {
+          "n": 1916,
+          "p50": 20.021738,
+          "p95": 21.796735,
+          "p99": 24.601934,
+          "max": 438.99175
+        },
+        "active_hz": 49.433117715515856
+      },
+      "raw": {
+        "n": 1522,
+        "active_n": 1516,
+        "first_from_drive_s": -0.106275648,
+        "header_backwards": 1,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1515,
+          "p50": 25.288644,
+          "p95": 26.909218,
+          "p99": 28.825277,
+          "max": 433.851291
+        },
+        "active_hz": 39.1135547483413
+      },
+      "drive": {
+        "n": 1534,
+        "active_n": 1534,
+        "first_from_drive_s": 0.0,
+        "header_backwards": 1,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1533,
+          "p50": 25.271386,
+          "p95": 29.593776,
+          "p99": 33.389942,
+          "max": 73.866612
+        },
+        "active_hz": 39.53564244025057
+      },
+      "tracked": {
+        "n": 1524,
+        "active_n": 1524,
+        "first_from_drive_s": 0.279382669,
+        "header_backwards": 1,
+        "duplicate_headers": 120,
+        "active_gap_ms": {
+          "n": 1523,
+          "p50": 24.988767,
+          "p95": 26.503219,
+          "p99": 31.562687,
+          "max": 443.267176
+        },
+        "active_hz": 39.56614883561323
+      }
+    },
+    "clock_steps": [
+      {
+        "from_start_s": 6.895486117,
+        "offset_delta_ms": -418.48382,
+        "ros_backward": true
+      },
+      {
+        "from_start_s": 39.223961694,
+        "offset_delta_ms": -433.155375,
+        "ros_backward": true
+      }
+    ],
+    "stop_samples": 0,
+    "stop_episodes": [],
+    "trace_matched": 1534,
+    "trace_rows": 1535,
+    "first_drive_trace_to_recorder_s": 3.981590270996094e-05,
+    "imu_pairs": {
+      "method": "unique header timestamp in both streams, receipt distance <=100ms; duplicates excluded; recorder scheduling included",
+      "pairs": 4864,
+      "ambiguous_keys": 806,
+      "unpaired_raw_rows": 1615,
+      "unpaired_relay_rows": 1615,
+      "max_abs_wz_difference": 0.0,
+      "receipt_difference_ms": {
+        "n": 4864,
+        "p50": 0.617913,
+        "p95": 1.334958,
+        "p99": 1.800265,
+        "max": 36.205523
+      }
+    },
+    "graph": {
+      "samples": 13,
+      "single_drive": true,
+      "gt_free": true,
+      "ekf_relay_subscribed": true
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 1,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/b_noise/imu",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "last_commands": [
+      {
+        "t": "1796707089.9965",
+        "speed": "4.67741489",
+        "steer": "-0.00830139",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.80566509",
+        "y": "-13.94686305"
+      },
+      {
+        "t": "1796707090.0175",
+        "speed": "4.50789499",
+        "steer": "-0.01409487",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.81749012",
+        "y": "-14.13644908"
+      },
+      {
+        "t": "1796707090.0441",
+        "speed": "4.29824448",
+        "steer": "-0.01149245",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.80791765",
+        "y": "-14.23214331"
+      },
+      {
+        "t": "1796707090.0692",
+        "speed": "4.40256119",
+        "steer": "-0.02029581",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.81181884",
+        "y": "-14.32638314"
+      },
+      {
+        "t": "1796707090.0985",
+        "speed": "4.25802040",
+        "steer": "-0.02105268",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.80561443",
+        "y": "-14.35934448"
+      }
+    ],
+    "sha256": {
+      "ff1208-timefix-s1-zero-monitor/signals.csv": "d7c1e3de15fd947730cc9e75cf976fa2b475693cdaeb137a1d90de5eb59e6196",
+      "ff1208-timefix-s1-zero/trace.csv": "2f57a4a603f00881358b607587802e1cdaf7b60962f4270a2f95a1dce03ed296",
+      "ff1208-timefix-s1-zero/run.json": "2e84d8f5632eec50390599cec48413d63d9c24fbf2e9784e5e8518b4955442ce",
+      "ff1208-timefix-s1-zero-monitor/graph.json": "fb8a7e53a15f2330b1a956b05f5fec8684119162c94cdf70ea6540683e2f3c42",
+      "ff1208-timefix-s1-zero-monitor/parameters.json": "d7dc72b7b02c87029240ae21a74a962af0ffe44c7c166dad9e4a349a249a4f53"
+    },
+    "relay": {
+      "settings": {
+        "gaussian_std": 0.0,
+        "constant_bias": 0.0,
+        "noise_seed": 1001,
+        "input_topic": "/vesc/sensors/imu/raw",
+        "output_topic": "/b_noise/imu",
+        "enabled": true,
+        "stats_path": "/evidence/ff1208-timefix-s1-zero-monitor/relay.json"
+      },
+      "received": 6480,
+      "published": 6480,
+      "delay_samples": 6480,
+      "delay_scope": "local callback entry through publish return; not DDS end-to-end",
+      "delay_ms": {
+        "p50": 0.271833,
+        "p95": 0.518728,
+        "p99": 0.64224,
+        "max": 6.067037
+      }
+    }
+  },
+  {
+    "id": "ff1208-timefix-s2-direct",
+    "result": {
+      "reason": "collision",
+      "laps_completed": 1,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 11.751,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 1,
+        "total": 1
+      },
+      "callback_ms": {
+        "n": 902,
+        "p50": 9.790832,
+        "p95": 19.468746999999997,
+        "max": 38.074941,
+        "p99": 26.882505800000004
+      },
+      "scan_counters_lifetime": {
+        "unique": 883,
+        "accepted_tf": 869,
+        "age_drop": 14,
+        "unavailable": 0,
+        "frame_drop": 0,
+        "exact_tf": 5,
+        "fallback": 864
+      },
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 1089,
+            "rmse": 56.553358264470305,
+            "p95_abs": 226.5805782890485,
+            "max_abs": 261.72989280664115
+          },
+          "yaw": {
+            "n": 1089,
+            "rmse": 0.6774776005181967,
+            "p95_abs": 2.735404656503122,
+            "max_abs": 3.112277356007539
+          }
+        },
+        "model": {
+          "n": 1134,
+          "rmse": 1.311270999199774,
+          "p95_abs": 0.6140639579121057,
+          "max_abs": 9.420637072181227
+        },
+        "ekf": {
+          "n": 1135,
+          "rmse": 1.327294844776951,
+          "p95_abs": 0.9386466823125512,
+          "max_abs": 9.681934319539996
+        }
+      }
+    },
+    "init": {
+      "pos_tol": 0.1,
+      "yaw_tol": 0.05,
+      "wait_s": 1.0,
+      "hold_s": 2.0,
+      "max_retries": 4,
+      "attempts": [
+        {
+          "attempt": 0,
+          "sent_wall": 1796707122.6379437,
+          "check_err_pos": 0.011797173761701649,
+          "check_err_yaw": 0.00015040783440012362,
+          "success": true,
+          "final_err_pos": 0.017026323108764053,
+          "final_err_yaw": 0.0014141531132505492
+        }
+      ],
+      "success": true,
+      "first_try_success": true,
+      "retries_used": 0
+    },
+    "streams": {
+      "model": {
+        "n": 2532,
+        "active_n": 1140,
+        "first_from_drive_s": -26.598525722,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1139,
+          "p50": 19.976957,
+          "p95": 20.72702,
+          "p99": 24.277868,
+          "max": 58.414004
+        },
+        "active_hz": 49.99311606862066
+      },
+      "ekf": {
+        "n": 2531,
+        "active_n": 1140,
+        "first_from_drive_s": -26.589168446,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1139,
+          "p50": 20.0012,
+          "p95": 20.815149,
+          "p99": 23.256026,
+          "max": 48.259029
+        },
+        "active_hz": 49.99230457790022
+      },
+      "scan": {
+        "n": 4974,
+        "active_n": 2261,
+        "first_from_drive_s": -25.903559322,
+        "header_backwards": 0,
+        "duplicate_headers": 377,
+        "active_gap_ms": {
+          "n": 2260,
+          "p50": 10.00606,
+          "p95": 12.476424,
+          "p99": 17.123777,
+          "max": 86.297508
+        },
+        "active_hz": 99.1575053425568
+      },
+      "gt_pose": {
+        "n": 4973,
+        "active_n": 2260,
+        "first_from_drive_s": -25.902880442,
+        "header_backwards": 0,
+        "duplicate_headers": 377,
+        "active_gap_ms": {
+          "n": 2259,
+          "p50": 10.023165,
+          "p95": 12.264689,
+          "p99": 17.109107,
+          "max": 135.179135
+        },
+        "active_hz": 99.11928548321643
+      },
+      "gt_odom": {
+        "n": 4974,
+        "active_n": 2261,
+        "first_from_drive_s": -25.902689728,
+        "header_backwards": 0,
+        "duplicate_headers": 378,
+        "active_gap_ms": {
+          "n": 2260,
+          "p50": 10.003117,
+          "p95": 12.29733,
+          "p99": 17.694109,
+          "max": 92.534854
+        },
+        "active_hz": 99.15797465012434
+      },
+      "imu": {
+        "n": 4973,
+        "active_n": 2260,
+        "first_from_drive_s": -25.902053699,
+        "header_backwards": 0,
+        "duplicate_headers": 378,
+        "active_gap_ms": {
+          "n": 2259,
+          "p50": 9.995575,
+          "p95": 12.317515,
+          "p99": 17.633305,
+          "max": 136.080859
+        },
+        "active_hz": 99.1190491315591
+      },
+      "pf": {
+        "n": 2305,
+        "active_n": 1094,
+        "first_from_drive_s": -24.385365555,
+        "header_backwards": 1,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1093,
+          "p50": 20.003435,
+          "p95": 26.497938,
+          "p99": 40.653873,
+          "max": 365.049517
+        },
+        "active_hz": 47.99009543721873
+      },
+      "control_pose": {
+        "n": 2406,
+        "active_n": 1126,
+        "first_from_drive_s": -24.368263103,
+        "header_backwards": 1,
+        "duplicate_headers": 184,
+        "active_gap_ms": {
+          "n": 1125,
+          "p50": 19.97214,
+          "p95": 21.133503,
+          "p99": 25.123311,
+          "max": 387.290052
+        },
+        "active_hz": 49.37834240436088
+      },
+      "control_odom": {
+        "n": 2406,
+        "active_n": 1126,
+        "first_from_drive_s": -24.3672493,
+        "header_backwards": 1,
+        "duplicate_headers": 184,
+        "active_gap_ms": {
+          "n": 1125,
+          "p50": 19.956675,
+          "p95": 21.639891,
+          "p99": 25.214856,
+          "max": 387.712073
+        },
+        "active_hz": 49.377993084578094
+      },
+      "drive": {
+        "n": 901,
+        "active_n": 901,
+        "first_from_drive_s": 0.0,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 900,
+          "p50": 25.275306,
+          "p95": 30.139455,
+          "p99": 34.877542,
+          "max": 72.284526
+        },
+        "active_hz": 39.46993500987158
+      },
+      "raw": {
+        "n": 869,
+        "active_n": 868,
+        "first_from_drive_s": 0.32776813,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 867,
+          "p50": 25.346106,
+          "p95": 26.734725,
+          "p99": 35.048872,
+          "max": 353.430471
+        },
+        "active_hz": 38.607872263667815
+      },
+      "tracked": {
+        "n": 850,
+        "active_n": 850,
+        "first_from_drive_s": 1.592244394,
+        "header_backwards": 0,
+        "duplicate_headers": 69,
+        "active_gap_ms": {
+          "n": 849,
+          "p50": 24.999476,
+          "p95": 27.664643,
+          "p99": 33.262527,
+          "max": 65.782528
+        },
+        "active_hz": 40.03047535648438
+      }
+    },
+    "clock_steps": [
+      {
+        "from_start_s": -10.688956998,
+        "offset_delta_ms": -493.759212,
+        "ros_backward": true
+      },
+      {
+        "from_start_s": 21.539864384,
+        "offset_delta_ms": 216416.358017,
+        "ros_backward": false
+      }
+    ],
+    "stop_samples": 0,
+    "stop_episodes": [],
+    "trace_matched": 901,
+    "trace_rows": 902,
+    "first_drive_trace_to_recorder_s": -2.384185791015625e-07,
+    "imu_pairs": {
+      "method": "unique header timestamp in both streams, receipt distance <=100ms; duplicates excluded; recorder scheduling included",
+      "pairs": 0,
+      "ambiguous_keys": 0,
+      "unpaired_raw_rows": 4973,
+      "unpaired_relay_rows": 0,
+      "max_abs_wz_difference": null,
+      "receipt_difference_ms": {
+        "n": 0
+      }
+    },
+    "graph": {
+      "samples": 9,
+      "single_drive": true,
+      "gt_free": true,
+      "ekf_relay_subscribed": false
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 2,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/vesc/sensors/imu/raw",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "last_commands": [
+      {
+        "t": "1796707371.8371",
+        "speed": "10.00000000",
+        "steer": "-0.08874667",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "-218.24428594",
+        "y": "-82.15479021"
+      },
+      {
+        "t": "1796707371.8629",
+        "speed": "10.00000000",
+        "steer": "-0.10087524",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "-218.37776115",
+        "y": "-82.08654502"
+      },
+      {
+        "t": "1796707371.8881",
+        "speed": "10.00000000",
+        "steer": "-0.08572888",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "-218.09334207",
+        "y": "-82.52158429"
+      },
+      {
+        "t": "1796707371.9123",
+        "speed": "10.00000000",
+        "steer": "-0.08540406",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "-218.21828254",
+        "y": "-82.91445007"
+      },
+      {
+        "t": "1796707371.9399",
+        "speed": "10.00000000",
+        "steer": "-0.10847971",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "-218.99236823",
+        "y": "-82.27281620"
+      }
+    ],
+    "sha256": {
+      "ff1208-timefix-s2-direct-monitor/signals.csv": "cfd3eb9ce4858bdc5ef45edb285929ea4a76e4a63621f1da410e4c50d6160aae",
+      "ff1208-timefix-s2-direct/trace.csv": "0638931ae818522e41fc18366ff32474bb20ad6857d4e17c72d41ce455da6d1a",
+      "ff1208-timefix-s2-direct/run.json": "2fb44b4fe670436c18690ec7d07507e59dd3296740ecc167391c966e6d62cbab",
+      "ff1208-timefix-s2-direct-monitor/graph.json": "1a45993b0754041df8c6d496ab55458517e71c0327452fb1b44483ae8d3facb0",
+      "ff1208-timefix-s2-direct-monitor/parameters.json": "b022b89145e534e088cab0b36ed3dc058c49ef3ffc334cda3d8c73cb9826241b"
+    }
+  },
+  {
+    "id": "ff1208-timefix-s2-zero",
+    "result": {
+      "reason": "laps_done",
+      "laps_completed": 3,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 12.147,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 11.54,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 11.662,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "callback_ms": {
+        "n": 1540,
+        "p50": 10.9156475,
+        "p95": 14.3355522,
+        "max": 22.693224,
+        "p99": 16.468984959999997
+      },
+      "scan_counters_lifetime": {
+        "unique": 1544,
+        "accepted_tf": 1544,
+        "age_drop": 0,
+        "unavailable": 0,
+        "frame_drop": 0,
+        "exact_tf": 3,
+        "fallback": 1541
+      },
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 1917,
+            "rmse": 0.14920606257287503,
+            "p95_abs": 0.19822840502010816,
+            "max_abs": 2.8845192123597836
+          },
+          "yaw": {
+            "n": 1917,
+            "rmse": 0.03457909126914549,
+            "p95_abs": 0.06139578718799941,
+            "max_abs": 0.4568172449104434
+          }
+        },
+        "model": {
+          "n": 1922,
+          "rmse": 0.10972814452488318,
+          "p95_abs": 0.19774275161341012,
+          "max_abs": 0.5465755023535639
+        },
+        "ekf": {
+          "n": 1922,
+          "rmse": 0.22412906081149797,
+          "p95_abs": 0.4499586107530355,
+          "max_abs": 0.9197711345930608
+        }
+      }
+    },
+    "init": {
+      "pos_tol": 0.1,
+      "yaw_tol": 0.05,
+      "wait_s": 1.0,
+      "hold_s": 2.0,
+      "max_retries": 4,
+      "attempts": [
+        {
+          "attempt": 0,
+          "sent_wall": 1796708323.5890107,
+          "check_err_pos": 0.22310672723178604,
+          "check_err_yaw": 0.03485588387700389,
+          "success": true,
+          "last_err_pos": 0.10134403606936175,
+          "last_err_yaw": 0.012762404988930776,
+          "final_err_pos": 0.023484955877310296,
+          "final_err_yaw": 0.003194434517822309
+        }
+      ],
+      "success": true,
+      "first_try_success": true,
+      "retries_used": 0
+    },
+    "streams": {
+      "model": {
+        "n": 3257,
+        "active_n": 1922,
+        "first_from_drive_s": -26.501190431,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1921,
+          "p50": 19.988552,
+          "p95": 20.691943,
+          "p99": 21.148418,
+          "max": 557.818559
+        },
+        "active_hz": 49.30958249240372
+      },
+      "ekf": {
+        "n": 3256,
+        "active_n": 1922,
+        "first_from_drive_s": -26.489537837,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1921,
+          "p50": 20.003598,
+          "p95": 20.573,
+          "p99": 21.706834,
+          "max": 558.016049
+        },
+        "active_hz": 49.30927457163596
+      },
+      "scan": {
+        "n": 6445,
+        "active_n": 3842,
+        "first_from_drive_s": -25.870452211,
+        "header_backwards": 0,
+        "duplicate_headers": 630,
+        "active_gap_ms": {
+          "n": 3841,
+          "p50": 10.005401,
+          "p95": 12.080918,
+          "p99": 14.290414,
+          "max": 549.665836
+        },
+        "active_hz": 98.54114949439946
+      },
+      "gt_pose": {
+        "n": 6445,
+        "active_n": 3842,
+        "first_from_drive_s": -25.869376762,
+        "header_backwards": 0,
+        "duplicate_headers": 630,
+        "active_gap_ms": {
+          "n": 3841,
+          "p50": 9.996927,
+          "p95": 12.16178,
+          "p99": 14.19669,
+          "max": 550.048556
+        },
+        "active_hz": 98.54156436683688
+      },
+      "gt_odom": {
+        "n": 6445,
+        "active_n": 3842,
+        "first_from_drive_s": -25.86920039,
+        "header_backwards": 0,
+        "duplicate_headers": 630,
+        "active_gap_ms": {
+          "n": 3841,
+          "p50": 9.994247,
+          "p95": 12.183461,
+          "p99": 14.0289,
+          "max": 550.151246
+        },
+        "active_hz": 98.5416119963022
+      },
+      "imu": {
+        "n": 6445,
+        "active_n": 3842,
+        "first_from_drive_s": -25.868950681,
+        "header_backwards": 0,
+        "duplicate_headers": 631,
+        "active_gap_ms": {
+          "n": 3841,
+          "p50": 10.003253,
+          "p95": 12.353074,
+          "p99": 14.168221,
+          "max": 550.01047
+        },
+        "active_hz": 98.54267116211314
+      },
+      "noisy_imu": {
+        "n": 6445,
+        "active_n": 3841,
+        "first_from_drive_s": -25.868486713,
+        "header_backwards": 0,
+        "duplicate_headers": 631,
+        "active_gap_ms": {
+          "n": 3840,
+          "p50": 9.994625,
+          "p95": 12.51793,
+          "p99": 14.262992,
+          "max": 549.620814
+        },
+        "active_hz": 98.54101414938089
+      },
+      "pf": {
+        "n": 2989,
+        "active_n": 1917,
+        "first_from_drive_s": -24.534009495,
+        "header_backwards": 2,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1916,
+          "p50": 19.986931,
+          "p95": 22.980873,
+          "p99": 25.30404,
+          "max": 561.766406
+        },
+        "active_hz": 49.15989739976775
+      },
+      "control_pose": {
+        "n": 3158,
+        "active_n": 1922,
+        "first_from_drive_s": -24.52862394,
+        "header_backwards": 2,
+        "duplicate_headers": 223,
+        "active_gap_ms": {
+          "n": 1921,
+          "p50": 20.019054,
+          "p95": 21.323191,
+          "p99": 26.982667,
+          "max": 559.546897
+        },
+        "active_hz": 49.30952787694259
+      },
+      "control_odom": {
+        "n": 3158,
+        "active_n": 1922,
+        "first_from_drive_s": -24.528161001,
+        "header_backwards": 2,
+        "duplicate_headers": 223,
+        "active_gap_ms": {
+          "n": 1921,
+          "p50": 20.009135,
+          "p95": 21.607079,
+          "p99": 27.356439,
+          "max": 560.687496
+        },
+        "active_hz": 49.30980242243266
+      },
+      "raw": {
+        "n": 1534,
+        "active_n": 1516,
+        "first_from_drive_s": -0.412006854,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1515,
+          "p50": 25.422955,
+          "p95": 26.848493,
+          "p99": 27.73539,
+          "max": 555.47325
+        },
+        "active_hz": 38.88446543473563
+      },
+      "drive": {
+        "n": 1539,
+        "active_n": 1539,
+        "first_from_drive_s": 0.0,
+        "header_backwards": 1,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1538,
+          "p50": 25.299722,
+          "p95": 28.696732,
+          "p99": 31.644778,
+          "max": 68.983053
+        },
+        "active_hz": 39.45285320191853
+      },
+      "tracked": {
+        "n": 1533,
+        "active_n": 1532,
+        "first_from_drive_s": 0.180780463,
+        "header_backwards": 0,
+        "duplicate_headers": 57,
+        "active_gap_ms": {
+          "n": 1531,
+          "p50": 25.011945,
+          "p95": 26.091689,
+          "p99": 26.980109,
+          "max": 566.914284
+        },
+        "active_hz": 39.464298366750775
+      }
+    },
+    "clock_steps": [
+      {
+        "from_start_s": -19.243643878,
+        "offset_delta_ms": -481.125113,
+        "ros_backward": true
+      },
+      {
+        "from_start_s": 12.992252708,
+        "offset_delta_ms": -538.25546,
+        "ros_backward": true
+      }
+    ],
+    "stop_samples": 3,
+    "stop_episodes": [
+      {
+        "first_index": 540,
+        "samples": 3,
+        "resumed": true,
+        "callback_ms": 0.187021,
+        "state_x": "nan",
+        "from_start_s": 13.505133105,
+        "recorder_pose_age_ms": 511.584704,
+        "nearest_clock_step_s": 0.512880397
+      }
+    ],
+    "trace_matched": 1539,
+    "trace_rows": 1540,
+    "first_drive_trace_to_recorder_s": -6.4373016357421875e-06,
+    "imu_pairs": {
+      "method": "unique header timestamp in both streams, receipt distance <=100ms; duplicates excluded; recorder scheduling included",
+      "pairs": 5185,
+      "ambiguous_keys": 629,
+      "unpaired_raw_rows": 1260,
+      "unpaired_relay_rows": 1260,
+      "max_abs_wz_difference": 0.0,
+      "receipt_difference_ms": {
+        "n": 5185,
+        "p50": 0.681554,
+        "p95": 1.317497,
+        "p99": 1.717134,
+        "max": 19.061354
+      }
+    },
+    "graph": {
+      "samples": 13,
+      "single_drive": true,
+      "gt_free": true,
+      "ekf_relay_subscribed": true
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 2,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/b_noise/imu",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "last_commands": [
+      {
+        "t": "1796708372.0027",
+        "speed": "4.21780872",
+        "steer": "-0.07376080",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.83099390",
+        "y": "-14.35661578"
+      },
+      {
+        "t": "1796708372.0279",
+        "speed": "4.20508099",
+        "steer": "-0.07531226",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.83894650",
+        "y": "-14.47666662"
+      },
+      {
+        "t": "1796708372.0536",
+        "speed": "4.26703119",
+        "steer": "-0.08002472",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.84416344",
+        "y": "-14.56232398"
+      },
+      {
+        "t": "1796708372.0789",
+        "speed": "4.15650845",
+        "steer": "-0.08084431",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.86124735",
+        "y": "-14.73715057"
+      },
+      {
+        "t": "1796708372.1039",
+        "speed": "4.17378712",
+        "steer": "-0.07996874",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.86817065",
+        "y": "-14.83124973"
+      }
+    ],
+    "sha256": {
+      "ff1208-timefix-s2-zero-monitor/signals.csv": "050f8bbd1deab11b184665cfb8998a9917683db257990dad4f2f4e64dfa40098",
+      "ff1208-timefix-s2-zero/trace.csv": "3be0c505f4090760aff2c43146900e61d42a1bc62169ada2318c70a345f7d0b3",
+      "ff1208-timefix-s2-zero/run.json": "8b13e80646d1ac663f0dfb602487fd02bac1407b961747c068797f6cdfa6be81",
+      "ff1208-timefix-s2-zero-monitor/graph.json": "dead326c3e88e961dc17a2791347f07fbb5aae7e2a0a793a392eccfafee7054b",
+      "ff1208-timefix-s2-zero-monitor/parameters.json": "6dad1e3687cebff1d867d59e8924a58f9e995ae499dec4f1475dd6f92aee888d"
+    },
+    "relay": {
+      "settings": {
+        "gaussian_std": 0.0,
+        "constant_bias": 0.0,
+        "noise_seed": 1001,
+        "input_topic": "/vesc/sensors/imu/raw",
+        "output_topic": "/b_noise/imu",
+        "enabled": true,
+        "stats_path": "/evidence/ff1208-timefix-s2-zero-monitor/relay.json"
+      },
+      "received": 6445,
+      "published": 6445,
+      "delay_samples": 6445,
+      "delay_scope": "local callback entry through publish return; not DDS end-to-end",
+      "delay_ms": {
+        "p50": 0.284492,
+        "p95": 0.465554,
+        "p99": 0.596396,
+        "max": 19.242449
+      }
+    }
+  },
+  {
+    "id": "ff1208-timefix-s3-direct",
+    "result": {
+      "reason": "laps_done",
+      "laps_completed": 3,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 11.68,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 12.194,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 11.628,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "callback_ms": {
+        "n": 1550,
+        "p50": 10.533784,
+        "p95": 14.129972899999999,
+        "max": 29.412845,
+        "p99": 16.3757475
+      },
+      "scan_counters_lifetime": {
+        "unique": 1503,
+        "accepted_tf": 1503,
+        "age_drop": 0,
+        "unavailable": 0,
+        "frame_drop": 0,
+        "exact_tf": 23,
+        "fallback": 1480
+      },
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 1943,
+            "rmse": 0.11955574778534234,
+            "p95_abs": 0.16958367301808086,
+            "max_abs": 2.1656522065450265
+          },
+          "yaw": {
+            "n": 1943,
+            "rmse": 0.030124967656631006,
+            "p95_abs": 0.050059778781527044,
+            "max_abs": 0.6029767609138934
+          }
+        },
+        "model": {
+          "n": 1942,
+          "rmse": 0.11140601412235218,
+          "p95_abs": 0.2098255436223454,
+          "max_abs": 0.6907767776943159
+        },
+        "ekf": {
+          "n": 1942,
+          "rmse": 0.2228247981147442,
+          "p95_abs": 0.44344178599549666,
+          "max_abs": 1.0832681373572475
+        }
+      }
+    },
+    "init": {
+      "pos_tol": 0.1,
+      "yaw_tol": 0.05,
+      "wait_s": 1.0,
+      "hold_s": 2.0,
+      "max_retries": 4,
+      "attempts": [
+        {
+          "attempt": 0,
+          "sent_wall": 1796708409.0347636,
+          "check_err_pos": 0.01491944118459153,
+          "check_err_yaw": 0.0014327634801865052,
+          "success": true,
+          "final_err_pos": 0.012307902715558696,
+          "final_err_yaw": 1.7439940581898128e-05
+        }
+      ],
+      "success": true,
+      "first_try_success": true,
+      "retries_used": 0
+    },
+    "streams": {
+      "model": {
+        "n": 3351,
+        "active_n": 1942,
+        "first_from_drive_s": -27.958038792,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1941,
+          "p50": 19.991336,
+          "p95": 20.946497,
+          "p99": 21.441197,
+          "max": 573.861188
+        },
+        "active_hz": 49.29869008279395
+      },
+      "ekf": {
+        "n": 3351,
+        "active_n": 1943,
+        "first_from_drive_s": -27.951934829,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1942,
+          "p50": 19.994146,
+          "p95": 21.267573,
+          "p99": 22.314413,
+          "max": 573.47396
+        },
+        "active_hz": 49.29782243624809
+      },
+      "scan": {
+        "n": 6623,
+        "active_n": 3881,
+        "first_from_drive_s": -27.208499242,
+        "header_backwards": 0,
+        "duplicate_headers": 687,
+        "active_gap_ms": {
+          "n": 3880,
+          "p50": 10.027909,
+          "p95": 12.038596,
+          "p99": 14.048524,
+          "max": 568.406517
+        },
+        "active_hz": 98.49549654189329
+      },
+      "gt_pose": {
+        "n": 6623,
+        "active_n": 3881,
+        "first_from_drive_s": -27.207871414,
+        "header_backwards": 0,
+        "duplicate_headers": 687,
+        "active_gap_ms": {
+          "n": 3880,
+          "p50": 9.980579,
+          "p95": 12.30305,
+          "p99": 14.15246,
+          "max": 566.725376
+        },
+        "active_hz": 98.49671743353422
+      },
+      "gt_odom": {
+        "n": 6623,
+        "active_n": 3881,
+        "first_from_drive_s": -27.207668277,
+        "header_backwards": 0,
+        "duplicate_headers": 687,
+        "active_gap_ms": {
+          "n": 3880,
+          "p50": 10.016704,
+          "p95": 12.294699,
+          "p99": 14.042288,
+          "max": 566.909979
+        },
+        "active_hz": 98.49699076196447
+      },
+      "imu": {
+        "n": 6623,
+        "active_n": 3881,
+        "first_from_drive_s": -27.207537358,
+        "header_backwards": 0,
+        "duplicate_headers": 687,
+        "active_gap_ms": {
+          "n": 3880,
+          "p50": 9.991863,
+          "p95": 12.828667,
+          "p99": 14.594046,
+          "max": 568.209003
+        },
+        "active_hz": 98.49702250239643
+      },
+      "pf": {
+        "n": 3176,
+        "active_n": 1942,
+        "first_from_drive_s": -25.891852392,
+        "header_backwards": 2,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1941,
+          "p50": 19.965734,
+          "p95": 24.066816,
+          "p99": 27.610527,
+          "max": 582.875702
+        },
+        "active_hz": 49.30176577173289
+      },
+      "control_pose": {
+        "n": 3247,
+        "active_n": 1943,
+        "first_from_drive_s": -25.871499165,
+        "header_backwards": 2,
+        "duplicate_headers": 153,
+        "active_gap_ms": {
+          "n": 1942,
+          "p50": 19.983454,
+          "p95": 21.209224,
+          "p99": 22.072779,
+          "max": 573.176846
+        },
+        "active_hz": 49.298187452034064
+      },
+      "control_odom": {
+        "n": 3247,
+        "active_n": 1943,
+        "first_from_drive_s": -25.871305215,
+        "header_backwards": 2,
+        "duplicate_headers": 153,
+        "active_gap_ms": {
+          "n": 1942,
+          "p50": 19.986191,
+          "p95": 21.318145,
+          "p99": 22.461407,
+          "max": 573.12149
+        },
+        "active_hz": 49.29857290592186
+      },
+      "drive": {
+        "n": 1550,
+        "active_n": 1550,
+        "first_from_drive_s": 0.0,
+        "header_backwards": 1,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1549,
+          "p50": 25.380903,
+          "p95": 29.649592,
+          "p99": 32.597685,
+          "max": 69.853951
+        },
+        "active_hz": 39.31594281055942
+      },
+      "raw": {
+        "n": 1503,
+        "active_n": 1503,
+        "first_from_drive_s": 0.625289218,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1502,
+          "p50": 25.41529,
+          "p95": 26.729486,
+          "p99": 27.781761,
+          "max": 581.872462
+        },
+        "active_hz": 38.74946692923334
+      },
+      "tracked": {
+        "n": 1529,
+        "active_n": 1528,
+        "first_from_drive_s": 0.661008967,
+        "header_backwards": 0,
+        "duplicate_headers": 62,
+        "active_gap_ms": {
+          "n": 1527,
+          "p50": 25.009569,
+          "p95": 26.530946,
+          "p99": 27.710627,
+          "max": 578.915606
+        },
+        "active_hz": 39.43983869130564
+      }
+    },
+    "clock_steps": [
+      {
+        "from_start_s": -9.058565209,
+        "offset_delta_ms": -494.855237,
+        "ros_backward": true
+      },
+      {
+        "from_start_s": 23.204026665,
+        "offset_delta_ms": -553.292401,
+        "ros_backward": true
+      }
+    ],
+    "stop_samples": 3,
+    "stop_episodes": [
+      {
+        "first_index": 934,
+        "samples": 3,
+        "resumed": true,
+        "callback_ms": 0.198022,
+        "state_x": "nan",
+        "from_start_s": 23.716971179,
+        "recorder_pose_age_ms": 512.944514,
+        "nearest_clock_step_s": 0.5129445140000009
+      }
+    ],
+    "trace_matched": 1550,
+    "trace_rows": 1550,
+    "first_drive_trace_to_recorder_s": 2.86102294921875e-06,
+    "imu_pairs": {
+      "method": "unique header timestamp in both streams, receipt distance <=100ms; duplicates excluded; recorder scheduling included",
+      "pairs": 0,
+      "ambiguous_keys": 0,
+      "unpaired_raw_rows": 6623,
+      "unpaired_relay_rows": 0,
+      "max_abs_wz_difference": null,
+      "receipt_difference_ms": {
+        "n": 0
+      }
+    },
+    "graph": {
+      "samples": 13,
+      "single_drive": true,
+      "gt_free": true,
+      "ekf_relay_subscribed": false
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 3,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/vesc/sensors/imu/raw",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "last_commands": [
+      {
+        "t": "1796708457.3947",
+        "speed": "3.72889137",
+        "steer": "-0.07637453",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.82793304",
+        "y": "-15.50843190"
+      },
+      {
+        "t": "1796708457.4192",
+        "speed": "3.70182419",
+        "steer": "-0.07671972",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.81731253",
+        "y": "-15.58590140"
+      },
+      {
+        "t": "1796708457.4443",
+        "speed": "3.65827727",
+        "steer": "-0.07758538",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.79669531",
+        "y": "-15.76079993"
+      },
+      {
+        "t": "1796708457.4702",
+        "speed": "3.63595796",
+        "steer": "-0.07583173",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.79246877",
+        "y": "-15.81897766"
+      },
+      {
+        "t": "1796708457.4954",
+        "speed": "3.58552122",
+        "steer": "-0.07473875",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.78309556",
+        "y": "-15.88797599"
+      }
+    ],
+    "sha256": {
+      "ff1208-timefix-s3-direct-monitor/signals.csv": "cfc056baecf24dd80e7a4f650e1ad27c979e788a6ef8fc97bad6ec9efbb5a9f2",
+      "ff1208-timefix-s3-direct/trace.csv": "afcb4b7ec06e9af737585f25036e8c3b1966a5f82d3879929e6f9356a4bb870b",
+      "ff1208-timefix-s3-direct/run.json": "f6151de27f73317b5eff34fe6cb5c5dbb2d3d7b65517e3bb143058d4bdd26a00",
+      "ff1208-timefix-s3-direct-monitor/graph.json": "838e1fa0d20c2a04b0aef1ea5ce2db9616ca9d29a262c4835bdbfc9fbb8e88f2",
+      "ff1208-timefix-s3-direct-monitor/parameters.json": "53bbf9c8129c7a0472cdee28a7c5824cf73fb74b63f68c0550895f66b7e52f61"
+    }
+  },
+  {
+    "id": "ff1208-timefix-s3-zero",
+    "result": {
+      "reason": "laps_done",
+      "laps_completed": 3,
+      "laps": [
+        {
+          "lap": 1,
+          "time": 11.701,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 2,
+          "time": 11.63,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        },
+        {
+          "lap": 3,
+          "time": 12.159,
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0,
+          "partial": false
+        }
+      ],
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "callback_ms": {
+        "n": 1533,
+        "p50": 12.663526,
+        "p95": 15.6137264,
+        "max": 327.370589,
+        "p99": 17.055391440000005
+      },
+      "scan_counters_lifetime": {
+        "unique": 1530,
+        "accepted_tf": 1530,
+        "age_drop": 0,
+        "unavailable": 0,
+        "frame_drop": 0,
+        "exact_tf": 3,
+        "fallback": 1527
+      },
+      "errors": {
+        "pf": {
+          "position": {
+            "n": 1885,
+            "rmse": 0.13602845766753707,
+            "p95_abs": 0.20953368014766713,
+            "max_abs": 2.2198553211072123
+          },
+          "yaw": {
+            "n": 1885,
+            "rmse": 0.03315174128252609,
+            "p95_abs": 0.05842364808716312,
+            "max_abs": 0.5420597368052986
+          }
+        },
+        "model": {
+          "n": 1932,
+          "rmse": 0.10801880319026066,
+          "p95_abs": 0.19346586464214652,
+          "max_abs": 0.49196466954538676
+        },
+        "ekf": {
+          "n": 1931,
+          "rmse": 0.2140207516687473,
+          "p95_abs": 0.42029884363178227,
+          "max_abs": 0.87877373196079
+        }
+      }
+    },
+    "init": {
+      "pos_tol": 0.1,
+      "yaw_tol": 0.05,
+      "wait_s": 1.0,
+      "hold_s": 2.0,
+      "max_retries": 4,
+      "attempts": [
+        {
+          "attempt": 0,
+          "sent_wall": 1796708495.8945756,
+          "check_err_pos": 0.9333689037002866,
+          "check_err_yaw": 0.5049189645351593,
+          "success": true,
+          "last_err_pos": 0.11704374969987948,
+          "last_err_yaw": 0.01584794452159688,
+          "final_err_pos": 0.01786832096806023,
+          "final_err_yaw": 0.0010258585946063548
+        }
+      ],
+      "success": true,
+      "first_try_success": true,
+      "retries_used": 0
+    },
+    "streams": {
+      "model": {
+        "n": 3531,
+        "active_n": 1932,
+        "first_from_drive_s": -31.796151188,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1931,
+          "p50": 19.993201,
+          "p95": 20.909078,
+          "p99": 21.925875,
+          "max": 566.182991
+        },
+        "active_hz": 49.303929750936284
+      },
+      "ekf": {
+        "n": 3529,
+        "active_n": 1931,
+        "first_from_drive_s": -31.792628684,
+        "header_backwards": 0,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1930,
+          "p50": 19.998042,
+          "p95": 21.31017,
+          "p99": 22.540415,
+          "max": 565.928586
+        },
+        "active_hz": 49.278420679353815
+      },
+      "scan": {
+        "n": 6978,
+        "active_n": 3856,
+        "first_from_drive_s": -31.040699907,
+        "header_backwards": 1,
+        "duplicate_headers": 606,
+        "active_gap_ms": {
+          "n": 3855,
+          "p50": 9.987673,
+          "p95": 11.964433,
+          "p99": 15.19627,
+          "max": 555.891653
+        },
+        "active_hz": 98.42892694805963
+      },
+      "gt_pose": {
+        "n": 6978,
+        "active_n": 3856,
+        "first_from_drive_s": -31.039622216,
+        "header_backwards": 1,
+        "duplicate_headers": 606,
+        "active_gap_ms": {
+          "n": 3855,
+          "p50": 10.002447,
+          "p95": 12.28371,
+          "p99": 15.008365,
+          "max": 556.079571
+        },
+        "active_hz": 98.42793349867075
+      },
+      "gt_odom": {
+        "n": 6978,
+        "active_n": 3856,
+        "first_from_drive_s": -31.039222384,
+        "header_backwards": 1,
+        "duplicate_headers": 606,
+        "active_gap_ms": {
+          "n": 3855,
+          "p50": 10.006255,
+          "p95": 12.342211,
+          "p99": 15.013304,
+          "max": 555.903725
+        },
+        "active_hz": 98.42860144391841
+      },
+      "imu": {
+        "n": 6978,
+        "active_n": 3856,
+        "first_from_drive_s": -31.039013329,
+        "header_backwards": 1,
+        "duplicate_headers": 607,
+        "active_gap_ms": {
+          "n": 3855,
+          "p50": 9.997753,
+          "p95": 13.077634,
+          "p99": 15.480984,
+          "max": 555.326378
+        },
+        "active_hz": 98.43131920818129
+      },
+      "noisy_imu": {
+        "n": 6978,
+        "active_n": 3856,
+        "first_from_drive_s": -31.038215057,
+        "header_backwards": 1,
+        "duplicate_headers": 607,
+        "active_gap_ms": {
+          "n": 3855,
+          "p50": 10.00531,
+          "p95": 13.248377,
+          "p99": 15.485418,
+          "max": 555.374515
+        },
+        "active_hz": 98.43219093470698
+      },
+      "pf": {
+        "n": 3194,
+        "active_n": 1885,
+        "first_from_drive_s": -29.572041061,
+        "header_backwards": 2,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1884,
+          "p50": 20.346835,
+          "p95": 24.52102,
+          "p99": 27.081034,
+          "max": 563.912713
+        },
+        "active_hz": 48.11035756924616
+      },
+      "control_pose": {
+        "n": 3417,
+        "active_n": 1931,
+        "first_from_drive_s": -29.550900716,
+        "header_backwards": 2,
+        "duplicate_headers": 300,
+        "active_gap_ms": {
+          "n": 1930,
+          "p50": 19.98566,
+          "p95": 21.375732,
+          "p99": 22.848971,
+          "max": 566.115729
+        },
+        "active_hz": 49.279049394264376
+      },
+      "control_odom": {
+        "n": 3417,
+        "active_n": 1931,
+        "first_from_drive_s": -29.550562354,
+        "header_backwards": 2,
+        "duplicate_headers": 300,
+        "active_gap_ms": {
+          "n": 1930,
+          "p50": 20.016368,
+          "p95": 21.447116,
+          "p99": 22.967214,
+          "max": 565.815012
+        },
+        "active_hz": 49.279113989188055
+      },
+      "raw": {
+        "n": 1530,
+        "active_n": 1508,
+        "first_from_drive_s": -0.508981946,
+        "header_backwards": 1,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1507,
+          "p50": 25.388943,
+          "p95": 27.256677,
+          "p99": 28.351154,
+          "max": 579.536019
+        },
+        "active_hz": 38.506247830820186
+      },
+      "drive": {
+        "n": 1533,
+        "active_n": 1533,
+        "first_from_drive_s": 0.0,
+        "header_backwards": 1,
+        "duplicate_headers": 0,
+        "active_gap_ms": {
+          "n": 1532,
+          "p50": 25.364642,
+          "p95": 29.092171,
+          "p99": 31.512455,
+          "max": 341.984146
+        },
+        "active_hz": 39.10306386029339
+      },
+      "tracked": {
+        "n": 1498,
+        "active_n": 1497,
+        "first_from_drive_s": 1.210742698,
+        "header_backwards": 1,
+        "duplicate_headers": 42,
+        "active_gap_ms": {
+          "n": 1496,
+          "p50": 25.023863,
+          "p95": 26.793982,
+          "p99": 28.299408,
+          "max": 570.546687
+        },
+        "active_hz": 39.42525124088696
+      }
+    },
+    "clock_steps": [
+      {
+        "from_start_s": -1.315143079,
+        "offset_delta_ms": -541.96491,
+        "ros_backward": true
+      },
+      {
+        "from_start_s": 31.177640041,
+        "offset_delta_ms": -545.523755,
+        "ros_backward": true
+      }
+    ],
+    "stop_samples": 2,
+    "stop_episodes": [
+      {
+        "first_index": 1236,
+        "samples": 2,
+        "resumed": true,
+        "callback_ms": 0.301525,
+        "state_x": "nan",
+        "from_start_s": 31.695975513,
+        "recorder_pose_age_ms": 524.822801,
+        "nearest_clock_step_s": 0.5183354720000004
+      }
+    ],
+    "trace_matched": 1533,
+    "trace_rows": 1533,
+    "first_drive_trace_to_recorder_s": 1.9073486328125e-05,
+    "imu_pairs": {
+      "method": "unique header timestamp in both streams, receipt distance <=100ms; duplicates excluded; recorder scheduling included",
+      "pairs": 5769,
+      "ambiguous_keys": 602,
+      "unpaired_raw_rows": 1209,
+      "unpaired_relay_rows": 1209,
+      "max_abs_wz_difference": 0.0,
+      "receipt_difference_ms": {
+        "n": 5769,
+        "p50": 0.731661,
+        "p95": 1.658405,
+        "p99": 2.343933,
+        "max": 6.558205
+      }
+    },
+    "graph": {
+      "samples": 13,
+      "single_drive": true,
+      "gt_free": true,
+      "ekf_relay_subscribed": true
+    },
+    "parameters": {
+      "mppi_racer": {
+        "samples": 1024,
+        "horizon": 30,
+        "dt": 0.05,
+        "seed": 3,
+        "gap_close": 0.05,
+        "bounds_margin": 0.08,
+        "model_st_substeps": 2,
+        "steer_lpf_alpha": 0.5,
+        "speed_profile_mode": 0,
+        "grp_merge": 1,
+        "grp_ramp_k": 1,
+        "grp_cl_w": 300.0,
+        "grp_cl_thr": 0.2,
+        "raw_obstacles": 1,
+        "shield_stuck_escape": 1
+      },
+      "ekf_filter_node": {
+        "imu0": "/b_noise/imu",
+        "imu0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "odom0": "/estimated_speed/odom",
+        "odom0_config": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "frequency": 50.0,
+        "use_sim_time": false,
+        "publish_tf": false
+      },
+      "speed_estimator": {
+        "pf_gain": 3.0,
+        "pf_topic": "/pf/viz/inferred_pose",
+        "drive_topic": "/drive",
+        "output_topic": "/estimated_speed/odom",
+        "time_constant": 0.12,
+        "speed_gain": 0.97
+      },
+      "particle_filter": {
+        "odometry_topic": "/early_fusion/odom",
+        "scan_topic": "/scan",
+        "max_particles": 1000,
+        "range_method": "rm",
+        "rangelib_variant": 2,
+        "motion_dispersion_x": 0.02,
+        "motion_dispersion_y": 0.01,
+        "motion_dispersion_theta": 0.1
+      },
+      "detect": {
+        "tf_source": "pf",
+        "pf_frame": "laser",
+        "scan_frame": "car_state/laser",
+        "max_tf_age": 0.1,
+        "pf_lead_s": 0.04,
+        "laser_offset_x": 0.27,
+        "odom_topic": "/early_fusion/odom"
+      },
+      "frenet_odom_republisher": {},
+      "speed_scaler": {
+        "global_limit": 0.7
+      }
+    },
+    "last_commands": [
+      {
+        "t": "1796708544.8533",
+        "speed": "4.24763536",
+        "steer": "-0.07434604",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.93090550",
+        "y": "-14.55479719"
+      },
+      {
+        "t": "1796708544.8795",
+        "speed": "4.22070169",
+        "steer": "-0.07035790",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.92611187",
+        "y": "-14.65711903"
+      },
+      {
+        "t": "1796708544.9060",
+        "speed": "4.11267281",
+        "steer": "-0.07047465",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.92342949",
+        "y": "-14.74875533"
+      },
+      {
+        "t": "1796708544.9305",
+        "speed": "3.98437762",
+        "steer": "-0.06317389",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.92404775",
+        "y": "-14.93428164"
+      },
+      {
+        "t": "1796708544.9547",
+        "speed": "3.91993976",
+        "steer": "-0.06014756",
+        "stop": "0",
+        "shield": "0",
+        "forced_stop": "0",
+        "x": "5.92060510",
+        "y": "-15.09167547"
+      }
+    ],
+    "sha256": {
+      "ff1208-timefix-s3-zero-monitor/signals.csv": "ab98144e98a74efff4f94802b57b835c333f3d1437c88d570be8fb3486500303",
+      "ff1208-timefix-s3-zero/trace.csv": "fcd3dde3af910607c85f475db0c8c6c6e10682d3ca48b2865c8029d834293f0d",
+      "ff1208-timefix-s3-zero/run.json": "9c4378b99354b28f8e2eabc667d89fb91a07f48751be0f2f5f6c620dc11f9929",
+      "ff1208-timefix-s3-zero-monitor/graph.json": "5b8356086c89fa415fa191791cd55026708fc914851f1624511ea51872ef87b5",
+      "ff1208-timefix-s3-zero-monitor/parameters.json": "df9b1621c5dc3552d503edeb6669f6d1b9cedf34a74f0336d40de8055e3ee210"
+    },
+    "relay": {
+      "settings": {
+        "gaussian_std": 0.0,
+        "constant_bias": 0.0,
+        "noise_seed": 1001,
+        "input_topic": "/vesc/sensors/imu/raw",
+        "output_topic": "/b_noise/imu",
+        "enabled": true,
+        "stats_path": "/evidence/ff1208-timefix-s3-zero-monitor/relay.json"
+      },
+      "received": 6978,
+      "published": 6978,
+      "delay_samples": 6978,
+      "delay_scope": "local callback entry through publish return; not DDS end-to-end",
+      "delay_ms": {
+        "p50": 0.292347,
+        "p95": 0.540169,
+        "p99": 0.673633,
+        "max": 2.450396
+      }
+    }
+  }
+]

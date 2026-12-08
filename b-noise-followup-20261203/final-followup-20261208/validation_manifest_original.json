@@ -1,0 +1,63 @@
+{
+  "created_at": "2026-12-07T08:56:39.166558+00:00",
+  "phase": "time mitigation verification, max6 attempts; no automatic retry; keep collision outcomes; stop on environment failure",
+  "expected_timesyncd": "inactive",
+  "time_authorization": "User explicitly approved temporary pause up to1200s with automatic and early restoration; no permanent setting changes",
+  "common": {
+    "map": "berlin",
+    "laps": 3,
+    "obstacles": 0,
+    "PF": "1000/rm",
+    "pf_seed": 101,
+    "speed_scale": 0.7,
+    "setting": "C",
+    "gap_close": 0.05,
+    "bounds_margin": 0.08,
+    "K": 1024,
+    "T": 30,
+    "noise_sigma": 0,
+    "noise_bias": 0,
+    "noise_seed": 1001,
+    "obstacle_seed": 2030,
+    "instrumentation": "same as isolation phase",
+    "restart_each": true
+  },
+  "trials": [
+    {
+      "id": "ff1208-timefix-s1-direct",
+      "mppi_seed": 1,
+      "pf_seed": 101,
+      "relay": false
+    },
+    {
+      "id": "ff1208-timefix-s1-zero",
+      "mppi_seed": 1,
+      "pf_seed": 101,
+      "relay": true
+    },
+    {
+      "id": "ff1208-timefix-s2-direct",
+      "mppi_seed": 2,
+      "pf_seed": 101,
+      "relay": false
+    },
+    {
+      "id": "ff1208-timefix-s2-zero",
+      "mppi_seed": 2,
+      "pf_seed": 101,
+      "relay": true
+    },
+    {
+      "id": "ff1208-timefix-s3-direct",
+      "mppi_seed": 3,
+      "pf_seed": 101,
+      "relay": false
+    },
+    {
+      "id": "ff1208-timefix-s3-zero",
+      "mppi_seed": 3,
+      "pf_seed": 101,
+      "relay": true
+    }
+  ]
+}

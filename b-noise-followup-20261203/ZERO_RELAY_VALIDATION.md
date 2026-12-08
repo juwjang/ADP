@@ -96,3 +96,7 @@ bash b-noise-followup-20261203/baseline-repair/reproduce.sh zr-next-hypothesis-s
 - A 담당자: “복구 환경 신규 direct3/3, zero2/3 완주이며 A25판과 합산하지 않았습니다. PF1000/rm·완전 restart 환경 결과이고 장애물3개 본시험은0회입니다. 노이즈 내성 비교는 아직 불가합니다.”
 
 외부 메시지는 발송하지 않았다. 상세 집계/지문: [results.json](zero-relay-20261207/results.json), [new_audit.json](zero-relay-20261207/new_audit.json), [new_errors.json](zero-relay-20261207/new_errors.json).
+
+## 2026-12-08 최종 후속
+
+시간 중지·원복 비교와 복구 지연 사실은 [시간 진단](final-followup-20261208/TIME_SYNC_DIAGNOSIS.md), 첫 drive 기록 개선 및 PF 원인 분리는 [PF 초기 가속 분석](final-followup-20261208/PF_INITIAL_ACCELERATION.md), 추가 실행 전체와 gate/A-05 상태는 [최종 현황](final-followup-20261208/FINAL_NOISE_STATUS.md)에 기록했다. 이 문서의 과거 결과는 유지한다.

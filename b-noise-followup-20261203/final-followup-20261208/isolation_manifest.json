@@ -1,0 +1,44 @@
+{
+  "created_at": "2026-12-07T08:44:55.783545+00:00",
+  "base_sha": "64ae6e3a3e9bc640ce60362e11653db524f97ed8",
+  "phase": "cause isolation, max4 attempts; no automatic retry",
+  "common": {
+    "map": "berlin",
+    "laps": 3,
+    "obstacles": 0,
+    "mppi_seed": 2,
+    "obstacle_seed": 2030,
+    "noise_seed": 1001,
+    "sigma": 0,
+    "bias": 0,
+    "PF": "1000/rm original AST plus readonly diagnostics",
+    "recorder": "ready handshake before harness, reliable drive, trace coverage verified",
+    "host_time": "timesyncd restored after approved180s comparison; record state before each run",
+    "speed_scale": 0.7,
+    "configuration": "C",
+    "restart_each": true,
+    "GT": "existing pre-drive initialization check retained; diagnostic GT offline only"
+  },
+  "trials": [
+    {
+      "id": "ff1208-u-direct-s2",
+      "relay": false,
+      "pf_seed": null
+    },
+    {
+      "id": "ff1208-u-zero-s2",
+      "relay": true,
+      "pf_seed": null
+    },
+    {
+      "id": "ff1208-f101-direct-s2",
+      "relay": false,
+      "pf_seed": 101
+    },
+    {
+      "id": "ff1208-f101-zero-s2",
+      "relay": true,
+      "pf_seed": 101
+    }
+  ]
+}

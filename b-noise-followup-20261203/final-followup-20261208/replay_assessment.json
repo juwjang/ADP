@@ -1,0 +1,64 @@
+[
+  {
+    "id": "p7-reproduced-zero-relay-01",
+    "topics": [
+      [
+        "/car_state/pose",
+        "geometry_msgs/msg/PoseStamped"
+      ],
+      [
+        "/global_waypoints",
+        "f110_msgs/msg/WpntArray"
+      ],
+      [
+        "/scan",
+        "sensor_msgs/msg/LaserScan"
+      ],
+      [
+        "/sim/obstacles",
+        "geometry_msgs/msg/PoseArray"
+      ],
+      [
+        "/perception/detection/raw_obstacles",
+        "f110_msgs/msg/ObstacleArray"
+      ],
+      [
+        "/perception/obstacles",
+        "f110_msgs/msg/ObstacleArray"
+      ]
+    ],
+    "faithful_pf_replay_available": false,
+    "reason": "Original bag lacks PF-consumed EKF odometry, RNG state and internal weight/resampling history. signals CSV is not full ROS message serialization."
+  },
+  {
+    "id": "zr1207-s2-zero",
+    "topics": [
+      [
+        "/global_waypoints",
+        "f110_msgs/msg/WpntArray"
+      ],
+      [
+        "/scan",
+        "sensor_msgs/msg/LaserScan"
+      ],
+      [
+        "/car_state/pose",
+        "geometry_msgs/msg/PoseStamped"
+      ],
+      [
+        "/perception/detection/raw_obstacles",
+        "f110_msgs/msg/ObstacleArray"
+      ],
+      [
+        "/sim/obstacles",
+        "geometry_msgs/msg/PoseArray"
+      ],
+      [
+        "/perception/obstacles",
+        "f110_msgs/msg/ObstacleArray"
+      ]
+    ],
+    "faithful_pf_replay_available": false,
+    "reason": "Original bag lacks PF-consumed EKF odometry, RNG state and internal weight/resampling history. signals CSV is not full ROS message serialization."
+  }
+]

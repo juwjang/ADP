@@ -68,3 +68,7 @@ header-only 보간은 역행으로 같은 timestamp 영역이 겹치면 다른 �
 이번 변경은 오프라인 감사 도구, 준비 실패 보고 수정, 결과 문서다. 호스트/센서/제어 시계 정책은 유지했다. 제어기의 stale 제한을 완화하거나 header를 now로 덮어 정지를 숨기지 않았다. 과거 실패한 clock shim/wrapper는 재적용하지 않았다.
 
 다음은 호스트 담당자의 시간 동기화 공급자 확인 및 허가된 범위의 조치, 별도 timer 재진단, 같은 주행 기준 재시험 순서다. 시간 환경 개선 후에도 zero 가속 구간 PF 실패는 독립적으로 검증해야 한다. 팀장 승인 부재는 본시험만 보류하는 이유였고, 이번 독립7회 시도·분석·도구 검증은 실제 수행했다.
+
+## 2026-12-08 최종 후속
+
+시간 중지·원복 비교와 복구 지연 사실은 [시간 진단](final-followup-20261208/TIME_SYNC_DIAGNOSIS.md), 첫 drive 기록 개선 및 PF 원인 분리는 [PF 초기 가속 분석](final-followup-20261208/PF_INITIAL_ACCELERATION.md), 추가 실행 전체와 gate/A-05 상태는 [최종 현황](final-followup-20261208/FINAL_NOISE_STATUS.md)에 기록했다. 이 문서의 과거 결과는 유지한다.

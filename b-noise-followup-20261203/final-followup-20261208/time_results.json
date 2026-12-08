@@ -1,0 +1,205 @@
+{
+  "windows_steps": {
+    "seconds": 150,
+    "steps": []
+  },
+  "wsl_step_ntp_correlations": [
+    {
+      "steady_ns": 1939411117148,
+      "realtime_ns": 1796632743037542456,
+      "from_start_s": 29.150466446,
+      "step_ms": -514.183986,
+      "nearest_packet_change_after_ms": 395.630167,
+      "packet_count_before_after": [
+        57,
+        58
+      ]
+    },
+    {
+      "steady_ns": 1971721000198,
+      "realtime_ns": 1796632774819740534,
+      "from_start_s": 61.460349496,
+      "step_ms": -527.68526,
+      "nearest_packet_change_after_ms": 250.862458,
+      "packet_count_before_after": [
+        58,
+        59
+      ]
+    },
+    {
+      "steady_ns": 2003937504588,
+      "realtime_ns": 1796632806497335133,
+      "from_start_s": 93.676853886,
+      "step_ms": -538.908654,
+      "nearest_packet_change_after_ms": 290.340398,
+      "packet_count_before_after": [
+        59,
+        60
+      ]
+    },
+    {
+      "steady_ns": 2036182575892,
+      "realtime_ns": 1796632838214735712,
+      "from_start_s": 125.92192519,
+      "step_ms": -527.670943,
+      "nearest_packet_change_after_ms": 242.097485,
+      "packet_count_before_after": [
+        60,
+        61
+      ]
+    }
+  ],
+  "container_before": {
+    "scope": "No sensors, no control; unmodified native ROS clock; timers in same executor",
+    "duration_s": 150.0,
+    "offset_steps": [
+      {
+        "from_start_s": 5.714847126,
+        "delta_ms": -533.063037
+      },
+      {
+        "from_start_s": 37.958120228,
+        "delta_ms": -502.102977
+      },
+      {
+        "from_start_s": 70.219246893,
+        "delta_ms": -514.183871
+      },
+      {
+        "from_start_s": 102.519870614,
+        "delta_ms": -527.685966
+      },
+      {
+        "from_start_s": 134.72092302,
+        "delta_ms": -538.909342
+      }
+    ],
+    "timers": {
+      "ros": {
+        "n": 7370,
+        "max_gap_ms": 558.778024,
+        "gaps_over100ms": [
+          {
+            "from_start_s": 6.253328089,
+            "gap_ms": 553.098246
+          },
+          {
+            "from_start_s": 38.455613261,
+            "gap_ms": 521.951354
+          },
+          {
+            "from_start_s": 70.729542868,
+            "gap_ms": 533.73543
+          },
+          {
+            "from_start_s": 103.037484581,
+            "gap_ms": 547.760255
+          },
+          {
+            "from_start_s": 135.276323596,
+            "gap_ms": 558.778024
+          }
+        ]
+      },
+      "steady": {
+        "n": 7377,
+        "max_gap_ms": 24.080938,
+        "gaps_over100ms": []
+      }
+    }
+  },
+  "container_ntp_paused": {
+    "scope": "No sensors, no control; unmodified native ROS clock; timers in same executor",
+    "duration_s": 150.0,
+    "offset_steps": [],
+    "timers": {
+      "ros": {
+        "n": 7500,
+        "max_gap_ms": 21.813562,
+        "gaps_over100ms": []
+      },
+      "steady": {
+        "n": 7505,
+        "max_gap_ms": 24.495471,
+        "gaps_over100ms": []
+      }
+    }
+  },
+  "container_restored": {
+    "scope": "No sensors, no control; unmodified native ROS clock; timers in same executor",
+    "duration_s": 120.0,
+    "offset_steps": [
+      {
+        "from_start_s": 30.880323376,
+        "delta_ms": -434.089189
+      },
+      {
+        "from_start_s": 95.628775548,
+        "delta_ms": -447.019603
+      }
+    ],
+    "timers": {
+      "ros": {
+        "n": 5956,
+        "max_gap_ms": 467.073108,
+        "gaps_over100ms": [
+          {
+            "from_start_s": 31.314389319,
+            "gap_ms": 454.086774
+          },
+          {
+            "from_start_s": 96.081386482,
+            "gap_ms": 467.073108
+          }
+        ]
+      },
+      "steady": {
+        "n": 5966,
+        "max_gap_ms": 30.943648,
+        "gaps_over100ms": []
+      }
+    }
+  },
+  "container_after_external_restart": {
+    "scope": "No sensors, no control; unmodified native ROS clock; timers in same executor",
+    "duration_s": 150.0,
+    "offset_steps": [],
+    "timers": {
+      "ros": {
+        "n": 7500,
+        "max_gap_ms": 23.229236,
+        "gaps_over100ms": []
+      },
+      "steady": {
+        "n": 7499,
+        "max_gap_ms": 26.967472,
+        "gaps_over100ms": []
+      }
+    }
+  },
+  "interrupted_validation_preflight": {
+    "started": "2026-12-08T01:04:01,628195143+09:00",
+    "restored": "2026-12-08T14:01:32,641692878+09:00",
+    "valid": false,
+    "drive_trials": 0,
+    "reason": "Host/WSL suspension inferred from wall elapsed vs monotonic timer remaining; OnActive deadline did not bound wall duration",
+    "restored_state": "active/enabled; temporary timer inactive"
+  },
+  "container_final_active_before": {
+    "scope": "No sensors, no control; unmodified native ROS clock; timers in same executor",
+    "duration_s": 150.0,
+    "offset_steps": [],
+    "timers": {
+      "ros": {
+        "n": 7500,
+        "max_gap_ms": 26.448523,
+        "gaps_over100ms": []
+      },
+      "steady": {
+        "n": 7492,
+        "max_gap_ms": 24.056143,
+        "gaps_over100ms": []
+      }
+    }
+  }
+}
