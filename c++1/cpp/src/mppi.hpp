@@ -75,6 +75,7 @@ private:
     ModelBatch make_candidates(const State&,double,const Noise&,bool has_obstacles) const;
     GroupPlanner* group_planner_=nullptr;
     bool group_started_=false;
+    std::vector<ExtentEntry> extent_mem_;   // grp_extent_mem: the boxes seen
     double vref_cap_=std::numeric_limits<double>::infinity();   // plan_vref: speed reference cap for this step
     GroupEvaluator group_evaluator_;
     Clock clock_;

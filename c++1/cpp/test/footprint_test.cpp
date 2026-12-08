@@ -81,6 +81,21 @@ TEST(Footprint, RejectsInvalidParameters) {
     p=MPPIParams{}; p.fp_half_width=std::numeric_limits<double>::infinity(); EXPECT_THROW(MPPI(tr,p),std::invalid_argument);
     p=MPPIParams{}; p.footprint=3; EXPECT_THROW(MPPI(tr,p),std::invalid_argument);
 }
+TEST(Footprint, ExtentOnlyRejectsANegativeWidth) {
+    auto tr=track(); MPPIParams p; p.grp_extent_only=-.01;
+    EXPECT_THROW(MPPI(tr,p),std::invalid_argument);
+    p.grp_extent_only=.25; EXPECT_NO_THROW(MPPI(tr,p));
+}
+TEST(Footprint, ExtentMemRejectsANegativeCount) {
+    auto tr=track(); MPPIParams p; p.grp_extent_mem=-1;
+    EXPECT_THROW(MPPI(tr,p),std::invalid_argument);
+    p.grp_extent_mem=40; EXPECT_NO_THROW(MPPI(tr,p));
+}
+TEST(Footprint, SliverMppiRejectsANegativeWidth) {
+    auto tr=track(); MPPIParams p; p.grp_sliver_mppi=-.01;
+    EXPECT_THROW(MPPI(tr,p),std::invalid_argument);
+    p.grp_sliver_mppi=.25; EXPECT_NO_THROW(MPPI(tr,p));
+}
 TEST(Footprint, WallCornerSeesTheFrontCorner) {
     auto cost=[](const TrackGeometry& tr,int corner,double yaw,double offset) {
         MPPIParams p; p.horizon=1; p.wall_corner=corner;

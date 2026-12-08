@@ -120,14 +120,20 @@ MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bo
     const auto pos=track.project(state.x,state.y,idx ? *idx : track.locate(state.x,state.y));
     idx=pos.idx;
     group.reset();
+    std::vector<Obstacle> grown;   // grp_sliver_mppi: the obstacles the costs see (empty: obs as given)
+    std::vector<Obstacle> merged;   // grp_extent_mem: each box widened to what was seen of it
+    if (p.grp_extent_mem>0) merged=merge_extents(extent_mem_,obs,p.grp_extent_mem,.45,p.grp_extent_only);
+    const std::vector<Obstacle>& pobs=p.grp_extent_mem>0 ? merged : obs;
     if (p.grp_plan && !obs.empty()) {
         group_started_=true;
-        auto plan=group_planner_->plan(pos.s,pos.d,state.v,obs);
+        auto plan=group_planner_->plan(pos.s,pos.d,state.v,pobs);
         if (plan) {
             plan->car_s=pos.s;
+            if (p.grp_sliver_mppi>0.) grown=grow_slivers(pobs,*plan,p.grp_sliver_mppi);
             group=GroupGuide{pos.s,[g=std::move(*plan),eval=group_evaluator_](const costs::Field& s){return eval(g,s);}};
         }
     } else if (p.grp_plan && group_started_) group_planner_->clear_memory();
+    const std::vector<Obstacle>& cobs=grown.empty() ? pobs : grown;
     vref_cap_=std::numeric_limits<double>::infinity();
     if (p.plan_vref && group) {
         const double allow=std::max(group_planner_->speed_allow(),p.shield_speed);
@@ -155,7 +161,7 @@ MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bo
     mark("sample_ms");
     auto paths=rollout(state,steer,cand);
     mark("rollout_ms");
-    auto stages=stage_costs(paths.traj,paths.steer,*idx,obs,trace ? &trace->components : nullptr);
+    auto stages=stage_costs(paths.traj,paths.steer,*idx,cobs,trace ? &trace->components : nullptr);
     auto smooth=costs::smoothness_cost(cand,prev_u,p.w_dsteer*(1.+p.w_dsteer_curv*kloc),p.w_daccel);
     Array totals(K),weights(K);
     for (std::size_t k=0;k<K;++k) totals[k]=numpy_sum(stages.cost.values.data()+k*T,T)+smooth[k];
@@ -175,7 +181,7 @@ MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bo
     for (std::size_t t=0;t<T;++t)
         for (std::size_t c=0;c<2;++c) control.at({0,t,c})=u.at({t,c});
     auto best=rollout(state,steer,control);
-    auto final=stage_costs(best.traj,best.steer,*idx,obs,nullptr,"final costs");
+    auto final=stage_costs(best.traj,best.steer,*idx,cobs,nullptr,"final costs");
     const double ttc=minimum(final.ttc.values);
     const double speed=costs::shield_speed(best.traj.at({0,std::size_t(speed_idx),3}),ttc,p.ttc_floor,p.shield_speed);
     mark("final_ms");

@@ -58,6 +58,12 @@ MPPI::MPPI(const TrackGeometry& geometry,MPPIParams p,std::optional<std::uint64_
         throw std::invalid_argument("invalid footprint parameters");
     if (!(p.exploration_fraction>=0 && p.exploration_fraction<=1))
         throw std::invalid_argument("exploration_fraction must be in [0, 1]");
+    if (!(p.grp_extent_only>=0.))
+        throw std::invalid_argument("grp_extent_only must be >= 0");
+    if (p.grp_extent_mem<0)
+        throw std::invalid_argument("grp_extent_mem must be >= 0");
+    if (!(p.grp_sliver_mppi>=0.))
+        throw std::invalid_argument("grp_sliver_mppi must be >= 0");
     if (p.margin_squeeze && !(0. < p.squeeze_floor_d && p.squeeze_floor_d <= p.obs_margin_d))
         throw std::invalid_argument("margin_squeeze requires 0 < squeeze_floor_d <= obs_margin_d");
     for (std::size_t t=0;t<times.size();++t) times[t]=(t+1)*p.dt;

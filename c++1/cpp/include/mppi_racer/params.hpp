@@ -67,6 +67,9 @@ struct MPPIParams {
     double side_keep_ttl = 1.5;
     double side_hyst = 0.3;
     int grp_plan = 0;
+    double grp_extent_only = 0.0;  // >0: grp_extent_mem widens only boxes narrower in d than this
+    int grp_extent_mem = 0;  // >0: planner and MPPI costs see merge_extents(obstacles, memory, this many calls, 0.45)
+    double grp_sliver_mppi = 0.0;  // >0: the MPPI costs see grow_slivers(obstacles, group plan, this width)
     double grp_range = 9.0;
     double grp_gap = 4.0;
     double grp_c_pref = 0.25;
