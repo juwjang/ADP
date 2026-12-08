@@ -81,4 +81,46 @@ TEST(Footprint, RejectsInvalidParameters) {
     p=MPPIParams{}; p.fp_half_width=std::numeric_limits<double>::infinity(); EXPECT_THROW(MPPI(tr,p),std::invalid_argument);
     p=MPPIParams{}; p.footprint=3; EXPECT_THROW(MPPI(tr,p),std::invalid_argument);
 }
+TEST(Footprint, ExtentOnlyRejectsANegativeWidth) {
+    auto tr=track(); MPPIParams p; p.grp_extent_only=-.01;
+    EXPECT_THROW(MPPI(tr,p),std::invalid_argument);
+    p.grp_extent_only=.25; EXPECT_NO_THROW(MPPI(tr,p));
+}
+TEST(Footprint, ExtentMemRejectsANegativeCount) {
+    auto tr=track(); MPPIParams p; p.grp_extent_mem=-1;
+    EXPECT_THROW(MPPI(tr,p),std::invalid_argument);
+    p.grp_extent_mem=40; EXPECT_NO_THROW(MPPI(tr,p));
+}
+TEST(Footprint, SliverMppiRejectsANegativeWidth) {
+    auto tr=track(); MPPIParams p; p.grp_sliver_mppi=-.01;
+    EXPECT_THROW(MPPI(tr,p),std::invalid_argument);
+    p.grp_sliver_mppi=.25; EXPECT_NO_THROW(MPPI(tr,p));
+}
+TEST(Footprint, WallCornerSeesTheFrontCorner) {
+    auto cost=[](const TrackGeometry& tr,int corner,double yaw,double offset) {
+        MPPIParams p; p.horizon=1; p.wall_corner=corner;
+        MPPI m(tr,p);
+        ModelBatch traj({1,2,4});
+        const int i=8; const auto& td=tr.data();
+        for (std::size_t t=0;t<2;++t) {
+            traj.at({0,t,0})=td.x[i]-offset*std::sin(td.psi[i]); traj.at({0,t,1})=td.y[i]+offset*std::cos(td.psi[i]);
+            traj.at({0,t,2})=td.psi[i]+yaw; traj.at({0,t,3})=2.;
+        }
+        DenseArray<double,2> steer({1,1});
+        StageTrace trace;
+        m.stage_costs(traj,steer,i,{},&trace);
+        return trace.terms.at("bounds_cost").values[0];
+    };
+    // 폭이 일정한 좁은 트랙: 벽과 나란하면 중심 기준과 같다
+    TrackGeometry flat({0.,10.,10.,0.},{0.,0.,10.,10.},Array(4,3.),Array(4,.3),Array(4,.3));
+    EXPECT_NEAR(cost(flat,1,0.,0.),cost(flat,0,0.,0.),1e-12);
+    // 벽 쪽으로 틀면 중심 기준은 0인데, 앞 왼쪽 모서리가 여유 구간(벽에서 0.10 m)에 들어가 비용이 생긴다
+    EXPECT_EQ(cost(flat,0,.3,0.),0.);
+    const double reach=.29*std::sin(.3)+.155*std::cos(.3);
+    EXPECT_NEAR(cost(flat,1,.3,0.),500.*std::pow(reach-(.3-.1),2),1e-6);
+    // 앞에서 왼쪽 벽이 좁아지는 트랙: 나란히 달려도 앞 모서리가 만나는 벽이 더 가까워 비용이 커진다
+    TrackGeometry narrowing({0.,10.,10.,0.},{0.,0.,10.,10.},Array(4,3.),Array{.5,.2,.5,.5},Array(4,.5));
+    EXPECT_GT(cost(narrowing,1,0.,.25),cost(narrowing,0,0.,.25));
+    EXPECT_GT(cost(narrowing,0,0.,.25),0.);
+}
 }

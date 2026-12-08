@@ -41,10 +41,13 @@ costs::ObstacleMargins MPPI::obstacle_margins(const std::vector<Obstacle>& obs) 
 }
 
 StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>& steer,int idx0,
-                              const std::vector<Obstacle>& obs,StageTrace* trace,const char* evaluation_path) const {
+                              const std::vector<Obstacle>& obs_in,StageTrace* trace,const char* evaluation_path) const {
     using namespace costs;
     const auto& p=params;
     const auto& tr=track.data();
+    std::vector<Obstacle> closed;
+    if (p.gap_close>0.) closed=close_gaps(obs_in,tr,2.*p.half_width+p.gap_close);
+    const auto& obs=p.gap_close>0. ? closed : obs_in;
     auto fr=frenet(traj,idx0);
     const auto [kmax,tmax]=fr.idx.shape();
     const auto& shape=fr.s.shape;
@@ -59,7 +62,7 @@ StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>&
             v.values[i]=traj.at({k,t+1,3});
             previous_v.values[i]=traj.at({k,t,3});
             angle.values[i]=steer.at({k,t});
-            vx.values[i]=tr.vx[idx];
+            vx.values[i]=std::min(tr.vx[idx],vref_cap_);
             kappa.values[i]=tr.kappa[idx];
             left.values[i]=tr.d_left[idx];
             right.values[i]=tr.d_right[idx];
@@ -122,6 +125,29 @@ StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>&
     } else if (fp) {
         add("bounds_cost",footprint_bounds_cost(fr.d,left,right,*fp,p.bounds_margin,p.w_bounds,false));
         if (p.wall_hit_w>0.) add("wall_hit_cost",footprint_bounds_cost(fr.d,left,right,*fp,p.bounds_margin,p.wall_hit_w,true));
+    } else if (p.wall_corner) {
+        // 차 중심 기준 값과, 앞 모서리 두 곳이 있는 위치의 벽으로 잰 값 중 큰 쪽을 쓴다.
+        // 벽 쪽으로 틀어져 있거나 앞에서 벽이 좁아지면 모서리가 중심보다 먼저 벽에 닿기 때문이다.
+        Field cb(shape),ch(shape);
+        const double ys[2]={p.half_width,-p.half_width};
+        for (std::size_t k=0;k<kmax;++k) {
+            for (std::size_t t=0;t<tmax;++t) {
+                const auto i=k*tmax+t;
+                const int idx=fr.idx.at({k,t});
+                const double c=std::cos(heading.values[i]), sn=std::sin(heading.values[i]), d=fr.d.values[i];
+                double lv=d-(left.values[i]-p.half_width-p.bounds_margin), rv=-d-(right.values[i]-p.half_width-p.bounds_margin);
+                for (double y:ys) {
+                    const double ds=p.half_length*c-y*sn, dc=d+p.half_length*sn+y*c;
+                    const long long j=((idx+std::llround(ds/tr.spacing))%tr.n+tr.n)%tr.n;
+                    lv=std::max(lv,dc-(tr.d_left[j]-p.bounds_margin));
+                    rv=std::max(rv,-dc-(tr.d_right[j]-p.bounds_margin));
+                }
+                {const double ov=std::max(lv,0.)+std::max(rv,0.); cb.values[i]=p.w_bounds*ov*ov;}
+                ch.values[i]=p.wall_hit_w*((lv>p.bounds_margin)||(rv>p.bounds_margin));
+            }
+        }
+        add("bounds_cost",std::move(cb));
+        if (p.wall_hit_w>0.) add("wall_hit_cost",std::move(ch));
     } else {
         add("bounds_cost",bounds_cost(fr.d,left,right,p.half_width,p.bounds_margin,p.w_bounds));
         if (p.wall_hit_w>0.) add("wall_hit_cost",wall_hit_cost(fr.d,left,right,p.half_width,p.bounds_margin,p.wall_hit_w));

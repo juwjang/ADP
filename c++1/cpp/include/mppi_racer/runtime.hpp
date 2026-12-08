@@ -20,6 +20,8 @@ public:
     virtual double speed_profile(int idx) const = 0;
     // Serialize with other callbacks. A successful update invalidates the projection hint.
     virtual void apply_speed_profile(PreparedSpeedProfile profile) = 0;
+    // 운행 중 속도 열 교체(같은 트랙): apply_speed_profile과 달리 투영 힌트를 지킨다. 기본 구현은 apply와 같다.
+    virtual void swap_speed_profile(PreparedSpeedProfile profile) { apply_speed_profile(std::move(profile)); }
 };
 
 // The node owns the stationary geometry and destroys the planner first.

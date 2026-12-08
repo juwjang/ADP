@@ -35,6 +35,8 @@ struct MPPIParams {
     double w_alat_car = 20.0;
     double w_bounds = 500.0;
     double wall_hit_w = 0.0;
+    int plan_vref = 0;        // 1이면 그룹 계획의 허용 속도(speed_allow, 쉴드 속도 이상)로 MPPI 기준 속도를 자른다, 2면 차가 그보다 빠를 때만
+    int wall_corner = 0;      // 1이면 벽 비용을 차 앞 모서리가 있는 위치의 벽으로도 잰다(중심 기준과 큰 쪽)
     double bounds_margin = 0.10;
     double obs_margin_s = 0.40;
     double obs_margin_d = 0.25;
@@ -65,6 +67,9 @@ struct MPPIParams {
     double side_keep_ttl = 1.5;
     double side_hyst = 0.3;
     int grp_plan = 0;
+    double grp_extent_only = 0.0;  // >0: grp_extent_mem widens only boxes narrower in d than this
+    int grp_extent_mem = 0;  // >0: planner and MPPI costs see merge_extents(obstacles, memory, this many calls, 0.45)
+    double grp_sliver_mppi = 0.0;  // >0: the MPPI costs see grow_slivers(obstacles, group plan, this width)
     double grp_range = 9.0;
     double grp_gap = 4.0;
     double grp_c_pref = 0.25;
@@ -94,6 +99,7 @@ struct MPPIParams {
     int margin_squeeze = 0;
     double squeeze_floor_d = 0.10;
     double squeeze_slack = 0.04;
+    double gap_close = 0.0;   // >0이면 장애물과 벽 사이가 차폭+이 값보다 좁을 때 그 쪽을 막힌 것으로 계산한다. 0=기존 동작
 };
 
 }  // namespace mppi_racer

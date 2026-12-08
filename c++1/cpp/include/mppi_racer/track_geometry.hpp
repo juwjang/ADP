@@ -40,6 +40,12 @@ public:
     TrackGeometry& operator=(const TrackGeometry&) = delete;
     // Original waypoint order, with the duplicated closing waypoint removed.
     PreparedSpeedProfile prepare_speed_profile(const Array& waypoint_vx);
+    // 웨이포인트 속도를 재표본 점에 선형 보간한 값(prepare_speed_profile이 적용할 값과 같고, 적용하지는 않는다).
+    Array resample_speed(const Array& waypoint_vx) const;
+    // 곡률 규칙 속도 프로파일(재표본 점마다): min(v_top, sqrt(a_lat/|kappa|), cap[i])에서 시작해 고리를 따라
+    // 앞 방향 가속(a_acc)·뒤 방향 감속(a_dec) 한도로 전파한다. cap은 비우거나(상한 없음) 재표본 점 수만큼 0 이상 값으로 준다
+    // (무한대 = 그 점 상한 없음). 웨이포인트 속도는 cap으로 넘긴 만큼만 쓴다.
+    PreparedSpeedProfile prepare_rule_profile(double a_lat, double a_acc, double a_dec, double v_top, const Array& cap = {});
     const Track& data() const { return track_; }
     int locate(double x, double y) const;
     Projection project(double x, double y, int hint, int back = 3, int fwd = 12) const;

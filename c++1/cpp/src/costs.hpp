@@ -34,6 +34,7 @@ Array smoothness_cost(const ModelBatch& controls, Control prev_u, double w_dstee
 double shield_speed(double speed_cmd, double min_ttc, double ttc_floor, double safe_speed);
 struct SideRoom { Array left, right; };
 SideRoom side_room(const std::vector<Obstacle>& obstacles, const Track& track, double bounds_margin);
+std::vector<Obstacle> close_gaps(const std::vector<Obstacle>& obstacles, const Track& track, double need);
 struct ObstacleMargins { Field right, left; };
 Field sample_margins(const Field& d, const std::vector<Obstacle>& obstacles, const ObstacleMargins& margins);
 Field side_targets(const std::vector<Obstacle>& obstacles, const Track& track, double half_width,

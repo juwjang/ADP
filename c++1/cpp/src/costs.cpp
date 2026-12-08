@@ -213,6 +213,20 @@ double obstacle_penalty(double a,double b,double d,double ms,double md,double wc
 
 Field obstacle_cost(const Field& ahead,const Field& behind,const Field& gd,double ms,double md,
                     double wc,double wn,double inflate) {
+    // Fast path for [samples, horizon, obstacles]: the same terms and the same numpy_sum, without the generic broadcast.
+    if (ahead.shape.size()==3 && ahead.shape[2]>0 && behind.shape==ahead.shape && gd.shape==ahead.shape) {
+        const std::size_t m=ahead.shape[2], P=ahead.shape[0]*ahead.shape[1];
+        Field out(Shape{ahead.shape[0],ahead.shape[1]});
+        std::vector<double> row(m);
+        for (std::size_t i=0;i<P;++i) {
+            for (std::size_t j=0;j<m;++j) {
+                const std::size_t q=i*m+j;
+                row[j]=obstacle_penalty(ahead.values[q],behind.values[q],gd.values[q],ms,md,wc,wn,inflate);
+            }
+            out.values[i]=numpy_sum(row.data(),m);
+        }
+        return out;
+    }
     auto terms=elementwise([=](double a,double b,double d){
         return obstacle_penalty(a,b,d,ms,md,wc,wn,inflate);
     },ahead,behind,gd);
@@ -220,6 +234,19 @@ Field obstacle_cost(const Field& ahead,const Field& behind,const Field& gd,doubl
 }
 Field obstacle_cost(const Field& ahead,const Field& behind,const Field& gd,double ms,const Field& md,
                     double wc,double wn,double inflate) {
+    if (ahead.shape.size()==3 && ahead.shape[2]>0 && behind.shape==ahead.shape && gd.shape==ahead.shape && md.shape==ahead.shape) {
+        const std::size_t m=ahead.shape[2], P=ahead.shape[0]*ahead.shape[1];
+        Field out(Shape{ahead.shape[0],ahead.shape[1]});
+        std::vector<double> row(m);
+        for (std::size_t i=0;i<P;++i) {
+            for (std::size_t j=0;j<m;++j) {
+                const std::size_t q=i*m+j;
+                row[j]=obstacle_penalty(ahead.values[q],behind.values[q],gd.values[q],ms,md.values[q],wc,wn,inflate);
+            }
+            out.values[i]=numpy_sum(row.data(),m);
+        }
+        return out;
+    }
     auto terms=elementwise([=](double a,double b,double d,double margin){
         return obstacle_penalty(a,b,d,ms,margin,wc,wn,inflate);
     },ahead,behind,gd,md);
@@ -229,6 +256,15 @@ Field obstacle_cost(const Field& ahead,const Field& behind,const Field& gd,doubl
 Field sample_margins(const Field& d,const std::vector<Obstacle>& obs,const ObstacleMargins& margins) {
     Field center(Shape{obs.size()});
     for (std::size_t j=0;j<obs.size();++j) center.values[j]=(obs[j].d_lo+obs[j].d_hi)/2.;
+    const std::size_t m=obs.size();
+    if (d.shape.size()==2 && m>0 && margins.right.shape==Shape{m} && margins.left.shape==Shape{m}) {
+        const std::size_t P=d.shape[0]*d.shape[1];
+        Field out(Shape{d.shape[0],d.shape[1],m});
+        for (std::size_t i=0;i<P;++i)
+            for (std::size_t j=0;j<m;++j)
+                out.values[i*m+j]=d.values[i]<center.values[j] ? margins.right.values[j] : margins.left.values[j];
+        return out;
+    }
     return elementwise([](double sample,double mid,double right,double left){
         return sample<mid ? right : left;
     },expand_last(d),center,margins.right,margins.left);
@@ -236,6 +272,25 @@ Field sample_margins(const Field& d,const std::vector<Obstacle>& obs,const Obsta
 
 Field time_to_collision(const Field& ahead,const Field& gd,const Field& v,const Field& vs,const Field* behind) {
     const double inf=std::numeric_limits<double>::infinity();
+    // Fast path for [samples, horizon, obstacles] with v [samples, horizon] and vs [obstacles]: the same tests in the
+    // same order, the minimum over obstacles taken from inf with the same minimum().
+    if (ahead.shape.size()==3 && ahead.shape[2]>0 && gd.shape==ahead.shape && (!behind || behind->shape==ahead.shape) &&
+        v.shape==Shape{ahead.shape[0],ahead.shape[1]} && vs.shape==Shape{ahead.shape[2]}) {
+        const std::size_t m=ahead.shape[2], P=ahead.shape[0]*ahead.shape[1];
+        Field out(Shape{ahead.shape[0],ahead.shape[1]});
+        for (std::size_t i=0;i<P;++i) {
+            double best=inf;
+            for (std::size_t j=0;j<m;++j) {
+                const std::size_t q=i*m+j;
+                const double a=ahead.values[q], d=gd.values[q], c=v.values[i]-vs.values[j];
+                double time=a>0. && d<0. && c>1e-3 ? a/c : inf;
+                if (behind) time=a<=0. && behind->values[q]<=0. && d<0. ? 0. : time;
+                best=minimum(best,time);
+            }
+            out.values[i]=best;
+        }
+        return out;
+    }
     auto closing=elementwise(std::minus<double>{},expand_last(v),vs);
     auto times=elementwise([=](double a,double d,double c){
         return a>0. && d<0. && c>1e-3 ? a/c : inf;
@@ -282,6 +337,18 @@ SideRoom side_room(const std::vector<Obstacle>& obs,const Track& tr,double margi
         room.right.push_back(o.d_lo+(tr.d_right.at(i)-margin));
     }
     return room;
+}
+std::vector<Obstacle> close_gaps(const std::vector<Obstacle>& obs,const Track& tr,double need) {
+    // 인식 상자는 실제보다 작게 들어올 때가 많아 장애물과 벽 사이가 넓어 보인다.
+    // 차가 지나갈 수 없는 폭(need 미만)이면 그 쪽은 벽 너머까지 장애물로 본다.
+    auto out=obs;
+    for (auto& o:out) {
+        const int i=midpoint_index(o,tr);
+        const double left=tr.d_left.at(i),right=tr.d_right.at(i);
+        if (left-o.d_hi<need) o.d_hi=left+1.;
+        if (o.d_lo+right<need) o.d_lo=-(right+1.);
+    }
+    return out;
 }
 Field side_targets(const std::vector<Obstacle>& obs,const Track& tr,double hw,double md,double extra,
                    double margin,const Field* sign,const ObstacleMargins* margins) {

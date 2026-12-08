@@ -3,6 +3,7 @@
 #include "mppi_racer/runtime.hpp"
 #include "injection.hpp"
 #include <cstdint>
+#include <limits>
 #include <map>
 #include <random>
 
@@ -50,6 +51,7 @@ public:
     void bind_group_planner(GroupPlanner& planner, GroupEvaluator evaluate) override;
     std::optional<int> current_idx() const override { return idx; }
     void apply_speed_profile(PreparedSpeedProfile profile) override;
+    void swap_speed_profile(PreparedSpeedProfile profile) override;
     MPPIResult step(const State&,const std::vector<Obstacle>&,bool shift=true,
                     std::optional<double> steer_now={},Profile* profile=nullptr) override;
     MPPIResult step_traced(StepTrace&,const State&,const std::vector<Obstacle>&,bool shift=true,
@@ -73,6 +75,8 @@ private:
     ModelBatch make_candidates(const State&,double,const Noise&,bool has_obstacles) const;
     GroupPlanner* group_planner_=nullptr;
     bool group_started_=false;
+    std::vector<ExtentEntry> extent_mem_;   // grp_extent_mem: the boxes seen
+    double vref_cap_=std::numeric_limits<double>::infinity();   // plan_vref: speed reference cap for this step
     GroupEvaluator group_evaluator_;
     Clock clock_;
     std::mt19937_64 rng_;

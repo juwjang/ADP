@@ -569,4 +569,28 @@ TEST(StepPlant,Static2){plant(Scenario::obstacle,2,160);}
 TEST(StepPlant,Staggered){plant(Scenario::staggered,0,220);}
 TEST(StepPlant,Wall){plant(Scenario::wall,0,200);}
 TEST(StepPlant,Moving){plant(Scenario::moving,0,200);}
+TEST(SpeedProfileUpdate, SwapKeepsTheProjection) {
+    // 운행 중 모드 전환(swap): 같은 트랙의 속도 열만 바꾸고 투영 힌트(idx)는 지킨다. 웨이포인트 갱신(apply)은 지금처럼 지운다.
+    const Array x{0.,10.,10.,0.}, y{0.,0.,8.,8.}, widths(4, 2.);
+    TrackGeometry track(x,y,Array(4,2.),widths,widths), other(x,y,Array(4,2.),widths,widths);
+    const auto& dto = track.data();
+    MPPIParams p;
+    p.samples = 7;
+    p.horizon = 3;
+    MPPI m(track,p,42,[]{ return 5.; });
+    const int at = dto.n/4;
+    m.step(State{dto.x[at],dto.y[at],dto.psi[at],1.},{});
+    ASSERT_EQ(m.current_idx(), at);
+    EXPECT_THROW(m.swap_speed_profile(other.prepare_rule_profile(7.,5.,7.,7.4)), std::invalid_argument);
+    auto rule = track.prepare_rule_profile(7.,5.,7.,7.4);
+    m.swap_speed_profile(std::move(rule));
+    EXPECT_EQ(m.current_idx(), at);
+    EXPECT_NE(dto.vx, Array(dto.n,2.));
+    EXPECT_THROW(m.swap_speed_profile(std::move(rule)), std::invalid_argument);
+    m.swap_speed_profile(track.prepare_speed_profile(Array(4,2.)));
+    EXPECT_EQ(dto.vx, Array(dto.n,2.));
+    EXPECT_EQ(m.current_idx(), at);
+    m.apply_speed_profile(track.prepare_speed_profile(Array(4,2.)));
+    EXPECT_FALSE(m.current_idx());
+}
 } // namespace
