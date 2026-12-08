@@ -196,6 +196,8 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  double speed=std::max(v,1.),obs_short=0;   // obs_short: summed per-obstacle clearance shortfall (cl_each)
  double first_dd=NAN,first_L=NAN,first_ks=NAN;int first_reach=-1;
  Array run_targets;std::vector<std::size_t> run_lengths;std::vector<bool> mid(count,false);
+ std::vector<std::size_t> stage_to(count);for(std::size_t j=0;j<count;++j)stage_to[j]=j;   // merge_stage: the box that sets the run target
+ std::vector<double> staged_d(count,std::numeric_limits<double>::quiet_NaN());   // merge_stage: the least d past the box along the staged ramp
  std::vector<std::tuple<double,double,double>> achieved_shifts;double last_shift=0;
  if(p_.merge) {
  run_targets.resize(count);run_lengths.resize(count);
@@ -209,6 +211,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  for(std::size_t j=begin;j<end;++j){run_targets[j]=target;run_lengths[j]=end-begin;
  if(p_.merge_cap){const auto& own=*rows[j].target[combo[j]==1?0:1];   // narrow gap: its own target is the middle, do not go past it
  if(own.second<p_.c_pref-1e-9)run_targets[j]=own.first;}}
+ if(p_.merge_stage){std::size_t bind=begin;for(std::size_t j=begin;j<end;++j)if(rows[j].target[combo[j]==1?0:1]->first==target){bind=j;break;}stage_to[begin]=bind;}
  begin=end;
  }
  if(p_.between)for(std::size_t j=0;j+1<count;++j)if(corridor(j,combo)) {
@@ -236,6 +239,24 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  if(p_.merge)dt=run_targets[i];
  if(!p_.merge){if(p_.diag && c<minc)minc_s=.5*(r.o.s_start+r.o.s_end);minc=std::min(minc,c);}
  double ka=std::max(r.a-.3,ps+.2),kb=r.b+.3,dd=dt-pd,start=ps,viol=0;
+ std::size_t stage_b=i;const double ka0=ka,kb0=kb;
+ if(p_.merge && p_.merge_stage && p_.clip!=1 && p_.clip!=2 && stage_to[i]>i && !mid[i]) {
+  bool same=true;for(std::size_t j=i+1;j<=stage_to[i];++j)same=same && !mid[j] && run_targets[j]==run_targets[i];
+  if(same){stage_b=stage_to[i];ka=std::max(rows[stage_b].a-.3,ps+.2);kb=std::max(kb,ka+.2);}
+ }
+ auto stage_clears=[&]{   // every box before the one that sets the target keeps its own target along the ramp
+  for(std::size_t j=i;j<stage_b;++j) {
+   const double own=rows[j].target[combo[j]==1?0:1]->first;double least=combo[j]>0?INFINITY:-INFINITY;
+   for(double x=rows[j].a;x<=rows[j].b+1e-9;x+=.05) {
+    const double w=std::clamp((x-start)/std::max(ka-start,1e-6),0.,1.),d=pd+dd*.5*(1-std::cos(pi*w));
+    least=combo[j]>0?std::min(least,d):std::max(least,d);
+   }
+   if(combo[j]>0?least<own-1e-9:least>own+1e-9)return false;
+   staged_d[j]=least;
+  }
+  return true;
+ };
+ auto stage_undo=[&]{for(std::size_t j=i;j<stage_b;++j)staged_d[j]=std::numeric_limits<double>::quiet_NaN();ka=ka0;kb=kb0;stage_b=i;};
  if(p_.clip==3 || p_.clip==4) {
  // clip=3: only move the ramp start past a wall that the ramp from the car would cut (earliest wall-free start).
  // Targets, costs and candidate rejection stay as with clip=0; the sharper ramp is priced by the existing curvature penalty.
@@ -253,7 +274,9 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
    over=std::max(over,dt>pd?d-lim.second:lim.first-d);
   } return over;
  };
- if(cut(ps)>1e-9)for(double x=ps+.25;x<=ka-.05;x+=.25)if(cut(x)<=1e-9){start=x;break;}
+ auto clip_start=[&]{start=ps;if(cut(ps)>1e-9)for(double x=ps+.25;x<=ka-.05;x+=.25)if(cut(x)<=1e-9){start=x;break;}};
+ clip_start();
+ if(stage_b>i && !stage_clears()){stage_undo();clip_start();}
  } else if(p_.clip) {
  double lo=-INFINITY,hi=INFINITY;
  for(int z=0;z<7;++z){auto lim=limits(cs+ka+(kb-ka)*z/6.);lo=std::max(lo,lim.first);hi=std::min(hi,lim.second);}
@@ -266,8 +289,9 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  bool found=false;for(double x=ps;x<=xmax;x+=.25)if(ramp(cs,ps,pd,ka,dt,x)<=1e-9){start=x;found=true;break;}
  if(!found){if(p_.clip<2){if(p_.diag)++diag_.search[si][combo[0]==1?0:1].clip_ramp;return;}double bo=INFINITY;for(double x=ps;x<=std::max(xmax,ps);x+=.25){double ov=ramp(cs,ps,pd,ka,dt,x);if(ov<bo-1e-9){start=x;bo=ov;}}viol+=bo;}
  }
+ if(p_.clip==0 && stage_b>i && !stage_clears())stage_undo();
  if(p_.merge) {
- if(run_lengths[i]>1 || mid[i])c+=combo[i]*(dt-own_target);
+ if(run_lengths[i]>1 || mid[i])c+=combo[i]*((std::isnan(staged_d[i])?dt:staged_d[i])-own_target);
  if(p_.diag && c<minc)minc_s=.5*(r.o.s_start+r.o.s_end);minc=std::min(minc,c);
  }
  if(p_.cl_each)obs_short+=std::max(p_.cl_thr-c,0.);

@@ -103,6 +103,10 @@ struct Options {
  // between_fit 1: the shared target of between is the middle of the car-centre range (half width + c_min clear) that
  // every box of the two same-side runs leaves; with no such range only the two boxes of the gap take the gap middle.
  int between_fit=0;
+ // merge_stage 1 (with merge): a same-side run whose target is set by a later box ramps once to that target, ending
+ // before the box that sets it, instead of ending before the first box of the run, when along the ramp every box
+ // before it keeps its own target. Not with clip 1/2.
+ int merge_stage=0;
  // reach_grade >0 (with switch_reach): a far switch switch_reach blocks is still made when the plan's worst shift
  // (length the shift needs at shift_ay over the length it has) is below (1-reach_grade) times the held plan's.
  double reach_grade=0;

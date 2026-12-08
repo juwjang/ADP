@@ -474,6 +474,34 @@ TEST(Control, BetweenFitIsValidatedAndReachesThePlanner) {
  b::NodeConfig n;n.grp_between_fit=1;b::ControlCore c(p,n);Fixture f;ASSERT_TRUE(f.load(c));
  EXPECT_EQ(b::GroupPlannerTestAccess::options(*c.group()).between_fit,1);
 }
+TEST(Control, MergeStageIsValidatedAndReachesThePlanner) {
+ MPPIParams p;p.samples=8;p.horizon=5;p.grp_plan=1;p.grp_clearance=1;
+ for(int bad:{-1,2}){b::NodeConfig n;n.grp_merge_stage=bad;EXPECT_THROW((b::ControlCore(p,n)),std::invalid_argument);}
+ b::NodeConfig n;n.grp_merge_stage=1;b::ControlCore c(p,n);Fixture f;ASSERT_TRUE(f.load(c));
+ EXPECT_EQ(b::GroupPlannerTestAccess::options(*c.group()).merge_stage,1);
+}
+TEST(Control, MergeStageRampsToTheBoxThatSetsTheTarget) {
+ // two boxes passed on the right, the second one reaching further right: the shift to its target ends before the
+ // second box, and the first box still keeps its own target along the longer ramp.
+ TrackGeometry tr({0,40,40,0},{0,0,40,40},Array(4,0.),Array(4,2.),Array(4,2.));
+ b::Options o;o.half_width=.155;o.range=12.;o.merge=1;o.clip=4;
+ const std::vector<Obstacle> two{{8.0,8.3,-.1,.4,0.,0.},{9.6,9.9,-.6,1.5,0.,0.}};
+ b::GroupPlanner plain(tr.data(),o);auto a=plain.plan(1.,.3,3.,two);ASSERT_TRUE(a);
+ o.merge_stage=1;b::GroupPlanner staged(tr.data(),o);auto s=staged.plan(1.,.3,3.,two);ASSERT_TRUE(s);
+ ASSERT_EQ(a->sides.size(),2u);ASSERT_EQ(s->sides.size(),2u);
+ EXPECT_EQ(a->sides[0],-1);EXPECT_EQ(a->sides[1],-1);EXPECT_EQ(s->sides[0],-1);EXPECT_EQ(s->sides[1],-1);
+ auto first_full=[](const auto& g){double dmin=g.knots_d[0];for(double d:g.knots_d)dmin=std::min(dmin,d);
+  for(std::size_t k=0;k<g.knots_s.size();++k)if(g.knots_d[k]<=dmin+1e-9)return double(g.knots_s[k]);return std::numeric_limits<double>::quiet_NaN();};
+ EXPECT_NEAR(first_full(*a),8.0-1.-.3,1e-6);   // plain: the run target is reached before the first box
+ EXPECT_NEAR(first_full(*s),9.6-1.-.3,1e-6);   // staged: before the box that sets it
+ const double own=-.1-.155;   // the first box's right side target is at most this
+ auto d_at=[&](const auto& g,double x){for(std::size_t k=1;k<g.knots_s.size();++k)if(x<=g.knots_s[k]){
+   double f=(x-g.knots_s[k-1])/std::max(g.knots_s[k]-g.knots_s[k-1],1e-9);return g.knots_d[k-1]+(g.knots_d[k]-g.knots_d[k-1])*.5*(1-std::cos(std::acos(-1.)*f));}
+  return g.knots_d.back();};
+ for(double x=7.;x<=7.3+1e-9;x+=.05)EXPECT_LT(d_at(*s,x),own) << x;
+ // staged ramp is gentler: no more cost than the plain one
+ EXPECT_LE(s->cost,a->cost+1e-9);
+}
 TEST(Control, GeoGradeIsValidatedAndReachesThePlanner) {
  MPPIParams p;p.samples=8;p.horizon=5;p.grp_plan=1;p.grp_clearance=1;
  for(double bad:{-1.,1.,std::nan("")}){b::NodeConfig n;n.grp_geo_grade=bad;EXPECT_THROW((b::ControlCore(p,n)),std::invalid_argument);}
