@@ -39,6 +39,8 @@ struct MPPIParams {
     double w_bounds = 500.0;
     double wall_hit_w = 0.0;
     int plan_vref = 0;        // 1이면 그룹 계획의 허용 속도(speed_allow, 쉴드 속도 이상)로 MPPI 기준 속도를 자른다, 2면 차가 그보다 빠를 때만
+    double wall_lag_tau = 0.; // >0: 벽 쪽으로 향하는 차는 v*sin(방향각)*이 시간만큼 그 벽에 더 가까운 것으로 본다(조향 지연)
+    int wall_lag_hit = 0;     // 1: wall_lag_tau 이동량을 여유 비용이 아니라 벽 충돌 판정에 쓴다
     int wall_corner = 0;      // 1이면 벽 비용을 차 앞 모서리가 있는 위치의 벽으로도 잰다(중심 기준과 큰 쪽)
     double bounds_margin = 0.10;
     double obs_margin_s = 0.40;

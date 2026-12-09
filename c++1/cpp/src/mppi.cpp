@@ -56,6 +56,8 @@ MPPI::MPPI(const TrackGeometry& geometry,MPPIParams p,std::optional<std::uint64_
         p.fp_front<0. || p.fp_rear<0. || p.fp_half_width<0. || p.fp_margin<0. ||
         !(p.fp_front>p.fp_rear))
         throw std::invalid_argument("invalid footprint parameters");
+    if (!(p.wall_lag_tau>=0.)) throw std::invalid_argument("wall_lag_tau must be >= 0");
+    if (p.wall_lag_hit<0 || p.wall_lag_hit>1) throw std::invalid_argument("wall_lag_hit must be 0 or 1");
     if (!(p.exploration_fraction>=0 && p.exploration_fraction<=1))
         throw std::invalid_argument("exploration_fraction must be in [0, 1]");
     if (!(p.grp_extent_only>=0.))

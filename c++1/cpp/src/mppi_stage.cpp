@@ -142,8 +142,14 @@ StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>&
                     lv=std::max(lv,dc-(tr.d_left[j]-p.bounds_margin));
                     rv=std::max(rv,-dc-(tr.d_right[j]-p.bounds_margin));
                 }
-                {const double ov=std::max(lv,0.)+std::max(rv,0.); cb.values[i]=p.w_bounds*ov*ov;}
-                ch.values[i]=p.wall_hit_w*((lv>p.bounds_margin)||(rv>p.bounds_margin));
+                double lb=lv,rb=rv;
+                if (p.wall_lag_tau>0.) {   // the sideways distance covered during the delay, towards the wall the car heads for
+                    const double drift=p.wall_lag_tau*v.values[i]*sn;
+                    lb+=std::max(drift,0.);rb+=std::max(-drift,0.);}
+                {const double cl=p.wall_lag_hit ? lv : lb, cr=p.wall_lag_hit ? rv : rb;
+                 const double ov=std::max(cl,0.)+std::max(cr,0.); cb.values[i]=p.w_bounds*ov*ov;}
+                {const double hl=p.wall_lag_hit ? lb : lv, hr=p.wall_lag_hit ? rb : rv;
+                 ch.values[i]=p.wall_hit_w*((hl>p.bounds_margin)||(hr>p.bounds_margin));}
             }
         }
         add("bounds_cost",std::move(cb));

@@ -44,6 +44,11 @@ struct Options {
  // to sliver_w towards that side. A side that this closes (below 2*c_min) is dropped when the other side stays open
  // with the grown box and its target can be reached in the distance left. Targets keep the box as seen.
  double sliver_w=0;
+ // sliver_geo 1: the side the grown sliver closes is also dropped when the other side is out of reach at the present
+ // speed but within the steering limit (the ramp to it, ending 0.3 m before the box, plus the track curvature there).
+ // sliver_geo 2: as 1, and the ramp at the profile speed (its least vx along the ramp, at most the present speed) keeps
+ // its lateral acceleration (ramp curvature * speed^2) within shift_ay.
+ int sliver_geo=0;
  // lock_roomier 1: inside the lock distance a cheaper free choice still replaces the held one when every obstacle whose side
  // changes keeps at least the clearance it had and one gains, each new side can be reached in the distance left (the shift
  // acceleration limit of the search) and it is no zigzag. The lock otherwise keeps the first look at an obstacle that came into view at the lock distance.

@@ -20,6 +20,7 @@ expected += [("gap_close", "double", 0.0), ("wall_corner", "int", 0), ("plan_vre
 expected += [("grp_sliver_mppi", "double", 0.0)]
 expected += [("under_slope", "double", 0.0), ("under_look", "double", 3.0)]
 expected += [("grp_extent_mem", "int", 0), ("grp_extent_only", "double", 0.0)]
+expected += [("wall_lag_tau", "double", 0.0), ("wall_lag_hit", "int", 0)]
 ix = next(i for i, field in enumerate(expected) if field[0] == "model_st_substeps") + 1
 expected[ix:ix] = [("st_init_obs", "int", 0)]
 names = [name for name, _, _ in expected]

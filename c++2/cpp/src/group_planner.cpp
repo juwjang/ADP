@@ -126,7 +126,17 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
   const double grown[2]={wl-(o.d_lo+p_.sliver_w)-2*p_.half_width,(o.d_hi-p_.sliver_w)+wr-2*p_.half_width};
   for(int k=0;k<2;++k)if(r.target[k] && r.target[1-k] && grown[k]<2*p_.c_min && grown[1-k]>=2*p_.c_min) {
    const double sp=std::max(v,1.),need=std::sqrt(pi*pi*std::abs(r.target[1-k]->first-cd)*sp*sp/p_.shift_ay);
-   if(need<=std::max(r.a,0.))r.target[k].reset();
+   bool geo=false;   // sliver_geo: the other side within the steering limit (as geo_ok below)
+   if(p_.sliver_geo) {
+    const double L=std::max(r.a-.3,.2);double km=0;
+    for(double x=0;x<=L+1e-9;x+=.1)km=std::max(km,std::abs(tr_.kappa[index(cs+x)]));
+    const double kr=pi*pi*std::abs(r.target[1-k]->first-cd)/(2*L*L);geo=kr<=std::max(p_.kappa_hard-km,.05);
+    if(geo && p_.sliver_geo==2) {   // the ramp at the profile speed within shift_ay
+     double sp=std::max(v,1.);for(double x=0;x<=L+1e-9;x+=.1)sp=std::min(sp,std::max(tr_.vx[index(cs+x)],1.));
+     geo=kr*sp*sp<=p_.shift_ay;
+    }
+   }
+   if(need<=std::max(r.a,0.) || geo)r.target[k].reset();
   }
  }
  if(p_.commit && r.fixed) {

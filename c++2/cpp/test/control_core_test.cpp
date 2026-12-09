@@ -1188,6 +1188,44 @@ TEST(Control, SliverSideDropsASideTheGrownBoxWouldClose) {
  EXPECT_EQ(side(.25,3.,.1,full),1);       // a full-size box: as seen
  EXPECT_EQ(side(.25,7.6,.27,sliver),1);   // 0.4 m ahead: the right cannot be reached any more, the left stays
 }
+TEST(Control, WallLagIsValidated) {
+ MPPIParams p;p.samples=64;p.horizon=10;p.wall_hit_w=1000;p.wall_corner=1;p.wall_lag_tau=-.1;
+ {b::ControlCore c(p);Fixture f;bool ok=true;try{ok=f.load(c);}catch(const std::invalid_argument&){ok=false;}EXPECT_FALSE(ok);}
+ p.wall_lag_tau=.1;p.wall_lag_hit=2;
+ {b::ControlCore c(p);Fixture f;bool ok=true;try{ok=f.load(c);}catch(const std::invalid_argument&){ok=false;}EXPECT_FALSE(ok);}
+ p.wall_lag_hit=1;b::ControlCore c(p);Fixture f;ASSERT_TRUE(f.load(c));
+ c.pose(10,0,1.57079632679,0);c.odometry(-.1);auto good=c.control(0);ASSERT_TRUE(good);EXPECT_FALSE(good->stop);
+}
+TEST(Control, SliverGeoIsValidatedAndReachesThePlanner) {
+ MPPIParams p;p.samples=8;p.horizon=5;p.grp_plan=1;p.grp_clearance=1;
+ for(int bad:{-1,3}){b::NodeConfig n;n.grp_sliver_geo=bad;EXPECT_THROW((b::ControlCore(p,n)),std::invalid_argument);}
+ b::NodeConfig n;n.grp_sliver_geo=1;b::ControlCore c(p,n);Fixture f;ASSERT_TRUE(f.load(c));
+ EXPECT_EQ(b::GroupPlannerTestAccess::options(*c.group()).sliver_geo,1);
+}
+TEST(Control, SliverGeoDropsAClosedSideTheSteeringCanLeave) {
+ // the SliverSide straight: a 1 cm sliver just right of the line, the left closed by the grown box. 2.5 m ahead the right
+ // is out of reach at 4 m/s (shift_ay needs 3.75 m) but within the steering limit: sliver_geo drops the left.
+ // 1 m ahead the right is beyond the steering limit too: the left stays.
+ Array x,y,l,r;
+ for(int i=0;i<=80;++i){x.push_back(.5*i);y.push_back(0);l.push_back(.55);r.push_back(1.3);}
+ for(auto [px,py]:{std::pair<double,double>{40,20},{40,40},{20,40},{0,40},{0,20}}){x.push_back(px);y.push_back(py);l.push_back(.55);r.push_back(1.3);}
+ TrackGeometry tr(x,y,Array(x.size(),6.),l,r);
+ auto side=[&](int geo,double cs) {
+  b::Options o;o.half_width=.155;o.clearance=1;o.cl_thr=.2;o.cl_w=300;o.cl_each=1;o.c_min=.05;o.sliver_w=.25;o.sliver_geo=geo;
+  o.force_side=1;o.force_s0=0;o.force_s1=20;
+  b::GroupPlanner g(tr.data(),o);auto p=g.plan(cs,.1,4.,{Obstacle{8.0,8.02,-.03,-.02,0.,0.}});return p && !p->sides.empty()?p->sides[0]:0;
+ };
+ EXPECT_EQ(side(0,5.5),1);    // off: the right out of reach at the present speed, the left kept
+ EXPECT_EQ(side(1,5.5),-1);   // on: the right within the steering limit
+ EXPECT_EQ(side(1,7.0),1);    // 1 m ahead: beyond the steering limit as well
+ EXPECT_EQ(side(0,3.),-1);    // far enough for the present speed: the right either way
+ EXPECT_EQ(side(1,3.),-1);
+ // 2: at 4 m/s (the profile is 6 m/s) the ramp from 2.5 m ahead needs 8.7 m/s^2 > shift_ay: the left stays;
+ // from 3 m ahead 5.8 m/s^2: the left is dropped (the present speed alone still needs 3.75 m)
+ EXPECT_EQ(side(2,5.5),1);
+ EXPECT_EQ(side(2,5.0),-1);
+ EXPECT_EQ(side(0,5.0),1);
+}
 TEST(Control, KeepLineDoesNotLeaveTheLineForAFarObstacle) {
  // 1 obstacle, a test seed, lap 4: an obstacle 2.4 m left of the line. Passing it on the right needs no shift at all, but the
  // pass target was "c_pref beside the obstacle", 1.8 m off the line. keep_line keeps such a target on the line.
