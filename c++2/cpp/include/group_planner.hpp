@@ -9,6 +9,7 @@ struct Options {
  switch_margin=2, switch_lock=0, cl_thr=.15, cl_w=1000;
  // clip: 1/2 = clip the ramp and targets to the walls (1 also rejects), 3 = only delay a ramp start that would cut a wall,
  // 4 = as 3, but only the wall the ramp moves toward counts.
+ // force_side (unit tests only, not a node parameter): every obstacle is passed on this side (1 left, -1 right).
  int clip=0, switching=0, clearance=0, cl_release=0, force_side=0;
  // One-time re-choice when an obstacle not in memory joins a locked group (0 = off):
  // new_margin: switch only if the free combination is cheaper by this much;
@@ -128,7 +129,6 @@ struct Options {
  double hw_real=.1016, front=.435, rear=.105, err_shift=.62, err_speed=0, err_cap=0;
  double pair_w=0.0;
  double lock_override=std::numeric_limits<double>::infinity();
- double force_s0=0, force_s1=0;
  double os=0.0;
 };
 struct SearchSideDiag {

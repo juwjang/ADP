@@ -96,7 +96,6 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  bool fixed=false,near=false;
  for(auto& r:rows) {
  auto o=r.o;double sc=.5*(o.s_start+o.s_end),dc=.5*(o.d_lo+o.d_hi);
- if(p_.force_s1>p_.force_s0){double m=mod(sc,tr_.length);r.in_force=m>=p_.force_s0&&m<=p_.force_s1;}
  for(auto m:mem_)if(std::abs(diff(m.s,sc))<.6 && std::abs(m.d-dc)<.6){r.fixed=m.side;r.at=m.at;}
  fixed|=r.fixed!=0;near|=r.fixed!=0 && r.a<p_.switch_lock;
  double wl=INFINITY,wr=INFINITY;

@@ -83,12 +83,6 @@ class MPPIRacer(Node):
                 escape_config, self.params.half_width, self.params.half_length,
                 self.params.bounds_margin, self.params.wheelbase,
                 self.params.shield_speed, self.params.ttc_floor)
-        self.vis_cap_scale = self.declare_parameter('vis_cap_scale', 1.0).value
-        self._vis_s = self._vis_v = None
-        vis_file = self.declare_parameter('vis_cap_file', '').value
-        if vis_file:
-            _rows = np.loadtxt(vis_file, delimiter=',', ndmin=2)
-            self._vis_s, self._vis_v = _rows[:, 0], _rows[:, 1]
         self._last_accel = 0.0
         self._last_steer_out = 0.0
         # 비어 있지 않으면 매 제어 스텝을 CSV로 남긴다(진단용).
@@ -294,12 +288,6 @@ class MPPIRacer(Node):
             speed = min(speed, cond_decel_cap(_tr2, float(_s2[0]), float(_d2[0]), self.obstacles,
                                               self.params.half_width, self.params.half_length,
                                               self.cd_a_dec, self.cd_margin, self.cd_vmin, self.cd_lat))
-        if self._vis_s is not None:
-            # 가려짐 전제 속도 상한(기본 꺼짐): 경로 위치별로 인식이 장애물을 처음 알려 주는 거리의 하위 분위에서
-            # 멈출 수 있는 속도로 제한한다(파일은 s,vcap 행). 인식 결과가 아니라 지도 위치만 쓴다.
-            _tr = self.mppi.track
-            _, _s_car, _ = _tr.project(state[:1], state[1:2], np.array([self.mppi._idx]))
-            speed = min(speed, float(np.interp(_s_car[0], self._vis_s, self._vis_v, period=_tr.length)) * self.vis_cap_scale)
         if self.unstick_s > 0.0:
             # 교착 해소: 정지 상태가 unstick_s 이상 이어지면 unstick_hold_s 동안 저속 전진 명령을 낸다(기본 꺼짐).
             if v > 0.1 or self._moved_time is None:

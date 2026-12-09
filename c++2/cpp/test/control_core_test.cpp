@@ -1067,7 +1067,7 @@ TEST(Control, ExitReachSeesTheWallClosingInPastTheBox) {
  const Obstacle a{8.0,8.3,-.15,.15,0.,0.};
  auto run=[&](int on,int force) {
   b::Options o;o.half_width=.155;o.clearance=1;o.cl_thr=.2;o.cl_w=300;o.cl_each=1;o.exit_reach=on;o.rear=.105;
-  if(force){o.force_side=force;o.force_s0=0;o.force_s1=20;}
+  if(force){o.force_side=force;}
   b::GroupPlanner g(tr.data(),o);return g.plan(4.,0.,6.,{a});
  };
  auto off=run(0,1),on=run(1,1);ASSERT_TRUE(off);ASSERT_TRUE(on);   // both forced to the left
@@ -1100,7 +1100,7 @@ TEST(Control, ExitReachTwoCountsTheWayBackAtTheProfileSpeed) {
  const Obstacle a{8.0,8.3,-.15,.15,0.,0.};
  auto left=[&](const TrackGeometry& tr,int mode,double v) {
   b::Options o;o.half_width=.155;o.clearance=1;o.cl_thr=.2;o.cl_w=300;o.cl_each=1;o.exit_reach=mode;o.rear=.105;
-  o.force_side=1;o.force_s0=0;o.force_s1=20;
+  o.force_side=1;
   b::GroupPlanner g(tr.data(),o);auto p=g.plan(4.,0.,v,{a});EXPECT_TRUE(p);
   double m=0;if(p){EXPECT_EQ(p->sides[0],1);for(double d:p->knots_d)m=std::max(m,d);}return m;
  };
@@ -1123,7 +1123,7 @@ TEST(Control, ExitReachThreeSteersOnlyTowardARoomySide) {
  const Obstacle a{8.0,8.3,-.15,.15,0.,0.};
  auto plan=[&](const TrackGeometry& tr,int mode,int force) {
   b::Options o;o.half_width=.155;o.clearance=1;o.cl_thr=.2;o.cl_w=300;o.cl_each=1;o.exit_reach=mode;o.rear=.105;
-  if(force){o.force_side=force;o.force_s0=0;o.force_s1=20;}
+  if(force){o.force_side=force;}
   b::GroupPlanner g(tr.data(),o);return g.plan(4.,0.,6.,{a});
  };
  auto top=[](const auto& p){double m=0;if(p)for(double d:p->knots_d)m=std::max(m,d);return m;};
@@ -1179,7 +1179,7 @@ TEST(Control, SliverSideDropsASideTheGrownBoxWouldClose) {
  TrackGeometry tr(x,y,Array(x.size(),6.),l,r);
  auto side=[&](double w,double cs,double cd,const Obstacle& a) {
   b::Options o;o.half_width=.155;o.clearance=1;o.cl_thr=.2;o.cl_w=300;o.cl_each=1;o.c_min=.05;o.sliver_w=w;
-  o.force_side=1;o.force_s0=0;o.force_s1=20;   // the left forced: the right only when the left has no target
+  o.force_side=1;   // the left forced: the right only when the left has no target
   b::GroupPlanner g(tr.data(),o);auto p=g.plan(cs,cd,4.,{a});return p && !p->sides.empty()?p->sides[0]:0;
  };
  const Obstacle sliver{8.0,8.02,-.03,-.02,0.,0.},full{8.0,8.25,-.25,0.,0.,0.};
@@ -1212,7 +1212,7 @@ TEST(Control, SliverGeoDropsAClosedSideTheSteeringCanLeave) {
  TrackGeometry tr(x,y,Array(x.size(),6.),l,r);
  auto side=[&](int geo,double cs) {
   b::Options o;o.half_width=.155;o.clearance=1;o.cl_thr=.2;o.cl_w=300;o.cl_each=1;o.c_min=.05;o.sliver_w=.25;o.sliver_geo=geo;
-  o.force_side=1;o.force_s0=0;o.force_s1=20;
+  o.force_side=1;
   b::GroupPlanner g(tr.data(),o);auto p=g.plan(cs,.1,4.,{Obstacle{8.0,8.02,-.03,-.02,0.,0.}});return p && !p->sides.empty()?p->sides[0]:0;
  };
  EXPECT_EQ(side(0,5.5),1);    // off: the right out of reach at the present speed, the left kept
