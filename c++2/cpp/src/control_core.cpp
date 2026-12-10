@@ -56,6 +56,7 @@ ControlCore::ControlCore(MPPIParams p,NodeConfig c):p_(p),c_(c),steering_(p.stee
   throw std::invalid_argument("arc_escape_mem must be >= 0 and arc_escape_lost 0 or 1");
  if(!(c.arc_escape_link>=0))throw std::invalid_argument("arc_escape_link must be >= 0");
  if(!(c.obs_keep>=0))throw std::invalid_argument("obs_keep must be >= 0");
+ if(!(c.grp_forget>=0))throw std::invalid_argument("grp_forget must be >= 0");
  if(!(c.brake_mu>=0) || !(c.brake_k>0))throw std::invalid_argument("brake_mu must be >= 0 and brake_k > 0");
  if(c.arc_escape_guard_cmd!=0 && c.arc_escape_guard_cmd!=1)throw std::invalid_argument("arc_escape_guard_cmd must be 0 or 1");
  if(c.grp_cl_each!=0 && c.grp_cl_each!=1)throw std::invalid_argument("grp_cl_each must be 0 or 1");
@@ -227,6 +228,9 @@ std::optional<Drive> ControlCore::control(double now) {
    if(bw>=.6*hit->maxw && bl>=.6*hit->maxl){hit->box=b;out.push_back(b);}else out.push_back(hit->box);
   }
   obstacles_=std::move(out);
+ }
+ if(c_.grp_forget>0 && group_) {   // grp_forget: no obstacle in view for grp_forget s: see GroupPlanner::forget_plan
+  if(!obstacles_.empty())obs_seen_=now;else if(obs_seen_ && now-*obs_seen_>=c_.grp_forget-1e-9)group_->forget_plan();
  }
  if(last_step_)since_shift_+=now-*last_step_;
  last_step_=now;bool shift=since_shift_>=p_.dt;

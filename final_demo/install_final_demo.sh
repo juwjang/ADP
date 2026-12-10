@@ -117,7 +117,7 @@ source "$WS/install/setup.bash"
 ok=1
 [ -x "$WS/install/adp_mppi_racer/lib/adp_mppi_racer/mppi_racer_cpp" ] || { say "점검 실패: mppi_racer_cpp 없음"; ok=0; }
 [ -f "$MAPS/berlin/berlin.yaml" ] || { say "점검 실패: berlin 맵 없음"; ok=0; }
-[ -f "$PKG/config/st79_params.yaml" ] || { say "점검 실패: 설정 파일 없음"; ok=0; }
+[ -f "$PKG/config/st82_params.yaml" ] || { say "점검 실패: 설정 파일 없음"; ok=0; }
 [ -f "$PKG/raceline/global_waypoints.json" ] || { say "점검 실패: 레이스라인 없음"; ok=0; }
 [ $ok = 1 ] || exit 1
 say "완료. 실행: bash $HOME_DIR/run_final_demo.sh <장애물 수> [seed]"

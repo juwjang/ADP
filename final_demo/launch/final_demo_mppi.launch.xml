@@ -4,9 +4,9 @@
         Replaces head_to_head_launch.xml: no state machine, spline planner or controller manager;
         mppi_racer publishes /drive itself.
         Order: adp_base_system_launch.xml, then race_manager, then this file (run_final_demo.sh does it).
-        Same node, arguments and parameters as the 12/9 sim checks of the st79 configuration.
+        Same node, arguments and parameters as the 12/10 sim checks of the st82 configuration.
     -->
-    <arg name="params" default="/home/misys/ADP/final_demo/config/st79_params.yaml" />
+    <arg name="params" default="/home/misys/ADP/final_demo/config/st82_params.yaml" />
     <arg name="log_path" default="" />
     <arg name="profile_path" default="" />
 

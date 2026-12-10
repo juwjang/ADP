@@ -1,8 +1,8 @@
-# Final demo parameters = st79 (adopted 2026-12-10). Values copied unchanged from
-# c++2/ros/adp_mppi_racer/config/phase2_st79.yaml (106 keys). Only the header differs: "/**" so the values reach the
-# node whatever its name in the launch file (it is mppi_racer there; phase2_st79.yaml says mppi_racer_cpp).
-# st79 reads the car IMU (/vesc/sensors/imu/raw, node parameter imu_topic); without it the node behaves as st70.
-/**:
+# Full parameter set of the st82 configuration (2026-12-10 sim checks: 28 runs x 10 laps, 27 with no collision inside the 10 laps;
+# paired with st79 at -0.003 s/lap, and the one-obstacle scene where st79 stayed at 1.5 m/s for 11.5 s after the obstacle left is fixed).
+# st82 = st79 + grp_forget 0.5: when no obstacle has been in view for 0.5 s, the control core drops the last group plan
+# (plan, tight gap, roomy flag, allowed speed, switch hold) so it no longer limits the speed; the side memory stays.
+mppi_racer_cpp:
   ros__parameters:
     bounds_margin: 0.08
     steer_lpf_alpha: 0.5
@@ -110,3 +110,4 @@
     wall_lag_hit: 1
     st_imu: 1
     st_imu_acc_steps: 1
+    grp_forget: 0.5

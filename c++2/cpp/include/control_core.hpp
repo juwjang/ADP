@@ -56,7 +56,7 @@ struct NodeConfig {
  bool raw_obstacles=false,cond_decel=false,shield_stuck_escape=false,diagnostics=false;
  int grp_merge=0,grp_ramp_k=0;
  int grp_real=0; double grp_hw_real=.1016, grp_err_shift=.62, grp_err_speed=0, grp_err_cap=0;
- int grp_diag=0, grp_alt_diag=0, grp_cl_release=0; double grp_os=0.0; double grp_pair_w=0.0, grp_lock_override=std::numeric_limits<double>::infinity(); double grp_new_margin=0, grp_new_front=0, grp_new_move=0, grp_switch_prog=0, grp_lock_break=0; int grp_commit=0, grp_merge_cap=0, grp_kappa_soft=0; double grp_tight_thr=0; double grp_roomy_margin=0; int grp_commit_fit=0; int grp_switch_hold=0; int grp_tight_body=0; int grp_cl_each=0; int grp_keep_line=0; int grp_tight_all=0; double grp_sliver_w=0; int grp_settle=0; int grp_lock_roomier=0;int grp_switch_reach=0; int grp_keep_release=0; int grp_exit_reach=0; int grp_no_zigzag=0; int grp_reach_geo=0;double grp_geo_grade=0.0;int grp_between_fit=0;int grp_merge_stage=0;int grp_sliver_geo=0;double grp_reach_grade=0.0; int grp_between=0; int grp_exit_hold=0;
+ int grp_diag=0, grp_alt_diag=0, grp_cl_release=0; double grp_os=0.0; double grp_pair_w=0.0, grp_lock_override=std::numeric_limits<double>::infinity(); double grp_new_margin=0, grp_new_front=0, grp_new_move=0, grp_switch_prog=0, grp_lock_break=0; int grp_commit=0, grp_merge_cap=0, grp_kappa_soft=0; double grp_tight_thr=0; double grp_roomy_margin=0; int grp_commit_fit=0; int grp_switch_hold=0; int grp_tight_body=0; int grp_cl_each=0; int grp_keep_line=0; int grp_tight_all=0; double grp_sliver_w=0; int grp_settle=0; double grp_forget=0; int grp_lock_roomier=0;int grp_switch_reach=0; int grp_keep_release=0; int grp_exit_reach=0; int grp_no_zigzag=0; int grp_reach_geo=0;double grp_geo_grade=0.0;int grp_between_fit=0;int grp_merge_stage=0;int grp_sliver_geo=0;double grp_reach_grade=0.0; int grp_between=0; int grp_exit_hold=0;
  // fast_prof 1: run the MPPI speed reference on a curvature rule profile instead of the waypoint speeds:
  // min(fast_v_top, sqrt(fast_a_lat/|kappa|)) per resampled point, then fast_a_acc forward / fast_a_dec backward around the loop.
  // fast_revert 1: while obstacles are tracked, and fast_revert_hold s after the last one, use the waypoint speeds again
@@ -105,7 +105,7 @@ class ControlCore {
  SteeringObserver steering_;
  Array x_,y_,left_,right_,vx_;
  std::vector<Obstacle> published_,obstacles_;
- std::optional<State> pose_;std::optional<double> velocity_,pose_time_,last_step_,first_,moved_,until_,wait_from_,esc_from_,esc_goal_,esc_start_,esc_k1_;ArcEscapeMemory esc_mem_;struct ObsKeep{Obstacle box;double maxw,maxl,t;};std::vector<ObsKeep> obs_keep_;std::vector<std::pair<double,double>> yaw_hist_;
+ std::optional<State> pose_;std::optional<double> velocity_,pose_time_,last_step_,first_,moved_,until_,wait_from_,esc_from_,esc_goal_,esc_start_,esc_k1_,obs_seen_;ArcEscapeMemory esc_mem_;struct ObsKeep{Obstacle box;double maxw,maxl,t;};std::vector<ObsKeep> obs_keep_;std::vector<std::pair<double,double>> yaw_hist_;
  bool started_=false;int perception_frames_=0;
  std::vector<bool> fast_short_;   // fast_sight_min: resampled points whose sight is short (empty when off)
  bool settle_hold_=false;   // grp_settle: the shield slowed the car for a tight gap and the car has not settled into it yet

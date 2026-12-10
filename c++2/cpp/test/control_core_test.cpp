@@ -525,6 +525,17 @@ TEST(Control, PlanGivesTheSpeedItsShiftsCanBeDrivenAt) {
  b::GroupPlanner h(tr.data(),o);ASSERT_TRUE(h.plan(1.,0.,3.,one));
  EXPECT_GT(h.speed_allow(),6.);                              // a gentle shift over 4.7 m: no practical limit
 }
+TEST(Control, ForgetPlanDropsTheLastPlanOnly) {
+ TrackGeometry tr({0,4,4,0},{0,0,4,4},Array(4,3.),Array(4,1.5),Array(4,1.5));
+ b::Options o;o.half_width=.155;o.range=12.;
+ const std::vector<Obstacle> zig{{4.0,4.3,-1.4,.1,0.,0.},{6.0,6.3,-.1,1.4,0.,0.}};
+ b::GroupPlanner g(tr.data(),o);
+ auto near=g.plan(3.,.5,3.,zig);ASSERT_TRUE(near);ASSERT_TRUE(std::isfinite(g.speed_allow()));
+ g.forget_plan();
+ EXPECT_FALSE(g.last_plan().has_value());EXPECT_TRUE(std::isinf(g.speed_allow()));
+ EXPECT_FALSE(g.tight_next().has_value());EXPECT_FALSE(g.roomy());
+ auto again=g.plan(3.,.5,3.,zig);ASSERT_TRUE(again);EXPECT_EQ(again->sides,near->sides);   // the sides are remembered
+}
 struct CruisePlanner:PlannerRuntime {
  void bind_group_planner(mppi_racer::GroupPlanner&,GroupEvaluator)override{}
  std::optional<int> current_idx()const override{return 0;}
