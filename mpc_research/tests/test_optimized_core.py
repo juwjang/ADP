@@ -1,11 +1,11 @@
 import importlib.util,unittest
 from pathlib import Path
 import numpy as np
-R=Path(__file__).resolve().parent
+R=Path(__file__).resolve().parents[1] / 'controller'
 
 def load(path):
  spec=importlib.util.spec_from_file_location('core',path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m.BicycleMPC
-Original=load(R/'original_mpc/mpc_controller/core.py');Improved=load(R/'optimized_mpc/core.py')
+Original=load(R/'mpc_controller/mpc_controller/core.py');Improved=load(R/'optimized_mpc/core.py')
 class CoreTests(unittest.TestCase):
  def reference(self,n,k=.12):
   t=np.arange(n+1)*.08*2.;return np.c_[np.sin(k*t)/k,(1-np.cos(k*t))/k,np.full(n+1,2.),k*t],np.full(n+1,k)
