@@ -1,0 +1,31 @@
+mpc_controller:
+  ros__parameters:
+    rate_hz: 40.0
+    horizon: 20
+    model_dt: 0.08
+    wheelbase: 0.3302
+    max_steer: 0.4189
+    max_steer_rate: 3.2
+    max_accel: 9.51
+    max_speed: 20.0
+    speed_scale: 1.15
+    q_xy: 20.0
+    q_speed: 4.0
+    q_yaw: 10.0
+    r_accel: 0.02
+    r_steer: 0.2
+    rd_steer: 4.0
+    max_lateral_accel: 3.0
+    enabled: true
+    reuse_solver: true
+    fast_matrix: true
+    speed_policy: servo_inverse_zoh
+    servo_min_speed: -5.0
+    braking_preview: false
+    servo_max_accel: 9.51
+    servo_max_speed: 20.0
+lapmin_state_prediction:
+  ros__parameters:
+    enabled: true
+    max_age_s: 0.35
+    gain: 1.0
