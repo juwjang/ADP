@@ -8,6 +8,9 @@
 
 모든 명령은 컨테이너 안 터미널에서 그대로 복사해 붙여 넣으면 된다. 환경 설정(`source`)은 스크립트가 알아서 한다.
 
+### 0. 컨테이너 열기
+수업에서 쓰던 `dkrun.sh`로 연다(`bash dkrun.sh misys:final_demo`). RViz 창이 뜨려면 이 스크립트처럼 호스트의 X11 소켓(`/tmp/.X11-unix`)과 `DISPLAY`가 컨테이너에 연결되어 있어야 한다. Windows(Docker Desktop)에서는 PowerShell이 아니라 WSL 터미널에서 실행해야 한다. PowerShell에서 만든 컨테이너는 X11 소켓이 비어 RViz가 `xcb` 오류로 꺼진다(주행은 `--no-rviz`로 가능).
+
 ### 1. 실행 (설치가 끝난 `misys:final_demo` 이미지)
 장애물 수를 첫 번째 값으로 준다(1, 3, 5). 두 번째 값은 장애물 배치 seed이고 빼면 매번 무작위다.
 ```bash
