@@ -1,0 +1,29 @@
+{
+  "diagnostic_only": true,
+  "real_driving_validated": false,
+  "selected_as_final_candidate": false,
+  "same_input_scenes": 2,
+  "repeats_per_scene_per_version": 5,
+  "all_recorded_and_replayed_all_blocked": true,
+  "all_candidate_arrays_bit_identical": true,
+  "current_ms": {
+    "n": 10,
+    "mean": 74.91626890000589,
+    "p95": 98.54668269995271,
+    "max": 105.3004420000434
+  },
+  "cache_ms": {
+    "n": 10,
+    "mean": 55.691228999921805,
+    "p95": 70.99393834992041,
+    "max": 76.7187289998219
+  },
+  "mean_time_reduction_pct": 25.66203600681797,
+  "core_functions_changed": [
+    "generate",
+    "plan"
+  ],
+  "collision_check_changed": false,
+  "margin_changed": false,
+  "reason_not_deployed": "Driving comparison prioritized; no new safe candidate in replay and no real driving/validation-seed qualification of this copy"
+}

@@ -1,0 +1,42 @@
+{
+  "started_at": "2026-12-10T22:24:03",
+  "map": "berlin",
+  "waypoints_file": "/tmp/mpc_ws/install/stack_master/../../stack_master/maps/berlin/global_waypoints.json",
+  "seed": 6102,
+  "laps_completed": 2,
+  "best_lap": 12.82,
+  "laps": [
+    {
+      "lap": 1,
+      "time": 13.269,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false
+    },
+    {
+      "lap": 2,
+      "time": 12.82,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false
+    }
+  ],
+  "total_time": 26.089,
+  "collisions": {
+    "obstacle": 0,
+    "wall": 1,
+    "total": 1
+  },
+  "collision_events": [
+    {
+      "t": 30.463,
+      "lap": 2,
+      "kind": "wall",
+      "x": 0.754,
+      "y": -9.506
+    }
+  ],
+  "teleports": []
+}

@@ -1,0 +1,17 @@
+--- a/mpc_research/lattice_planner/lattice_planner_berlin/lattice_planner_berlin/core.py
++++ b/mpc_research/lattice_planner/lattice_planner_berlin/lattice_planner_berlin/core.py
+@@ -209,2 +209,10 @@
+-        ss=np.linspace(0,h,math.ceil(h/c.step_m)+1);s=s0+ss
+-        p,u,v,t,n,ts,tss=self.ref.frame(s)
++        # All candidates in a plan share the same longitudinal reference frame.
++        # Cache only this invariant geometry; collision samples/checks are unchanged.
++        key=(float(s0),float(h),float(c.step_m))
++        cached=getattr(self,'_plan_frame_cache',None)
++        if cached is None or cached[0]!=key:
++            ss=np.linspace(0,h,math.ceil(h/c.step_m)+1);s=s0+ss
++            frame=self.ref.frame(s)
++            self._plan_frame_cache=(key,ss,s,frame)
++        else:_,ss,s,frame=cached
++        p,u,v,t,n,ts,tss=frame
+@@ -349,0 +358 @@
++        self._plan_frame_cache=None  # Bound cache lifetime to this plan.
