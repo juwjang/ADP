@@ -23,6 +23,7 @@ public:
  void update(double time,const std::vector<std::array<double,4>>& detections,
              std::optional<double> car_s=std::nullopt);
  std::vector<Obstacle> confirmed() const;
+ // RawConfirmer::candidates 함수는 주성호 담당
  const std::vector<RawCandidate>& candidates() const {return candidates_;}
 };
 std::vector<Obstacle> merge_obstacles(const std::vector<Obstacle>& published,

@@ -9,8 +9,11 @@
 namespace mppi_racer::b {
 namespace {
 constexpr double pi=3.14159265358979323846;
+// mod 함수는 주성호 담당
 double mod(double x,double n) {return x-n*std::floor(x/n);}
+// even 함수는 주성호 담당
 double even(double x) {double f=std::floor(x),r=x-f; return f+(r>.5 || (r==.5 && std::fmod(f,2)!=0));}
+// interp 함수는 주성호 담당
 double interp(const Array& s,const Array& d,double x) {
  auto it=std::upper_bound(s.begin(),s.end(),x);
  auto k=std::clamp<std::ptrdiff_t>(it-s.begin()-1,0,s.size()-2);
@@ -18,6 +21,7 @@ double interp(const Array& s,const Array& d,double x) {
  return d[k]+(d[k+1]-d[k])*.5*(1-std::cos(pi*f));
 }
 }
+// corridor_at 함수는 장주원 담당
 Corridor corridor_at(const Track& tr,double s,double d,const std::vector<Obstacle>& obstacles,
                      const std::vector<int>& sides,double hw,double front,double rear) {
  double left=INFINITY,right=INFINITY;
@@ -37,23 +41,29 @@ Corridor corridor_at(const Track& tr,double s,double d,const std::vector<Obstacl
  }
  return {std::max(wall_lo,obs_lo),std::min(wall_hi,obs_hi),wall_lo,wall_hi,obs_lo,obs_hi};
 }
+// dref 함수는 주성호 담당
 double dref(const Array& s,const Array& d,double x) {
  if(s.size()<2 || s.size()!=d.size()) throw std::invalid_argument("knot lengths");
  for(std::size_t i=0;i<s.size();++i)
   if(!std::isfinite(s[i]) || !std::isfinite(d[i]) || (i && s[i]<=s[i-1])) throw std::invalid_argument("invalid knots");
  return interp(s,d,x);
 }
+// GroupPlanner::GroupPlanner 함수는 주성호 담당
 GroupPlanner::GroupPlanner(const Track& t,Options p):tr_(t),p_(p) {
  if(!std::isfinite(p.err_cap) || p.err_cap<0)throw std::invalid_argument("invalid err_cap");
  if(t.n<=0 || !(t.length>0) || !(t.spacing>0) ||
  t.d_left.size()!=std::size_t(t.n) || t.d_right.size()!=std::size_t(t.n) || t.kappa.size()!=std::size_t(t.n))
  throw std::invalid_argument("track dimensions");
 }
+// GroupPlanner::diff 함수는 주성호 담당
 double GroupPlanner::diff(double a,double b) const {return mod(a-b+tr_.length*.5,tr_.length)-tr_.length*.5;}
+// GroupPlanner::index 함수는 주성호 담당
 std::size_t GroupPlanner::index(double s) const {return std::size_t(even(mod(s,tr_.length)/tr_.spacing))%tr_.n;}
+// GroupPlanner::limits 함수는 주성호 담당
 std::pair<double,double> GroupPlanner::limits(double s) const {
  auto i=index(s);return {-tr_.d_right[i]+p_.half_width+p_.clip_margin,tr_.d_left[i]-p_.half_width-p_.clip_margin};
 }
+// GroupPlanner::ramp 함수는 주성호 담당
 double GroupPlanner::ramp(double cs,double a,double da,double b,double db,double start) const {
  double over=0;
  for(std::size_t i=0;;++i) {
@@ -64,6 +74,7 @@ double GroupPlanner::ramp(double cs,double a,double da,double b,double db,double
  over=std::max({over,d-lim.second,lim.first-d});
  } return over;
 }
+// GroupPlanner::plan 함수는 장주원 담당
 std::optional<GroupPlan> GroupPlanner::plan(double cs,double cd,double v,const std::vector<Obstacle>& obs) {
  auto t0=std::chrono::steady_clock::now(); GroupPlanner copy=*this;
  diag_=GroupDiag{};ad_=AltDiag{};diag_first_remembered_=false;diag_fixed_cost_=NAN;
@@ -73,6 +84,7 @@ std::optional<GroupPlan> GroupPlanner::plan(double cs,double cd,double v,const s
   copy.ad_.dir=copy.diag_force_first_;copy.ad_.run=true;copy.ad_.cmem=diag_fixed_cost_;copy.plan_impl(cs,cd,v,obs);ad_=copy.ad_;
  } diag_force_first_=0;ad_.ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t0).count();return last_;
 }
+// GroupPlanner::plan_impl 함수 본체는 주성호 담당(7fa67c6에서 plan에서 이름만 옮김)
 std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,const std::vector<Obstacle>& obs) {
  struct Row {double a,b;Obstacle o;int fixed=0;double at=0;bool in_force=true;std::optional<std::pair<double,double>> target[2];int idx=-1;};
  std::vector<Row> rows;
@@ -101,6 +113,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  double wl=INFINITY,wr=INFINITY;
  for(int j=0;j<5;++j){auto id=index(o.s_start+(o.s_end-o.s_start)*j/4.);wl=std::min(wl,tr_.d_left[id]);wr=std::min(wr,tr_.d_right[id]);}
  const double wl0=wl,wr0=wr;   // exit_hold: the walls beside the box
+ // grp_exit_reach 옵션은 장주원 담당
  if(p_.exit_reach) {   // the walls past the box, less the way back the car can make by then (see the option)
   const double hold=p_.rear+p_.exit_ms;   // out beside the box until the rear clears it plus the s margin
   double sp=std::max(v,1.);
@@ -118,14 +131,17 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  for(int k=0;k<2;++k) {double free=k==0?wl-o.d_hi-2*p_.half_width:o.d_lo+wr-2*p_.half_width;
  if(free<2*p_.c_min)continue;double c=std::min(p_.c_pref,free/2);
  r.target[k]=std::make_pair(k==0?o.d_hi+p_.half_width+c:o.d_lo-p_.half_width-c,c);
+ // grp_keep_line 옵션은 장주원 담당
  // keep_line: a lone obstacle far from the line is cleared on the line itself; do not aim past the line toward it
  if(p_.keep_line && count==1){const double lim=p_.keep_line==2?(k==0?std::min(0.,cd):std::max(0.,cd)):0.;
   r.target[k]->first=k==0?std::max(r.target[k]->first,lim):std::min(r.target[k]->first,lim);}}
+ // grp_sliver_w 옵션은 장주원 담당
  if(p_.sliver_w>0 && o.d_hi-o.d_lo<p_.sliver_w) {   // a sliver: each side measured with the box grown towards it
   const double grown[2]={wl-(o.d_lo+p_.sliver_w)-2*p_.half_width,(o.d_hi-p_.sliver_w)+wr-2*p_.half_width};
   for(int k=0;k<2;++k)if(r.target[k] && r.target[1-k] && grown[k]<2*p_.c_min && grown[1-k]>=2*p_.c_min) {
    const double sp=std::max(v,1.),need=std::sqrt(pi*pi*std::abs(r.target[1-k]->first-cd)*sp*sp/p_.shift_ay);
    bool geo=false;   // sliver_geo: the other side within the steering limit (as geo_ok below)
+   // grp_sliver_geo 옵션은 장주원 담당
    if(p_.sliver_geo) {
     const double L=std::max(r.a-.3,.2);double km=0;
     for(double x=0;x<=L+1e-9;x+=.1)km=std::max(km,std::abs(tr_.kappa[index(cs+x)]));
@@ -138,6 +154,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
    if(need<=std::max(r.a,0.) || geo)r.target[k].reset();
   }
  }
+ // grp_commit 옵션은 장주원 담당
  if(p_.commit && r.fixed) {
  // The locked side lost its target this cycle (the box grew). If the other side cannot be reached in the
  // distance left, keep the locked side and aim at the middle of the remaining gap instead of flipping.
@@ -147,6 +164,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  const double speed=std::max(v,1.),need=std::sqrt(pi*pi*std::abs(other-cd)*speed*speed/p_.shift_ay);   // at half the shift acceleration
  if(need>std::max(r.a,0.)) {
  double c=.5*(k0==0?wl-o.d_hi-2*p_.half_width:o.d_lo+wr-2*p_.half_width);
+ // grp_exit_hold / grp_commit_fit 옵션은 장주원 담당
  // exit_hold: the locked side lost its target to the walls past the box (exit_reach): aim at the walls beside the box
  if(p_.exit_hold && (k0==0?wl<wl0:wr<wr0))c=std::min(p_.c_pref,.5*(k0==0?wl0-o.d_hi-2*p_.half_width:o.d_lo+wr0-2*p_.half_width));
  // commit_fit: only while the car still fits through the remaining gap (c<0: narrower than the car)
@@ -157,6 +175,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  }
  bool newcomer=false;if(fixed)for(const auto& r:rows)newcomer|=r.fixed==0;
  bool progressed=false;   // the car is already a good part of the way to the nearest locked target
+ // grp_switch_prog 옵션은 장주원 담당
  if(p_.switch_prog>0 && rows[0].fixed){const int k0=rows[0].fixed>0?0:1;
  if(rows[0].target[k0]){const double span=rows[0].target[k0]->first-rows[0].at;if(std::abs(span)>.1)progressed=(cd-rows[0].at)/span>=p_.switch_prog;}}
  if(newcomer && p_.new_move>0)for(const auto& r:rows)if(r.fixed && std::abs(cd-r.at)>p_.new_move)newcomer=false;   // already moving to one side: do not flip
@@ -187,6 +206,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
   if(!p_.between || j+1>=count || j+1>=c.size() || c[j]==c[j+1])return false;
   const auto& up=c[j]>0?rows[j].o:rows[j+1].o;const auto& dn=c[j]>0?rows[j+1].o:rows[j].o;   // up: passed above (+1), dn: passed below (-1)
   return up.d_hi<dn.d_lo && rows[j+1].a-rows[j].b<p_.front+p_.rear;};
+ // grp_reach_geo 옵션은 장주원 담당
  auto geo_ok=[&](double target,double a) {   // reach_geo: the ramp to target, ending 0.3 m before the box, within the steering limit
   const double L=std::max(a-.3,.2);double km=0;
   for(double x=0;x<=L+1e-9;x+=.1)km=std::max(km,std::abs(tr_.kappa[index(cs+x)]));
@@ -205,9 +225,11 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  double speed=std::max(v,1.),obs_short=0;   // obs_short: summed per-obstacle clearance shortfall (cl_each)
  double first_dd=NAN,first_L=NAN,first_ks=NAN;int first_reach=-1;
  Array run_targets;std::vector<std::size_t> run_lengths;std::vector<bool> mid(count,false);
+ // grp_merge_stage 옵션은 장주원 담당
  std::vector<std::size_t> stage_to(count);for(std::size_t j=0;j<count;++j)stage_to[j]=j;   // merge_stage: the box that sets the run target
  std::vector<double> staged_d(count,std::numeric_limits<double>::quiet_NaN());   // merge_stage: the least d past the box along the staged ramp
  std::vector<std::tuple<double,double,double>> achieved_shifts;double last_shift=0;
+ // grp_merge 옵션은 장주원 담당
  if(p_.merge) {
  run_targets.resize(count);run_lengths.resize(count);
  for(std::size_t begin=0;begin<count;) {
@@ -218,11 +240,13 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  target=combo[begin]>0?std::max(target,t):std::min(target,t);
  }
  for(std::size_t j=begin;j<end;++j){run_targets[j]=target;run_lengths[j]=end-begin;
+ // grp_merge_cap 옵션은 장주원 담당
  if(p_.merge_cap){const auto& own=*rows[j].target[combo[j]==1?0:1];   // narrow gap: its own target is the middle, do not go past it
  if(own.second<p_.c_pref-1e-9)run_targets[j]=own.first;}}
  if(p_.merge_stage){std::size_t bind=begin;for(std::size_t j=begin;j<end;++j)if(rows[j].target[combo[j]==1?0:1]->first==target){bind=j;break;}stage_to[begin]=bind;}
  begin=end;
  }
+ // grp_between / grp_between_fit 옵션은 장주원 담당
  if(p_.between)for(std::size_t j=0;j+1<count;++j)if(corridor(j,combo)) {
   const auto& up=combo[j]>0?rows[j].o:rows[j+1].o;const auto& dn=combo[j]>0?rows[j+1].o:rows[j].o;
   const double m=.5*(up.d_hi+dn.d_lo);   // the middle of the gap: equal clearance to both boxes
@@ -249,6 +273,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  if(!p_.merge){if(p_.diag && c<minc)minc_s=.5*(r.o.s_start+r.o.s_end);minc=std::min(minc,c);}
  double ka=std::max(r.a-.3,ps+.2),kb=r.b+.3,dd=dt-pd,start=ps,viol=0;
  std::size_t stage_b=i;const double ka0=ka,kb0=kb;
+ // grp_merge_stage 옵션은 장주원 담당
  if(p_.merge && p_.merge_stage && p_.clip!=1 && p_.clip!=2 && stage_to[i]>i && !mid[i]) {
   bool same=true;for(std::size_t j=i+1;j<=stage_to[i];++j)same=same && !mid[j] && run_targets[j]==run_targets[i];
   if(same){stage_b=stage_to[i];ka=std::max(rows[stage_b].a-.3,ps+.2);kb=std::max(kb,ka+.2);}
@@ -267,6 +292,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  };
  auto stage_undo=[&]{for(std::size_t j=i;j<stage_b;++j)staged_d[j]=std::numeric_limits<double>::quiet_NaN();ka=ka0;kb=kb0;stage_b=i;};
  if(p_.clip==3 || p_.clip==4) {
+ // grp_clip 3·4 옵션은 장주원 담당
  // clip=3: only move the ramp start past a wall that the ramp from the car would cut (earliest wall-free start).
  // Targets, costs and candidate rejection stay as with clip=0; the sharper ramp is priced by the existing curvature penalty.
  // clip=4: as 3, but only the wall the ramp moves toward counts. A wall the car is already close to and moves away from
@@ -317,6 +343,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
   if(over>1e-9){if(p_.diag)++diag_.search[si][combo[0]==1?0:1].curvature;return;}
  }
  double pen=std::max(speed*speed*ks/p_.shift_ay-1,0.)+std::max(ks/p_.kappa_max-1,0.)+std::max((ke+ks)/p_.kappa_hard-1,0.);
+ // grp_ramp_k 옵션은 장주원 담당
  if(p_.ramp_k) {
  double ke_ramp=0;
  auto sample=[&](double x) {
@@ -391,6 +418,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  // A tight wall is accepted (down to tight_thr) only for a same-side run the car does not have to cross into.
  bool same=true;for(std::size_t i=1;i<count;++i)same&=combo[i]==combo[0];
  const double c0=.5*(rows[0].o.d_lo+rows[0].o.d_hi);
+ // grp_tight_body / grp_tight_all 옵션은 장주원 담당
  // tight_body: "already on that side" means the car body is clear of the first obstacle on that side, not only its centre
  const bool tb_clear=combo[0]>0?cd-p_.half_width>=rows[0].o.d_hi:cd+p_.half_width<=rows[0].o.d_lo;
  // tight_all: the car body is on that side of every obstacle of the run, not only of the first
@@ -412,6 +440,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  if(ad_.run){search(false);return {};}
  auto best=search(true);if(best)diag_fixed_cost_=best->cost;
  if(!best && p_.commit>1 && fixed && (near || p_.commit>=3)) {
+ // grp_switch_reach / grp_reach_geo 옵션은 장주원 담당
  // The locked combination only fails the curvature limit. If the free choice would change a side that
  // can no longer be reached, rebuild the locked combination without that limit and keep it.
  relax=true;auto held=search(true);relax=false;
@@ -424,6 +453,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  }
  }
  if(!best || (p_.switching && fixed && (!near || std::isfinite(p_.lock_override)))){auto free=search(false);double margin=near?p_.lock_override:p_.switch_margin;bool tighter=false;
+ // grp_roomy_margin / grp_switch_prog 옵션은 장주원 담당
  if(p_.roomy_margin>0 && best && !near){   // every locked obstacle keeps its preferred clearance: switch only for a clear gain
  bool roomy=true;for(std::size_t i=0;i<count;++i)if(rows[i].fixed){const auto& t=rows[i].target[rows[i].fixed>0?0:1];if(!t || t->second<p_.c_pref-1e-6)roomy=false;}
  if(roomy)margin=std::max(margin,p_.roomy_margin);}
@@ -432,6 +462,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  tighter=rows[0].target[kn] && rows[0].target[1-kn] && rows[0].target[kn]->second<rows[0].target[1-kn]->second;}
  bool win=best && free && !tighter && free->cost+margin<best->cost;
  const bool win_cost=win;
+ // grp_reach_grade 옵션은 장주원 담당
  auto reach_ratio=[&](const GroupPlan& g) {   // reach_grade: the worst shift, needed length over the length it has
   const double sp=std::max(v,1.);double rr=0;
   for(std::size_t i=0;i+2<g.knots_s.size();++i) {
@@ -448,6 +479,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
   }
  }
  if(p_.reach_grade>0 && p_.switch_reach && win_cost && !win && reach_ratio(*free)<reach_ratio(*best)*(1-p_.reach_grade))win=true;
+ // grp_switch_hold 옵션은 장주원 담당
  if(p_.switch_hold>1){   // a far switch must win this many cycles in a row, unless it only moves to more room (a blocked held side does not wait)
  bool roomier=false,tighter_any=false;   // roomier: no changed obstacle loses clearance and at least one gains
  if(win)for(std::size_t i=0;i<count;++i)if(free->sides[i]!=best->sides[i]){const auto& f=rows[i].target[free->sides[i]>0?0:1];const auto& h=rows[i].target[best->sides[i]>0?0:1];
@@ -460,10 +492,12 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
  }
  if(!best || win)best=free;}
  else if(p_.new_margin>0 && fixed && near && newcomer){
+ // grp_new_margin / grp_new_front / grp_new_move 옵션은 장주원 담당
  // A newcomer joined a locked group: compare the locked and the free combination on the same basis (wall ahead included).
  look=p_.new_front;
  auto held=look>0?search(true):best;auto free=search(false);look=0;
  if(free && (!held || free->cost+p_.new_margin<held->cost))best=free;}
+ // grp_lock_break 옵션은 장주원 담당
  // lock_break: the lock stops dithering between comparable combinations; a held one that turned into a zigzag
  // (soft curvature only penalises it) is dropped even inside the lock distance for a cheaper free choice without one
  auto zigzag=[&](const GroupPlan& g) {   // a side change between neighbouring boxes sharper than the car can steer at any speed
@@ -474,6 +508,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
    if(t0 && t1 && pi*pi*std::abs(t1->first-t0->first)/(2*gap*gap)>p_.kappa_hard)return true;}
   return false;};
  if(p_.lock_break>0 && best && fixed && near && zigzag(*best)){auto free=search(false);if(free && !zigzag(*free) && free->cost+p_.lock_break<best->cost)best=free;}
+ // grp_lock_roomier 옵션은 장주원 담당
  // lock_roomier: the lock keeps the first choice, often made on the first look at an obstacle. A cheaper free choice still
  // replaces it inside the lock distance when it only moves towards room (no changed obstacle loses clearance, one gains),
  // every new side can be reached in the distance left and it is no zigzag. One-way, so the two cannot alternate.
@@ -489,6 +524,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
    if(ok && roomier)best=free;
   }
  }
+ // grp_no_zigzag 옵션은 장주원 담당
  // no_zigzag: a zigzag cannot be driven at any speed; the cheapest combination without one replaces it, held or not,
  // when every changed side can be reached in the distance left (the shift-acceleration limit of lock_roomier)
  if(p_.no_zigzag && best && zig_combo(best->sides)) {
@@ -502,6 +538,7 @@ std::optional<GroupPlan> GroupPlanner::plan_impl(double cs,double cd,double v,co
    if(ok)best=alt;
   }
  }
+ // grp_reach_geo / grp_geo_grade 옵션은 장주원 담당
  // reach_geo 3: a held first ramp beyond the steering limit gives way to a free choice within it (none: it stays)
  auto first_over=[&](const GroupPlan& g) {   // the curvature the first ramp toward rows[0] needs past the limit (fx90 test)
   std::size_t j=1;while(j<g.knots_s.size() && std::abs(g.knots_d[j]-g.knots_d[0])<1e-9)++j;

@@ -2,7 +2,9 @@
 #include "frenet.hpp"
 #include <algorithm>
 namespace mppi_racer::b {
+// RawConfirmer::RawConfirmer 함수는 주성호 담당
 RawConfirmer::RawConfirmer(const Track& t,RawConfig c):track_(t),config_(c) {}
+// RawConfirmer::valid 함수는 주성호 담당
 bool RawConfirmer::valid(const std::array<double,4>& d) const {
  double size=std::max(d[1]-d[0],d[3]-d[2]);
  if(!(config_.min_size<=size && size<=config_.max_size))return false;
@@ -11,6 +13,7 @@ bool RawConfirmer::valid(const std::array<double,4>& d) const {
  return -(track_.d_right[i]-config_.bounds_margin)<=dc &&
  dc<=track_.d_left[i]-config_.bounds_margin;
 }
+// RawConfirmer::update 함수는 주성호 담당
 void RawConfirmer::update(double t,const std::vector<std::array<double,4>>& dets,
                          std::optional<double> car_s) {
  std::vector<bool> seen(candidates_.size(),false);
@@ -41,11 +44,13 @@ void RawConfirmer::update(double t,const std::vector<std::array<double,4>>& dets
          t-c.last>2*config_.max_gap_s;
  }),candidates_.end());
 }
+// RawConfirmer::confirmed 함수는 주성호 담당
 std::vector<Obstacle> RawConfirmer::confirmed() const {
  std::vector<Obstacle> out;
  for(const auto& c:candidates_)if(c.done)out.push_back({c.obs[0],c.obs[1],c.obs[2],c.obs[3],0,0});
  return out;
 }
+// merge_obstacles 함수는 주성호 담당
 std::vector<Obstacle> merge_obstacles(const std::vector<Obstacle>& pub,
  const std::vector<Obstacle>& raw,const Track& tr,double ts,double td) {
  auto out=pub;

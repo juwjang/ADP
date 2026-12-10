@@ -4,6 +4,7 @@
 #include <limits>
 #include <stdexcept>
 namespace mppi_racer::b {
+// evaluate 함수는 주성호 담당
 inline costs::Field evaluate(const GroupPlan& p,const costs::Field& input) {
  std::size_t n=1;
  bool zero=false;for(auto x:input.shape)zero|=x==0;

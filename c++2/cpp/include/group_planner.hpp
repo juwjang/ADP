@@ -160,6 +160,7 @@ public:
  const std::optional<GroupPlan>& last_plan() const {return last_;}
  // grp_forget: no obstacle in view, so the last plan no longer describes anything: drop it (and what was derived
  // from it); the side memory and the keep_release plan stay
+ // GroupPlanner::forget_plan 함수는 장주원 담당
  void forget_plan() {last_.reset();tight_.reset();roomy_=false;allow_=std::numeric_limits<double>::infinity();hold_n_=0;hold_sides_.clear();}
  // true while the last plan passes every obstacle with the preferred clearance (no squeezed pass)
  bool roomy() const {return last_.has_value() && roomy_;}

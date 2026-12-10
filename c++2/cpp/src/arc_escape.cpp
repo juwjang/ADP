@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+// arc_escape 구현과 내부 도우미 함수는 장주원 담당
 namespace mppi_racer::b {
 namespace {
 struct Box { double s0,s1,d0,d1; };   // relative to the start s

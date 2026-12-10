@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <limits>
 namespace mppi_racer::b {
+// cond_decel_cap 함수는 주성호 담당
 double cond_decel_cap(const Track& tr,double s,double d,
  const std::vector<Obstacle>& obs,double hw,double hl,double a,double margin,double vmin,double window) {
  double cap=std::numeric_limits<double>::infinity();
