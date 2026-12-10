@@ -1,3 +1,4 @@
+<!-- final_demo_mppi.launch.xml 실행 구성은 주성호 담당 -->
 <launch>
     <!--
         ADP final demo: MPPI planner+controller (one node) and the stack perception.
