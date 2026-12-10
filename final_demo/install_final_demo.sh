@@ -12,8 +12,8 @@
 #   6) 실행 스크립트 /home/misys/run_final_demo.sh 설치와 점검
 set -eo pipefail
 
-# 설치할 코드의 커밋(전체 해시 하나로 고정). 최종 커밋 뒤에 채운다. 비어 있으면 ADP_REPO_BRANCH 최신을 받고 경고한다.
-ADP_COMMIT=${ADP_COMMIT:-}
+# 설치할 코드의 커밋(전체 해시 하나로 고정): final_demo 패키지 내용의 마지막 커밋. 비우면 ADP_REPO_BRANCH 최신을 받고 경고한다.
+ADP_COMMIT=${ADP_COMMIT:-197312e9da3585a6bf604008156d1cf55c882bb8}
 REPO_URL=${ADP_REPO_URL:-https://github.com/juwjang/ADP.git}
 REPO_BRANCH=${ADP_REPO_BRANCH:-장주원}
 
