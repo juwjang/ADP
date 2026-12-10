@@ -1,0 +1,126 @@
+--- a/particle_filter/particle_filter/particle_filter.py
++++ b/particle_filter/particle_filter/particle_filter.py
+@@ -85,6 +85,7 @@
+         self.declare_parameter('motion_dispersion_theta')
+         self.declare_parameter('scan_topic')
+         self.declare_parameter('odometry_topic')
++        self.declare_parameter('odom_catchup', 0)
+ 
+         # parameters
+         self.ANGLE_STEP           = self.get_parameter('angle_step').value
+@@ -121,6 +122,22 @@
+         self.lidar_initialized = False
+         self.odom_initialized = False
+         self.last_pose = None
++        self.last_odom_stamp = None
++        self.MAX_ODOM_GAP = 0.5   # s; normal EKF odometry period is 0.02 s
++        self.MAX_ODOM_STEP = 0.6  # m per message; 12 m/s at 50 Hz is 0.24 m
++        self.MAX_ODOM_YAW = 0.5   # rad per message
++        # odom_catchup 1: when the odometry stalled while scans kept arriving (the simulator kept running), the big
++        # delta that follows is real motion: apply it instead of dropping it. No scans in the gap = the simulator
++        # stalled too, and the delta is dropped as before.
++        self.ODOM_CATCHUP = int(self.get_parameter('odom_catchup').value or 0)
++        self.CATCHUP_SCANS = 10   # scans between two odometry messages that mean 'odometry stalled, simulator ran' (normal: about 2)
++        self.CATCHUP_MSGS = 3     # odometry messages after the stall in which the catch-up delta may arrive
++        self.scans_since_odom = 0
++        self.catchup_left = 0     # messages left in the catch-up window
++        self.catchup_gap = 0.0    # s, length of the stall that opened the window
++        self.catchup_step = 0.0   # m, catch-up delta waiting for its one widened motion update
++        self.catchup_applied = 0  # count, for logs and tests
++        self.last_odom_arrival = None   # wall time of the last odometry callback
+         self.laser_angles = None
+         self.downsampled_angles = None
+         self.range_method = None
+@@ -350,6 +367,7 @@
+         r[~np.isfinite(r)] = self.MAX_RANGE_METERS
+         self.downsampled_ranges = r
+         self.lidar_initialized = True
++        self.scans_since_odom += 1
+ 
+     def odomCB(self, msg):
+         '''
+@@ -365,7 +383,50 @@
+         pose = np.array([position[0], position[1], orientation])
+         self.current_speed = msg.twist.twist.linear.x
+ 
++        stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
++        n_scan = self.scans_since_odom
++        self.scans_since_odom = 0
++        arrival = time.time()
++        wall_gap = arrival - self.last_odom_arrival if self.last_odom_arrival is not None else 0.0
++        self.last_odom_arrival = arrival
+         if isinstance(self.last_pose, np.ndarray):
++            # A long gap between odometry messages (e.g. the whole host/VM froze) makes the EKF integrate its
++            # velocity over the whole gap, so the pose jumps by speed*gap although the car did not move.
++            # Feeding that jump to the motion model throws the particles far away: skip it.
++            dt = stamp - self.last_odom_stamp if self.last_odom_stamp is not None else 0.0
++            if dt > self.MAX_ODOM_GAP or dt < 0.0:
++                self.get_logger().warn('Odometry gap %.2fs: dropping the motion delta' % dt)
++                self.last_pose = pose
++                self.last_odom_stamp = stamp
++                return
++            # After such a gap the EKF emits an extrapolated pose first and the corrected pose one message later, so
++            # the next delta is a jump as well. Skip any single-message delta that the car cannot physically make.
++            step = np.linalg.norm(position - self.last_pose[0:2])
++            dyaw = abs((orientation - self.last_pose[2] + np.pi) % (2 * np.pi) - np.pi)
++            catchup = False
++            if self.ODOM_CATCHUP:
++                if n_scan >= self.CATCHUP_SCANS:
++                    self.catchup_left = self.CATCHUP_MSGS
++                    # the stall length: the message stamps may not show it (the EKF stamps its output with its own
++                    # filter time), so take the longer of the stamp gap and the arrival gap
++                    self.catchup_gap = max(dt, wall_gap)
++                # a delta the car could have driven in the stall, at the speed the odometry reports now
++                catchup = (self.catchup_left > 0 and dyaw <= 1.5 and
++                           step <= max(abs(self.current_speed), 1.0) * self.catchup_gap * 1.5 + 0.3)
++                if self.catchup_left > 0:
++                    self.catchup_left -= 1
++            if step > self.MAX_ODOM_STEP or dyaw > self.MAX_ODOM_YAW:
++                if catchup:
++                    self.get_logger().warn('Odometry catch-up %.2fm %.2frad after a %.2fs stall: applying (scans %d)' % (step, dyaw, self.catchup_gap, n_scan))
++                    self.catchup_step = step
++                    self.catchup_applied += 1
++                    self.catchup_left = 0
++                else:
++                    note = ' (scans %d, stamp gap %.2fs, arrival gap %.2fs, window gap %.2fs)' % (n_scan, dt, wall_gap, self.catchup_gap) if self.ODOM_CATCHUP else ''
++                    self.get_logger().warn('Odometry jump %.2fm %.2frad: dropping the motion delta' % (step, dyaw) + note)
++                    self.last_pose = pose
++                    self.last_odom_stamp = stamp
++                    return
+             # changes in x,y,theta in local coordinate system of the car
+             rot = Utils.rotation_matrix(-self.last_pose[2])
+             delta = np.array([position - self.last_pose[0:2]]).transpose()
+@@ -373,6 +434,7 @@
+             
+             self.odometry_data = np.array([local_delta[0,0], local_delta[0,1], orientation - self.last_pose[2]])
+             self.last_pose = pose
++            self.last_odom_stamp = stamp
+             self.last_stamp = msg.header.stamp
+             self.odom_initialized = True
+         else:
+@@ -518,6 +580,14 @@
+         proposal_dist[:,0] += np.random.normal(loc=0.0,scale=self.MOTION_DISPERSION_X,size=self.MAX_PARTICLES)
+         proposal_dist[:,1] += np.random.normal(loc=0.0,scale=self.MOTION_DISPERSION_Y,size=self.MAX_PARTICLES)
+         proposal_dist[:,2] += np.random.normal(loc=0.0,scale=self.MOTION_DISPERSION_THETA,size=self.MAX_PARTICLES)
++        if self.catchup_step > 0.0:
++            # A catch-up delta is the odometry's prediction over the whole stall: widen the cloud once (10 % of the
++            # distance, 0.15 rad) so the scan update that follows can pick the particles that fit.
++            spread = 0.10 * self.catchup_step
++            proposal_dist[:,0] += np.random.normal(loc=0.0,scale=spread,size=self.MAX_PARTICLES)
++            proposal_dist[:,1] += np.random.normal(loc=0.0,scale=spread,size=self.MAX_PARTICLES)
++            proposal_dist[:,2] += np.random.normal(loc=0.0,scale=0.15,size=self.MAX_PARTICLES)
++            self.catchup_step = 0.0
+ 
+     def sensor_model(self, proposal_dist, obs, weights):
+         '''
+--- a/particle_filter/config/localize.yaml
++++ b/particle_filter/config/localize.yaml
+@@ -29,6 +29,8 @@
+     motion_dispersion_theta: 0.10
+     # sensor model variant, variant 2 good for rmgpu, 3 doesn't work for rmgpu
+     rangelib_variant: 2
++    # odom_catchup 1: after an odometry-only stall (scans kept arriving), apply the big delta that follows instead of dropping it
++    odom_catchup: 1
+ 
+ map_server:
+   ros__parameters:

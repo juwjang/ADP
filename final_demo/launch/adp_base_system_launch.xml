@@ -1,0 +1,99 @@
+<!-- -*- mode: XML -*- -->
+<!-- ADP final demo: copy of stack_master/launch/base_system_launch.xml (misys:forza_full). Changes: global_republisher reads raceline_dir; in sim the Python frenet_odom_republisher_node is started (see the sim group). -->
+<launch>
+  <arg name="racecar_version" default="NUC2" description="'SIM' / 'NUCx'" />
+  <arg name="map_name" description="Map folder and file name in stack_master/maps" />
+  <arg name="sim" default="True" description="True/False if you want to run simulation" />
+  <arg name="pose_source" default="pf" description="sim only: drive on pf (particle filter) or gt (ground truth) pose" />
+  <arg name="loc_algorithm" default="slam" description="'slam' / 'synpf' to switch localisation algorithm" />
+  <arg name="raceline_dir" default="/home/misys/ADP/final_demo/raceline" description="ADP: folder holding the global_waypoints.json used as the MPPI reference line" />
+
+  <let name="sensors_config" value="$(find-pkg-share stack_master)/config/sensors.yaml" />
+  <let name="mux_config" value="$(find-pkg-share stack_master)/config/mux.yaml" />
+  <let name="joy_teleop_config"
+    value="$(find-pkg-share stack_master)/config/$(var racecar_version)/joy_teleop.yaml" />
+  <let name="vesc_config"
+    value="$(find-pkg-share stack_master)/config/$(var racecar_version)/vesc.yaml" />
+
+  <!-- Note: This is merely the share path (read-only) as the base_system
+    is not expected to modify maps in any way. -->
+
+  <!-- <let name="map_path" value="$(find-pkg-share stack_master)/maps/$(var map_name)" /> -->
+  <let name="maps_root" value="$(find-pkg-prefix stack_master)/../../stack_master/maps" />
+  <let name="map_path" value="$(var maps_root)/$(var map_name)" />
+
+
+  <!-- launch simulator -->
+  <group if="$(var sim)">
+    <include file="$(find-pkg-share f1tenth_gym_ros)/launch/gym_bridge_launch.py">
+      <arg name="map_yaml_path" value="$(var map_path)/$(var map_name).yaml" />
+      <!-- localize_launch.py already serves /map; two of them collide on the node name -->
+      <arg name="map_server" value="false" />
+    </include>
+    <!-- only needed in sim.
+         ADP: the contents of frenet_odom_republisher_launch.xml are written out here instead of included,
+         because misys:forza_full's copy starts the C++ frenet_odom_republisher_cpp; we drive (and tested) with the
+         Python frenet_odom_republisher_node, which takes pose_topic (pf) and pose_lead_s (patch 05). -->
+    <let name="pose_topic" value="$(eval '&quot;/car_state/pose_GT&quot; if &quot;$(var pose_source)&quot; == &quot;gt&quot; else &quot;/pf/viz/inferred_pose&quot;')" />
+    <!-- 1. EKF (state_estimation/ekf_launch.py, patch 02: speed input from speed_estimator, no GT) -->
+    <include file="$(find-pkg-share state_estimation)/launch/ekf_launch.py">
+      <arg name="use_sim_time" value="true" />
+    </include>
+    <!-- 2. particle filter (particle_filter/localize_launch.py) -->
+    <include file="$(find-pkg-share particle_filter)/launch/localize_launch.py">
+      <arg name="use_sim_time" value="true" />
+      <arg name="map_path" value="$(var map_path)" />
+      <arg name="map_name" value="$(var map_name)" />
+    </include>
+    <!-- 3. Frenet odom republisher, Python version -->
+    <node name="frenet_odom_republisher" pkg="frenet_odom_republisher" exec="frenet_odom_republisher_node" output="screen">
+      <param name="use_sim_time" value="true" />
+      <param name="pose_topic" value="$(var pose_topic)" />
+    </node>
+  </group>
+
+  <!-- launch real car system -->
+  <group unless="$(var sim)">
+    <!-- launch teleop -->
+    <include file="$(find-pkg-share f1tenth_stack)/launch/bringup_launch.py">
+      <arg name="joy_teleop_config" value="$(var joy_teleop_config)" />
+      <arg name="vesc_config" value="$(var vesc_config)" />
+      <arg name="sensors_config" value="$(var sensors_config)" />
+      <arg name="mux_config" value="$(var mux_config)" />
+    </include>
+
+    <!-- launch SE -->
+    <include file="$(find-pkg-share state_estimation)/launch/state_estimation_launch.xml">
+      <arg name="racecar_version" value="$(var racecar_version)" />
+      <arg name="mapping_bool" value="False" />
+      <arg name="map_path" value="$(var map_path)" />
+      <arg name="map_name" value="$(var map_name)" />
+      <arg name="frenet_bool" value="True" />
+    </include>
+  </group>
+
+  <!-- launch global parameter node -->
+  <node pkg="stack_master" name="global_parameters" exec="global_parameter_node">
+    <param name="racecar_version" value="$(var racecar_version)" />
+    <param name="sim" value="$(var sim)" />
+    <param name="map_path" value="$(var map_path)" />
+    <!-- Fails with l1 params for some reason
+    <param from="$(find-pkg-share stack_master)/config/$(var racecar_version)/l1_params.yaml" /> -->
+    <param name="use_sim_time" value="$(var sim)" />
+  </node>
+
+  <!-- launch global trajectory republisher -->
+  <node pkg="global_planner" name="global_republisher" exec="global_trajectory_publisher">
+    <!-- ADP: the raceline comes from raceline_dir (our global_waypoints.json); the map itself is unchanged -->
+    <param name="map_path" value="$(var raceline_dir)" />
+  </node>
+
+  <!-- launch speed scaler -->
+  <node pkg="speed_scaler" name="speed_scaler" exec="speed_scaler">
+    <param from="$(var map_path)/speed_scaling.yaml" />
+  </node>
+
+  <!-- launch lap analyser -->
+  <!-- <node pkg="lap_analyser" name="lap_analyser" exec="lap_analyser" output="screen" /> -->
+
+</launch>

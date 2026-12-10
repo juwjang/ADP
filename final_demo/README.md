@@ -1,0 +1,91 @@
+# ADP 17조 최종 데모 (MPPI 플래너·제어기)
+
+> 초안 12/9. `<!-- 채움 -->` 표시는 코드 동결(12/11 아침)과 최종 주행 뒤에 채운다.
+
+---
+
+## [레이스 스택 사용법]
+
+모든 명령은 컨테이너 안 터미널에서 그대로 복사해 붙여 넣으면 된다. 환경 설정(`source`)은 스크립트가 알아서 한다.
+
+### 1. 실행 (설치가 끝난 `misys:final_demo` 이미지)
+장애물 수를 첫 번째 값으로 준다(1, 3, 5). 두 번째 값은 장애물 배치 seed이고 빼면 매번 무작위다.
+```bash
+bash /home/misys/run_final_demo.sh 5
+```
+- 시뮬, PF 측위, 인식, MPPI 플래너·제어기, race manager가 순서대로 켜지고 RViz 창이 뜬다. 출발 위치 지정(RViz의 2D Pose Estimate와 같은 `/initialpose`)도 스크립트가 한다: 시뮬레이터가 차를 놓은 위치(`/bridge`의 `sx`, `sy`, `stheta`, 즉 `stack_master/config/SIM/sim.yaml`)를 읽어 PF를 그 위치로 맞추고, PF 출력이 그 위치에 모였는지만 확인한다(GT 미사용). 약 30초 뒤 차가 출발한다.
+- 끝내려면 그 터미널에서 `Ctrl+C`를 누른다. 띄운 노드가 모두 정리된다.
+- 결과: race manager 결과는 `/home/misys/final_demo_logs/<시각>_obs<N>/`에, 노드 로그도 같은 폴더에 남는다.
+- RViz 없이 돌리려면 끝에 `--no-rviz`를 붙인다.
+
+### 2. 설치 (`misys:forza_full`에서 처음부터 만들 때)
+```bash
+cd /home/misys/ADP/final_demo && bash install_final_demo.sh
+```
+- 저장소가 없으면 스크립트가 직접 받는다: `bash install_final_demo.sh`만 있어도 된다(인터넷 필요). 받는 코드는 스크립트 맨 위 `ADP_COMMIT`의 커밋 하나로 고정된다. 이미 받아 둔 폴더로 설치하려면 `bash install_final_demo.sh --local /경로/ADP`(인터넷 불필요).
+- 하는 일: race_stack 패치 6개 적용 → berlin 맵이 없으면 복사 → 바뀐 race_stack 패키지 빌드 → 시뮬레이터 numba 캐시 미리 만들기(f1tenth_gym 소스는 그대로, 첫 실행 출발 직후의 컴파일 멈춤 방지) → MPPI 노드(C++) 빌드 → `/home/misys/run_final_demo.sh` 설치. 여러 번 실행해도 된다.
+- 설치가 끝나면 1번과 같이 실행한다.
+
+### 3. 구성
+| 노드 | 역할 |
+|---|---|
+| `mppi_racer` (`adp_mppi_racer/mppi_racer_cpp`) | MPPI 플래너·제어기. 그룹 계획(장애물 쪽 선택·옆 이동 램프)을 비용의 기준 경로로 쓰고, 1024개 표본의 가중 평균으로 조향·속도를 낸다 |
+| `particle_filter` | 자차 위치(PF). GT를 쓰지 않는다 |
+| `state_estimation` (EKF) | 속도 추정. GT 대신 `speed_estimator` 입력 |
+| `perception` / `perception_cpp` | 라이다 장애물 탐지·추적 |
+| `speed_scaler`, `frenet_odom_republisher`(파이썬판), `global_republisher` | race_stack 기본 노드(일부 수정, 아래 표) |
+
+설정 파일은 하나다: `final_demo/config/st70_params.yaml`(값은 `c++2/ros/adp_mppi_racer/config/phase2_st70.yaml`과 같고, 노드 이름과 무관하게 적용되도록 머리만 `/**:`). 장애물 수에 따라 바꾸지 않는다.
+
+---
+
+## [변경 사항들]
+
+race_stack(`misys:forza_full` 기준) 변경은 모두 `final_demo/race_stack_changes/`의 패치로 들어 있다. F1Tenth Gym과 race manager는 고치지 않았다.
+
+| 패치 | 파일 | 내용 | 이유 |
+|---|---|---|---|
+| 01 | `perception_cpp/src/detect.cpp` | 탐지 좌표 변환을 PF 위치 기준 TF로 | GT 위치 사용 제거 |
+| 02 | `state_estimation/` (launch, `config/ekf_gt_free.yaml`, `speed_estimator.py` 새 파일 등 5개) | EKF 속도 입력을 GT에서 자체 추정으로 교체 | GT 사용 제거 |
+| 03 | `particle_filter/particle_filter.py`, `config/localize.yaml` | odom 끊김·튐 보호, 밀린 odom 따라잡기(`odom_catchup`) | 계산이 밀릴 때 위치가 튀어 벽에 닿던 문제 |
+| 04 | `perception/tracking.py`, `perception_cpp/src/tracking.cpp` | 지난 랩의 정적 장애물 기억을 랩마다 비움 | 장애물이 랩마다 옮겨지므로 남은 기억이 가짜 장애물이 됨 |
+| 05 | `frenet_odom_republisher_node.py` | 위치를 짧게 앞당기는 `pose_lead_s`(기본 0.04초) | PF 지연 보정 |
+| 06 | `speed_scaler.py` | 웨이포인트 메시지 복사 후 배율 적용 | 원본 메시지를 덮어써 배율이 겹쳐 적용되던 문제 |
+
+새로 만든 것
+
+| 위치 | 내용 |
+|---|---|
+| `c++1/cpp` | MPPI 수치 핵심(표본 생성, 차량 모델, 비용, 가중 평균) |
+| `c++2/cpp`, `c++2/ros/adp_mppi_racer` | 그룹 계획, 쉴드(안전 필터), 멈춤 재출발, 인식 확정, ROS 노드 |
+| `final_demo/launch/adp_base_system_launch.xml` | 기본 시스템 launch. 레이스라인 파일 위치(`raceline_dir`) 인자 추가, 시뮬에서 frenet 노드를 C++판(`frenet_odom_republisher_cpp`) 대신 파이썬판(`frenet_odom_republisher_node`, PF 위치·`pose_lead_s`)으로 띄움 |
+| `final_demo/launch/final_demo_mppi.launch.xml` | MPPI 노드와 인식 노드 |
+| `final_demo/raceline/global_waypoints.json` | 우리가 만든 Berlin 레이스라인(속도 프로파일 포함) |
+| `final_demo/tools/init_pose.py` | 출발 위치 지정과 PF 수렴 확인(위치는 시뮬레이터 설정에서 읽음, 확인은 PF 출력만 사용) |
+
+MUX가 아닌 이유: 플래너·제어기는 MPPI 하나다. 명령은 매 주기 표본 전체의 가중 평균 하나이고(`c++1/cpp/src/mppi_step.cpp`), 두 제어기 출력 중 하나를 고르는 선택기가 없다. PP 조향은 표본 일부의 출발점(표본 분포)으로만 쓰이고, 쉴드는 최종 궤적이 곧 부딪힐 때 속도만 제한하는 안전 필터다. <!-- 채움: 발동 빈도 수치 -->
+
+하드코딩 없음: 주행 코드에 구간(s)·좌표·웨이포인트 인덱스·seed·장애물 수에 따른 분기가 없다. <!-- 채움: 검색 결과 -->
+
+---
+
+## [내부 조사가 요구되는 파일들]
+
+<!-- 채움: work/ho_1209/README_담당표_초안.md 의 표를 팀원 커밋 뒤 실제 경로로 옮긴다 -->
+
+---
+
+## [자체 평가 결과]
+
+조건: Berlin, 장애물 1·3·5개, 같은 설정 파일, 3분 또는 10랩. 이 README의 사용법 그대로 실행.
+
+| 장애물 | 최고 랩(초) | 연속 무충돌 랩 | 충돌 | 비고 |
+|---|---|---|---|---|
+| 1 | <!-- 채움 --> | | | |
+| 3 | <!-- 채움 --> | | | |
+| 5 | <!-- 채움 --> | | | |
+
+시험 PC: <!-- 채움: 실습실 4090 -->. 영상: `final_demo.mp4`.
+
+### 한계와 추후 과제
+- 급커브 출구에서 엇갈린 상자가 늦게 보이면 피할 쪽을 바꾸거나 천천히 지나가는 랩이 있다(장애물 3개 조건 랩의 약 13%, 5개 조건 약 17%, 평균 랩당 0.2~0.3초 손실). 쪽 선택 규칙으로 고치면 같은 커브의 다른 배치에서 충돌이나 멈춤이 생겨, 무충돌을 우선해 그대로 두었다. 다음 단계는 인식 쪽(가려진 구간 예측, 더 이른 탐지)에서 푸는 것이다.
