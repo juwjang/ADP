@@ -1,0 +1,19 @@
+mpc_controller:
+  ros__parameters:
+    rate_hz: 40.0
+    horizon: 20
+    model_dt: 0.08
+    wheelbase: 0.3302
+    max_steer: 0.4189
+    max_steer_rate: 3.2
+    max_accel: 9.51
+    max_speed: 20.0
+    speed_scale: 1.0
+    q_xy: 20.0
+    q_speed: 4.0
+    q_yaw: 10.0
+    r_accel: 0.02
+    r_steer: 0.2
+    rd_steer: 4.0
+    max_lateral_accel: 2.5
+    enabled: true

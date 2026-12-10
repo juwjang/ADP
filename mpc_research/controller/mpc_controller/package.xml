@@ -1,0 +1,2 @@
+<?xml version="1.0"?>
+<package format="3"><name>mpc_controller</name><version>0.1.0</version><description>ForzaETH constrained linear time varying bicycle MPC</description><maintainer email="local@example.invalid">ForzaETH experiment</maintainer><license>MIT</license><exec_depend>rclpy</exec_depend><exec_depend>nav_msgs</exec_depend><exec_depend>ackermann_msgs</exec_depend><exec_depend>f110_msgs</exec_depend><exec_depend>visualization_msgs</exec_depend><exec_depend>std_msgs</exec_depend><export><build_type>ament_python</build_type></export></package>
