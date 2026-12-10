@@ -4,6 +4,7 @@
 #include <f110_msgs/msg/obstacle_array.hpp>
 #include <geometry_msgs/msg/pose_stamped.hpp>
 #include <nav_msgs/msg/odometry.hpp>
+#include <sensor_msgs/msg/imu.hpp>
 #include <ackermann_msgs/msg/ackermann_drive_stamped.hpp>
 #include <chrono>
 #include <cmath>
@@ -63,6 +64,8 @@ public:
  auto q=m->pose.orientation;double yaw=std::atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z));
  core_->pose(m->pose.position.x,m->pose.position.y,yaw,clock_now());
  }));
+ {const auto imu_topic=declare_parameter<std::string>("imu_topic","/vesc/sensors/imu/raw");   // st_imu: the car's IMU
+  if(p.st_imu>0 && !imu_topic.empty())subscriptions_.push_back(create_subscription<sensor_msgs::msg::Imu>(imu_topic,50,[this](sensor_msgs::msg::Imu::ConstSharedPtr m){core_->imu(m->angular_velocity.z,m->linear_acceleration.x);}));}
  subscriptions_.push_back(create_subscription<nav_msgs::msg::Odometry>("/car_state/odom",10,[this](nav_msgs::msg::Odometry::ConstSharedPtr m){core_->odometry(m->twist.twist.linear.x);}));
  subscriptions_.push_back(create_subscription<f110_msgs::msg::ObstacleArray>("/perception/obstacles",10,[this](f110_msgs::msg::ObstacleArray::ConstSharedPtr m){
  std::vector<Obstacle> obs;for(auto o:m->obstacles)obs.push_back({o.s_start,o.s_end,o.d_right,o.d_left,o.is_static?0:o.vs,o.is_static?0:o.vd});core_->tracked(std::move(obs));

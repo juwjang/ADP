@@ -1,6 +1,7 @@
-# Final demo parameters = st70 (adopted 2026-12-09; code 25a6c4a on branch 장주원). Values copied unchanged from
-# c++2/ros/adp_mppi_racer/config/phase2_st70.yaml (104 keys). Only the header differs: "/**" so the values reach the
-# node whatever its name in the launch file (it is mppi_racer there; phase2_st70.yaml says mppi_racer_cpp).
+# Final demo parameters = st79 (adopted 2026-12-10). Values copied unchanged from
+# c++2/ros/adp_mppi_racer/config/phase2_st79.yaml (106 keys). Only the header differs: "/**" so the values reach the
+# node whatever its name in the launch file (it is mppi_racer there; phase2_st79.yaml says mppi_racer_cpp).
+# st79 reads the car IMU (/vesc/sensors/imu/raw, node parameter imu_topic); without it the node behaves as st70.
 /**:
   ros__parameters:
     bounds_margin: 0.08
@@ -107,3 +108,5 @@
     grp_sliver_geo: 2
     wall_lag_tau: 0.1
     wall_lag_hit: 1
+    st_imu: 1
+    st_imu_acc_steps: 1

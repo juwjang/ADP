@@ -38,7 +38,7 @@ cd /home/misys/ADP/final_demo && bash install_final_demo.sh
 | `perception` / `perception_cpp` | 라이다 장애물 탐지·추적 |
 | `speed_scaler`, `frenet_odom_republisher`(파이썬판), `global_republisher` | race_stack 기본 노드(일부 수정, 아래 표) |
 
-설정 파일은 하나다: `final_demo/config/st70_params.yaml`(값은 `c++2/ros/adp_mppi_racer/config/phase2_st70.yaml`과 같고, 노드 이름과 무관하게 적용되도록 머리만 `/**:`). 장애물 수에 따라 바꾸지 않는다.
+설정 파일은 하나다: `final_demo/config/st79_params.yaml`(값은 `c++2/ros/adp_mppi_racer/config/phase2_st79.yaml`과 같고, 노드 이름과 무관하게 적용되도록 머리만 `/**:`). 장애물 수에 따라 바꾸지 않는다.
 
 ---
 

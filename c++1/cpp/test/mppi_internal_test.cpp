@@ -224,6 +224,25 @@ TEST(MPPIInternal, RolloutBranchPriority) {
     }
 }
 
+TEST(MPPIInternal, CommandAccelBraking) {
+    auto p=options(); p.model_st_substeps=2;
+    MPPI raw(track(),p);
+    p.st_cmd_brake=19.02; p.st_cmd_look=6; p.st_cmd_steps=30;
+    MPPI cmd(track(),p);
+    ModelBatch c({1,20,2});
+    for (std::size_t t=0;t<20;++t) { c.at({0,t,0})=0.; c.at({0,t,1})=-1.; }
+    auto st=state(fixture().at("state")); st.v=6.;
+    const auto eff=cmd.command_accel(c);
+    EXPECT_NEAR(eff.at({0,0,1}),-19.02*0.3,1e-9);
+    const auto a=raw.rollout(st,0.,c), b=cmd.rollout(st,0.,c), r=cmd.rollout(st,0.,c,false);
+    EXPECT_NEAR(a.traj.at({0,1,3}),5.95,1e-9);
+    EXPECT_NEAR(b.traj.at({0,1,3}),6.-19.02*0.3*0.05,1e-9);
+    for (std::size_t t=0;t<=20;++t) EXPECT_EQ(a.traj.at({0,t,3}),r.traj.at({0,t,3}));
+    p.st_cmd_look=0; EXPECT_THROW({MPPI bad(track(),p);},std::invalid_argument);
+    p.st_cmd_look=6; p.st_imu=2; EXPECT_THROW({MPPI bad(track(),p);},std::invalid_argument);
+    p.st_imu=1; MPPI ok(track(),p); ok.imu(1.,-9.); ok.imu(std::nan(""),0.);
+}
+
 Obstacle box(double s,double d) { return {s,s,d,d,0.,0.}; }
 TEST(MPPIInternal, SideMemoryFirstUnusedAndOrder) {
     double now=0.; auto p=options(); p.side_hyst=10.;

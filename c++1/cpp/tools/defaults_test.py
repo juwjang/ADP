@@ -22,7 +22,9 @@ expected += [("under_slope", "double", 0.0), ("under_look", "double", 3.0)]
 expected += [("grp_extent_mem", "int", 0), ("grp_extent_only", "double", 0.0)]
 expected += [("wall_lag_tau", "double", 0.0), ("wall_lag_hit", "int", 0)]
 ix = next(i for i, field in enumerate(expected) if field[0] == "model_st_substeps") + 1
-expected[ix:ix] = [("st_init_obs", "int", 0)]
+expected[ix:ix] = [("st_init_obs", "int", 0), ("st_cmd_brake", "double", 0.0), ("st_cmd_acc", "double", 0.0),
+                   ("st_cmd_look", "int", 6), ("st_cmd_steps", "int", 0), ("st_imu", "int", 0),
+                   ("st_imu_acc_steps", "int", 0)]
 names = [name for name, _, _ in expected]
 lines = ['#include <gtest/gtest.h>', '#include <type_traits>',
          '#include "mppi_racer/params.hpp"', 'TEST(Parameters, Phase1Dataclass) {',

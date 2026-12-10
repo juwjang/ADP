@@ -124,6 +124,7 @@ public:
  bool waypoints(Array x,Array y,Array vx,Array left,Array right);
  void pose(double x,double y,double yaw,double time);
  void odometry(double speed){velocity_=speed;}
+ void imu(double yaw_rate,double accel){if(planner_)planner_->imu(yaw_rate,accel);}   // see st_imu
  void tracked(std::vector<Obstacle> obs);
  void raw(double now,const std::vector<std::array<double,4>>&);
  std::optional<Drive> control(double now);

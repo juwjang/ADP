@@ -58,6 +58,9 @@ MPPI::MPPI(const TrackGeometry& geometry,MPPIParams p,std::optional<std::uint64_
         throw std::invalid_argument("invalid footprint parameters");
     if (!(p.wall_lag_tau>=0.)) throw std::invalid_argument("wall_lag_tau must be >= 0");
     if (p.wall_lag_hit<0 || p.wall_lag_hit>1) throw std::invalid_argument("wall_lag_hit must be 0 or 1");
+    if (!(p.st_cmd_brake>=0.) || !(p.st_cmd_acc>=0.) || p.st_cmd_look<1 || p.st_cmd_steps<0)
+        throw std::invalid_argument("st_cmd_brake, st_cmd_acc >= 0, st_cmd_look >= 1, st_cmd_steps >= 0");
+    if (p.st_imu<0 || p.st_imu>1 || p.st_imu_acc_steps<0) throw std::invalid_argument("st_imu must be 0 or 1, st_imu_acc_steps >= 0");
     if (!(p.exploration_fraction>=0 && p.exploration_fraction<=1))
         throw std::invalid_argument("exploration_fraction must be in [0, 1]");
     if (!(p.grp_extent_only>=0.))
@@ -168,8 +171,38 @@ Frenet MPPI::frenet(const ModelBatch& traj,int idx0) const {
     }
     return out;
 }
-ModelRollout MPPI::rollout(State state,double steer,const ModelBatch& controls) const {
+ModelBatch MPPI::command_accel(const ModelBatch& controls) const {
     const auto& p=params;
+    ModelBatch out=controls;
+    const auto [kmax,t1,c]=controls.shape();
+    if (t1==0 || c!=2) return out;
+    const std::size_t look=std::size_t(p.st_cmd_look), n=std::min(t1,std::size_t(p.st_cmd_steps));
+    for (std::size_t k=0;k<kmax;++k)
+        for (std::size_t t=0;t<n;++t) {
+            double change=0.;   // the speed the command adds: the plan's speed look steps ahead minus now
+            for (std::size_t j=t;j<t+look;++j) change+=controls.at({k,std::min(j,t1-1),1});
+            change*=p.dt;
+            if (change<0.) out.at({k,t,1})=p.st_cmd_brake*change;
+            else if (p.st_cmd_acc>0.) out.at({k,t,1})=p.st_cmd_acc*change;
+        }
+    return out;
+}
+void MPPI::imu(double yaw_rate,double accel) {
+    if (!std::isfinite(yaw_rate) || !std::isfinite(accel)) return;
+    imu_r_sum_+=yaw_rate; imu_a_sum_+=accel; ++imu_n_; imu_t_=clock_();
+}
+ModelRollout MPPI::rollout(State state,double steer,const ModelBatch& controls,bool cmd_model) const {
+    const auto& p=params;
+    const bool cmd=p.st_cmd_brake>0. && p.st_cmd_steps>0, meas=imu_ok_ && p.st_imu_acc_steps>0;
+    if (cmd_model && !obs_mode && p.model_st_substeps>0 && (cmd || meas)) {
+        ModelBatch eff=cmd ? command_accel(controls) : controls;
+        if (meas) {   // st_imu_acc_steps: the braking (or speeding up) measured now goes on for these steps
+            const auto [kmax,t1,c]=eff.shape();
+            for (std::size_t k=0;k<kmax;++k)
+                for (std::size_t t=0;t<std::min(t1,std::size_t(p.st_imu_acc_steps));++t) eff.at({k,t,1})=imu_a_;
+        }
+        return rollout(state,steer,eff,false);
+    }
     if (!obs_mode && p.model_st_substeps>0)
         return st_init_ ? rollout_st_fast(state,steer,controls,p.dt,p.v_max,p.steer_max,p.steer_rate_max,p.model_st_substeps,
                                           STParams{},st_init_->first,st_init_->second)

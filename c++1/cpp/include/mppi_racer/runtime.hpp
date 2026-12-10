@@ -22,6 +22,8 @@ public:
     virtual void apply_speed_profile(PreparedSpeedProfile profile) = 0;
     // 운행 중 속도 열 교체(같은 트랙): apply_speed_profile과 달리 투영 힌트를 지킨다. 기본 구현은 apply와 같다.
     virtual void swap_speed_profile(PreparedSpeedProfile profile) { apply_speed_profile(std::move(profile)); }
+    // IMU yaw rate (rad/s) and longitudinal acceleration (m/s^2), as they arrive. Default: ignored (see st_imu).
+    virtual void imu(double /*yaw_rate*/, double /*accel*/) {}
 };
 
 // The node owns the stationary geometry and destroys the planner first.

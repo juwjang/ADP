@@ -18,6 +18,18 @@ struct MPPIParams {
     // st_init_obs 1: the ST rollout starts from the yaw rate and slip angle carried tick to tick with the same ST
     // equations (steer estimate, current speed) instead of the kinematic values for the current steer.
     int st_init_obs = 0;
+    // st_cmd_brake >0: the ST rollout drives its first st_cmd_steps steps with the acceleration the simulator's speed
+    // controller gives for the speed command sent (the candidate's speed st_cmd_look steps ahead): the speed change over
+    // those steps times this braking gain (sim pid: 10*a_max/|v_min|), or st_cmd_acc when it speeds up (0: the candidate's
+    // own acceleration). Costs see that rollout; the returned trajectory (speed command) keeps the candidate's speeds.
+    double st_cmd_brake = 0.0;
+    double st_cmd_acc = 0.0;
+    int st_cmd_look = 6;
+    int st_cmd_steps = 0;
+    // st_imu 1: st_init_obs starts from the IMU yaw rate (mean since the last step, if fresh) and integrates the slip angle
+    // with the measured acceleration; st_imu_acc_steps: the first rollout steps drive with the measured acceleration.
+    int st_imu = 0;
+    int st_imu_acc_steps = 0;
     double yaw_understeer = 0.0;
     double v_max = 10.0;
     double a_max = 8.0;

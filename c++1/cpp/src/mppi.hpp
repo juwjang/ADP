@@ -52,6 +52,7 @@ public:
     std::optional<int> current_idx() const override { return idx; }
     void apply_speed_profile(PreparedSpeedProfile profile) override;
     void swap_speed_profile(PreparedSpeedProfile profile) override;
+    void imu(double yaw_rate,double accel) override;
     MPPIResult step(const State&,const std::vector<Obstacle>&,bool shift=true,
                     std::optional<double> steer_now={},Profile* profile=nullptr) override;
     MPPIResult step_traced(StepTrace&,const State&,const std::vector<Obstacle>&,bool shift=true,
@@ -64,7 +65,8 @@ public:
                            const std::function<double(double)>& dref={}) const;
     double speed_profile(int idx) const override;
     Frenet frenet(const ModelBatch& traj,int idx0) const;
-    ModelRollout rollout(State state,double steer_now,const ModelBatch& controls) const;
+    ModelRollout rollout(State state,double steer_now,const ModelBatch& controls,bool cmd_model=true) const;
+    ModelBatch command_accel(const ModelBatch& controls) const;   // st_cmd_brake: see MPPIParams
     void update_side_memory(const std::vector<Obstacle>& obstacles);
     costs::ObstacleMargins obstacle_margins(const std::vector<Obstacle>& obstacles) const;
     StageResult stage_costs(const ModelBatch& traj,const DenseArray<double,2>& steer,int idx0,
@@ -81,6 +83,9 @@ private:
     GroupEvaluator group_evaluator_;
     std::optional<double> st_obs_t_;   // st_init_obs: time, steer, yaw rate, slip angle of the last step
     double st_obs_d_=0., st_obs_r_=0., st_obs_b_=0.;
+    double imu_r_sum_=0., imu_a_sum_=0.; int imu_n_=0; std::optional<double> imu_t_;   // st_imu: since the last step
+    double imu_r_=0., imu_a_=0.; bool imu_ok_=false;   // st_imu: this step's measurement
+    double prev_cmd_acc_=0.; bool prev_cmd_ok_=false;   // st_cmd_brake: the acceleration the last command gives
     std::optional<std::pair<double,double>> st_init_;   // this step's rollout start (yaw rate, slip angle)
     Clock clock_;
     std::mt19937_64 rng_;
