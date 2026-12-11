@@ -1,0 +1,44 @@
+--- a/perception/perception/tracking.py
++++ b/perception/perception/tracking.py
+@@ -759,7 +759,20 @@
+             return
+ 
+         if car_s - self.last_car_s < -self.track_length/2:
++            previous_lap = self.current_lap
+             self.current_lap += 1
++            previous_count = len(self.tracked_obstacles)
++            self.tracked_obstacles = [
++                obstacle for obstacle in self.tracked_obstacles
++                if obstacle.staticFlag is False
++                or obstacle.current_lap >= self.current_lap
++            ]
++            removed_count = previous_count - len(self.tracked_obstacles)
++            if removed_count:
++                self.get_logger().info(
++                    f"[Tracking] Lap transition {previous_lap}->{self.current_lap}: "
++                    f"cleared {removed_count} previous-lap static obstacle tracks"
++                )
+ 
+         self.last_car_s = car_s
+ 
+@@ -1099,7 +1112,8 @@
+             obs_msg.size = obs.size
+             obs_msg.vs = 0.
+             obs_msg.vd = 0.
+-            obs_msg.is_static = True
++            # Unknown tracks may be previewed; known dynamic tracks must not.
++            obs_msg.is_static = obs.staticFlag is None or bool(obs.staticFlag)
+             obs_msg.is_actually_a_gap = False
+             obs_msg.is_visible = obs.isVisible
+ 
+--- a/perception_cpp/src/tracking.cpp
++++ b/perception_cpp/src/tracking.cpp
+@@ -592,7 +592,7 @@
+       m.id = t.id;
+       m.size = t.size;
+       m.vs = 0.0; m.vd = 0.0;
+-      m.is_static = true;
++      m.is_static = !t.staticFlag.has_value() || t.staticFlag.value();
+       m.is_actually_a_gap = false;
+       m.is_visible = t.isVisible;
+ 

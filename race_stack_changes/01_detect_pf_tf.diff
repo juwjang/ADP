@@ -1,0 +1,182 @@
+--- a/perception_cpp/src/detect.cpp
++++ b/perception_cpp/src/detect.cpp
+@@ -28,6 +28,7 @@
+ #include <tf2/time.h>
+ #include <limits>
+ #include <memory>
++#include <stdexcept>
+ 
+ 
+ #include <frenet_conversion_cpp/frenet_converter_cpp.hpp>
+@@ -84,6 +85,19 @@
+     max_obs_size_ = this->declare_parameter<double>("max_obs_size", 0.5);
+     max_viewing_distance_ = this->declare_parameter<double>("max_viewing_distance", 9.0);
+     boundaries_inflation_ = this->declare_parameter<double>("boundaries_inflation", 0.1);
++    tf_source_ = this->declare_parameter<std::string>("tf_source", "pf");
++    pf_frame_ = this->declare_parameter<std::string>("pf_frame", "laser");
++    scan_frame_ = this->declare_parameter<std::string>("scan_frame", "car_state/laser");
++    laser_offset_x_ = this->declare_parameter<double>("laser_offset_x", 0.27);
++    max_tf_age_ = this->declare_parameter<double>("max_tf_age", 0.10);
++    pf_lead_s_ = this->declare_parameter<double>("pf_lead_s", 0.04);
++    odom_topic_ = this->declare_parameter<std::string>("odom_topic", "/early_fusion/odom");
++    if ((tf_source_ != "pf" && tf_source_ != "scan") || pf_frame_.empty() ||
++        scan_frame_.empty() || !std::isfinite(laser_offset_x_) ||
++        !std::isfinite(max_tf_age_) || max_tf_age_ < 0.0 ||
++        !std::isfinite(pf_lead_s_) || pf_lead_s_ < 0.0 || odom_topic_.empty()) {
++      throw std::invalid_argument("invalid TF configuration");
++    }
+ 
+     // 동적 파라미터 콜백
+     param_cb_handle_ = this->add_on_set_parameters_callback(
+@@ -97,6 +111,8 @@
+       "/global_waypoints", 10, std::bind(&DetectNode::path_cb, this, _1));
+     frenet_sub_ = this->create_subscription<nav_msgs::msg::Odometry>(
+       "/car_state/frenet/odom", 10, std::bind(&DetectNode::frenet_cb, this, _1));
++    odom_sub_ = this->create_subscription<nav_msgs::msg::Odometry>(
++      odom_topic_, 10, std::bind(&DetectNode::odom_cb, this, _1));
+ 
+     // 발행
+     breakpoints_pub_ = this->create_publisher<visualization_msgs::msg::MarkerArray>("/perception/breakpoints_markers", 5);
+@@ -210,6 +226,14 @@
+   }
+ 
+   // ---- 메인 루프 ----
++  // The default mutually exclusive callback group serializes this callback and loop().
++  void odom_cb(const nav_msgs::msg::Odometry::SharedPtr msg) {
++    if (!msg) return;
++    odom_v_ = msg->twist.twist.linear.x;
++    odom_w_ = msg->twist.twist.angular.z;
++    odom_received_ = std::chrono::steady_clock::now();
++  }
++
+   void loop() {
+     if (!converter_ready_ || !scan_) return;
+ 
+@@ -221,40 +245,61 @@
+     }
+     last_scan_stamp_ = scan_->header.stamp;
+ 
+-    // ============================== TF 조회 (스캔 시각 우선, 실패 시 최신으로 재시도) ==============================
+-    std::optional<geometry_msgs::msg::TransformStamped> tr;  // 비어 있으면 downstream에서 알아서 처리
+-
+-    // 1) 스캔 시각으로 시도
++    // PF labels its base pose "laser"; apply the calibrated sensor offset.
++    if (tf_source_ == "pf" && scan_->header.frame_id != scan_frame_) {
++      RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
++        "Unexpected scan frame: %s", scan_->header.frame_id.c_str());
++      return;
++    }
++    const std::string source = tf_source_ == "pf" ? pf_frame_ : scan_->header.frame_id;
++    std::optional<geometry_msgs::msg::TransformStamped> tr;
+     try {
+-      auto tr_scan = tf_buffer_->lookupTransform(
+-        "map",
+-        scan_->header.frame_id,
+-        rclcpp::Time(scan_->header.stamp),                 // 스캔 타임스탬프
+-        rclcpp::Duration::from_seconds(0.3)                // 타임아웃
+-      );
+-      tr = tr_scan;
+-    } catch (const tf2::TransformException &e) {
+-      RCLCPP_WARN_THROTTLE(
+-        this->get_logger(), *this->get_clock(), 1000,
+-        "[TF] map <- %s @ scan stamp failed: %s. Retrying with latest...",
+-        scan_->header.frame_id.c_str(), e.what());
+-
+-      // 2) 최신 시각으로 재시도
++      tr = tf_buffer_->lookupTransform("map", source,
++        rclcpp::Time(scan_->header.stamp), rclcpp::Duration::from_seconds(0.0));
++    } catch (const tf2::TransformException &) {
+       try {
+-        auto tr_latest = tf_buffer_->lookupTransform(
+-          "map",
+-          scan_->header.frame_id,
+-          tf2::TimePointZero,                               // 최신
+-          tf2::durationFromSec(0.3)                         // 타임아웃
+-        );
+-        tr = tr_latest;
+-      } catch (const tf2::TransformException &e2) {
+-        RCLCPP_ERROR_THROTTLE(
+-          this->get_logger(), *this->get_clock(), 1000,
+-          "[TF] Latest transform also failed map <- %s: %s",
+-          scan_->header.frame_id.c_str(), e2.what());
++        auto latest = tf_buffer_->lookupTransform("map", source,
++          tf2::TimePointZero, tf2::durationFromSec(0.0));
++        const double age = std::abs((rclcpp::Time(scan_->header.stamp) -
++          rclcpp::Time(latest.header.stamp)).seconds());
++        if (age > max_tf_age_ || (latest.header.stamp.sec == 0 &&
++                                  latest.header.stamp.nanosec == 0)) {
++          RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
++            "TF too far from scan time (%.3f s); dropping scan", age);
++          return;
++        }
++        tr = latest;
++      } catch (const tf2::TransformException &e) {
++        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
++          "TF unavailable, dropping scan: %s", e.what());
++        return;
+       }
+     }
++    if (tf_source_ == "pf") {
++      const auto &q = tr->transform.rotation;
++      tf2::Quaternion rotation(q.x, q.y, q.z, q.w);
++      if (pf_lead_s_ > 0.0) {
++        const double age = odom_received_ ?
++          std::chrono::duration<double>(std::chrono::steady_clock::now() - *odom_received_).count() :
++          std::numeric_limits<double>::infinity();
++        if (age > 0.2 || !std::isfinite(odom_v_) || !std::isfinite(odom_w_)) {
++          RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
++            "Odometry unavailable, stale or non-finite; skipping PF lead");
++        } else {
++          double roll, pitch, yaw;
++          tf2::Matrix3x3(rotation).getRPY(roll, pitch, yaw);
++          tr->transform.translation.x += odom_v_ * std::cos(yaw) * pf_lead_s_;
++          tr->transform.translation.y += odom_v_ * std::sin(yaw) * pf_lead_s_;
++          rotation.setRPY(roll, pitch, yaw + odom_w_ * pf_lead_s_);
++          tr->transform.rotation = tf2::toMsg(rotation);
++        }
++      }
++      // PF's laser frame is the body origin: advance it before rotating the sensor offset.
++      tf2::Vector3 offset = tf2::quatRotate(rotation, tf2::Vector3(laser_offset_x_, 0.0, 0.0));
++      tr->transform.translation.x += offset.x();
++      tr->transform.translation.y += offset.y();
++      tr->transform.translation.z += offset.z();
++    }
+ 
+     const auto clusters = segment_laser_points_(scan_, tr);
+     auto obstacles = fit_obstacles_pca_(clusters, tr);
+@@ -496,6 +541,15 @@
+   on_set_params(const std::vector<rclcpp::Parameter>& params) {
+     bool need_update_bounds=false;
+     for (auto &p : params) {
++      if (p.get_name() == "tf_source" || p.get_name() == "pf_frame" ||
++          p.get_name() == "scan_frame" || p.get_name() == "laser_offset_x" ||
++          p.get_name() == "max_tf_age" || p.get_name() == "pf_lead_s" ||
++          p.get_name() == "odom_topic") {
++        rcl_interfaces::msg::SetParametersResult result;
++        result.successful = false;
++        result.reason = "TF parameters require restart";
++        return result;
++      }
+       if (p.get_name()=="min_obs_size")         min_obs_size_ = p.as_int();
+       else if (p.get_name()=="max_obs_size")    max_obs_size_ = p.as_double();
+       else if (p.get_name()=="max_viewing_distance") max_viewing_distance_ = p.as_double();
+@@ -527,6 +581,7 @@
+   rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
+   rclcpp::Subscription<f110_msgs::msg::WpntArray>::SharedPtr glb_wpnts_sub_;
+   rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr frenet_sub_;
++  rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_sub_;
+   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr breakpoints_pub_;
+   rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr boundaries_pub_;
+   rclcpp::Publisher<f110_msgs::msg::ObstacleArray>::SharedPtr raw_obstacles_pub_;
+@@ -535,6 +590,11 @@
+   rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr param_cb_handle_;
+ 
+   // TF
++  std::string tf_source_, pf_frame_, scan_frame_;
++  double laser_offset_x_{0.27}, max_tf_age_{0.10}, pf_lead_s_{0.04};
++  std::string odom_topic_;
++  double odom_v_{0.0}, odom_w_{0.0};
++  std::optional<std::chrono::steady_clock::time_point> odom_received_;
+   std::shared_ptr<tf2_ros::Buffer> tf_buffer_;
+   std::shared_ptr<tf2_ros::TransformListener> tf_listener_;
+ 
