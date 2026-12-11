@@ -1,15 +1,20 @@
 #!/bin/bash
 # run_final_demo.sh 설치·실행 검증은 주성호 담당
 # ADP 17조 최종 데모 실행: 시뮬(Berlin) + PF 측위 + 인식 + MPPI 플래너·제어기 + race manager.
-# 사용: bash /home/misys/run_final_demo.sh <장애물 수> [seed] [--no-rviz]
+# 사용: bash /home/misys/run_final_demo.sh <장애물 수> [seed]
 #   예) bash /home/misys/run_final_demo.sh 5 2026
+# RViz 창은 이 스크립트가 띄우지 않는다. 1번 기본 시스템 launch가 포함하는 시뮬레이터 브리지
+#   (f1tenth_gym_ros/launch/gym_bridge_launch.py, 수업 파일)가 forza_rviz.rviz로 하나를 늘 띄운다.
+#   화면(X11)이 없는 컨테이너에서는 그 RViz만 꺼지고 주행은 그대로 된다.
 # 끝내기: 이 터미널에서 Ctrl+C (띄운 노드를 모두 정리한다).
 # 순서와 값은 12/9 시뮬 확인 하니스와 같다: 기본 시스템 → 속도 0 → 맵 활성 확인 → 출발 위치 지정(/initialpose)
 #   → race manager → 속도 배율 1.0 → MPPI·인식.
 
 OBS=${1:?"장애물 수를 주세요. 예: bash /home/misys/run_final_demo.sh 5 2026"}
 SEED=${2:--1}
-RVIZ=1; for a in "$@"; do [ "$a" = "--no-rviz" ] && RVIZ=0; done
+# 예전 옵션 --no-rviz는 받아만 두고 무시한다(seed 자리에 와도 무작위 seed로 처리).
+for a in "$@"; do [ "$a" = "--no-rviz" ] && echo "[데모] --no-rviz는 이제 효과가 없습니다(RViz는 시뮬레이터 브리지가 띄움)"; done
+[ "$SEED" = "--no-rviz" ] && SEED=-1
 HOME_DIR=/home/misys
 RS=$HOME_DIR/forza_ws/race_stack
 PKG=$HOME_DIR/ADP/final_demo
@@ -71,7 +76,6 @@ sleep 4
 # 5. 속도 배율 1.0(레이스라인 속도 그대로), 6. MPPI 플래너·제어기와 인식
 param_set /speed_scaler global_limit 1.0 || { stop_all; exit 1; }
 start mppi ros2 launch "$PKG/launch/final_demo_mppi.launch.xml" log_path:=$LOG/trace.csv profile_path:=$LOG/profile.csv
-[ $RVIZ = 1 ] && start rviz rviz2 -d "$RS/forza_rviz.rviz"
 
 echo "[데모] 주행 중. 장애물 $OBS개, seed $SEED. 끝내려면 Ctrl+C."
 wait

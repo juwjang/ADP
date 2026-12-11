@@ -9,17 +9,22 @@
 모든 명령은 컨테이너 안 터미널에서 그대로 복사해 붙여 넣으면 된다. 환경 설정(`source`)은 스크립트가 알아서 한다.
 
 ### 0. 컨테이너 열기
-수업에서 쓰던 `dkrun.sh`로 연다(`bash dkrun.sh misys:final_demo`). RViz 창이 뜨려면 이 스크립트처럼 호스트의 X11 소켓(`/tmp/.X11-unix`)과 `DISPLAY`가 컨테이너에 연결되어 있어야 한다. Windows(Docker Desktop)에서는 PowerShell이 아니라 WSL 터미널에서 실행해야 한다. PowerShell에서 만든 컨테이너는 X11 소켓이 비어 RViz가 `xcb` 오류로 꺼진다(주행은 `--no-rviz`로 가능).
+수업에서 쓰던 `dkrun.sh`로 연다(`bash dkrun.sh misys:final_demo`). RViz 창이 뜨려면 이 스크립트처럼 호스트의 X11 소켓(`/tmp/.X11-unix`)과 `DISPLAY`가 컨테이너에 연결되어 있어야 한다. Windows(Docker Desktop)에서는 PowerShell이 아니라 WSL 터미널에서 실행해야 한다. PowerShell에서 만든 컨테이너는 X11 소켓이 비어 RViz가 `xcb` 오류로 꺼진다(그래도 주행은 그대로 된다).
+
+컨테이너에는 GPU를 붙여서 연다. GPU가 없으면 RViz가 CPU로 화면을 그려(로그에 `MESA: error`, `libGL error`) RViz 혼자 CPU를 3~4코어 쓰고, 화면과 측위 화살표가 차를 늦게 따라간다. 주행 결과에는 영향이 없다.
+- 실습실 `run.sh`(rootless Docker, CDI)로 열 때: `GPU=none`을 붙이지 말고 기본값으로 연다. 기본값이 GPU를 CDI(`nvidia.com/gpu=all`)로 붙인다. 예: `IMAGE=misys:final_demo NAME=forza_gpu ~/docker/run.sh`
+- 데스크탑 WSL에서 `docker run`으로 직접 열 때: `--gpus all`을 넣는다. 예: `docker run -it --gpus all -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix misys:final_demo bash`
+- 확인: 컨테이너 안에서 `nvidia-smi`가 GPU 이름을 보여 주면 된다.
 
 ### 1. 실행 (설치가 끝난 `misys:final_demo` 이미지)
 장애물 수를 첫 번째 값으로 준다(1, 3, 5). 두 번째 값은 장애물 배치 seed이고 빼면 매번 무작위다.
 ```bash
 bash /home/misys/run_final_demo.sh 5
 ```
-- 시뮬, PF 측위, 인식, MPPI 플래너·제어기, race manager가 순서대로 켜지고 RViz 창이 뜬다. 출발 위치 지정(RViz의 2D Pose Estimate와 같은 `/initialpose`)도 스크립트가 한다: 시뮬레이터가 차를 놓은 위치(`/bridge`의 `sx`, `sy`, `stheta`, 즉 `stack_master/config/SIM/sim.yaml`)를 읽어 PF를 그 위치로 맞추고, PF 출력이 그 위치에 모였는지만 확인한다(GT 미사용). 약 30초 뒤 차가 출발한다.
+- 시뮬, PF 측위, 인식, MPPI 플래너·제어기, race manager가 순서대로 켜지고 RViz 창이 하나 뜬다(시뮬레이터 브리지 launch가 `forza_rviz.rviz`로 띄우는 창이고, 레이싱 라인·장애물·측위가 모두 보인다). 출발 위치 지정(RViz의 2D Pose Estimate와 같은 `/initialpose`)도 스크립트가 한다: 시뮬레이터가 차를 놓은 위치(`/bridge`의 `sx`, `sy`, `stheta`, 즉 `stack_master/config/SIM/sim.yaml`)를 읽어 PF를 그 위치로 맞추고, PF 출력이 그 위치에 모였는지만 확인한다(GT 미사용). 약 30초 뒤 차가 출발한다.
 - 끝내려면 그 터미널에서 `Ctrl+C`를 누른다. 띄운 노드가 모두 정리된다.
 - 결과: race manager 결과는 `/home/misys/final_demo_logs/<시각>_obs<N>/`에, 노드 로그도 같은 폴더에 남는다.
-- RViz 없이 돌리려면 끝에 `--no-rviz`를 붙인다.
+- RViz는 실행 스크립트가 따로 띄우지 않는다. 예전 옵션 `--no-rviz`는 붙여도 무시된다(수업 브리지 launch에 RViz를 끄는 인자가 없다). 화면 없이 돌려도 RViz만 꺼지고 주행은 된다.
 
 ### 2. 설치 (`misys:forza_full`에서 처음부터 만들 때)
 ```bash
