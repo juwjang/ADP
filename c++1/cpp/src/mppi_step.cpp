@@ -125,6 +125,7 @@ MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bo
         throw std::logic_error("grp_plan requires a bound GroupPlanner");
     const auto K=std::size_t(p.samples),T=std::size_t(p.horizon);
     const double steer=steer_now.value_or(prev_u.steer);
+    // st_imu 옵션은 이주환 담당
     imu_ok_=false;
     if (p.st_imu && imu_n_>0 && imu_t_ && clock_()-*imu_t_<=.1) { imu_r_=imu_r_sum_/imu_n_; imu_a_=imu_a_sum_/imu_n_; imu_ok_=true; }
     imu_r_sum_=imu_a_sum_=0.; imu_n_=0;
@@ -133,6 +134,7 @@ MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bo
     if (p.st_init_obs && !obs_mode && p.model_st_substeps>0) {   // see st_init_obs
         const STParams sp{};
         const double now=clock_(), len=sp.lf+sp.lr, v=state.v;
+        // st_imu 옵션은 이주환 담당, st_cmd_brake 옵션은 장주원 담당
         const double acc=imu_ok_ ? imu_a_ : (p.st_cmd_brake>0. && p.st_cmd_steps>0 && prev_cmd_ok_) ? prev_cmd_acc_ : prev_u.accel;
         double r=v*std::tan(steer)/len, b=std::atan(sp.lr*std::tan(steer)/len);
         if (st_obs_t_ && v>=.5 && now>*st_obs_t_ && now-*st_obs_t_<=.2) {
@@ -155,6 +157,7 @@ MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bo
             }
         }
         if (!std::isfinite(r) || !std::isfinite(b)) { r=v*std::tan(steer)/len; b=std::atan(sp.lr*std::tan(steer)/len); }
+        // st_imu 옵션은 이주환 담당
         if (imu_ok_) r=imu_r_;   // st_imu: the measured yaw rate
         st_obs_t_=now; st_obs_d_=steer; st_obs_r_=r; st_obs_b_=b;
         if (v>=.5) st_init_=std::pair<double,double>{r,b};
@@ -242,6 +245,7 @@ MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bo
         const double amax=STParams{}.a_max;
         prev_cmd_acc_=std::clamp(command_accel(control).at({0,0,1}),-amax,amax); prev_cmd_ok_=true;
     }
+    // st_cmd_brake 옵션은 장주원 담당, st_imu_acc_steps 옵션은 이주환 담당
     if (((p.st_cmd_brake>0. && p.st_cmd_steps>0) || (imu_ok_ && p.st_imu_acc_steps>0)) && !obs_mode && p.model_st_substeps>0)
         best=rollout(state,steer,control,false);   // the speed command comes from the plan's own speeds
     const double speed=costs::shield_speed(best.traj.at({0,std::size_t(speed_idx),3}),ttc,p.ttc_floor,p.shield_speed);

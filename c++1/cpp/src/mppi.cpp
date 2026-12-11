@@ -72,6 +72,7 @@ MPPI::MPPI(const TrackGeometry& geometry,MPPIParams p,std::optional<std::uint64_
     // st_cmd_brake, st_cmd_acc, st_cmd_look, st_cmd_steps 옵션은 장주원 담당
     if (!(p.st_cmd_brake>=0.) || !(p.st_cmd_acc>=0.) || p.st_cmd_look<1 || p.st_cmd_steps<0)
         throw std::invalid_argument("st_cmd_brake, st_cmd_acc >= 0, st_cmd_look >= 1, st_cmd_steps >= 0");
+    // st_imu 옵션은 이주환 담당
     if (p.st_imu<0 || p.st_imu>1 || p.st_imu_acc_steps<0) throw std::invalid_argument("st_imu must be 0 or 1, st_imu_acc_steps >= 0");
     if (!(p.exploration_fraction>=0 && p.exploration_fraction<=1))
         throw std::invalid_argument("exploration_fraction must be in [0, 1]");
@@ -191,6 +192,7 @@ Frenet MPPI::frenet(const ModelBatch& traj,int idx0) const {
     }
     return out;
 }
+// command_accel 함수는 이주환 담당
 ModelBatch MPPI::command_accel(const ModelBatch& controls) const {
     const auto& p=params;
     ModelBatch out=controls;
@@ -207,6 +209,7 @@ ModelBatch MPPI::command_accel(const ModelBatch& controls) const {
         }
     return out;
 }
+// imu 함수는 이주환 담당
 void MPPI::imu(double yaw_rate,double accel) {
     if (!std::isfinite(yaw_rate) || !std::isfinite(accel)) return;
     imu_r_sum_+=yaw_rate; imu_a_sum_+=accel; ++imu_n_; imu_t_=clock_();
@@ -214,9 +217,11 @@ void MPPI::imu(double yaw_rate,double accel) {
 // rollout 함수는 이주환 담당
 ModelRollout MPPI::rollout(State state,double steer,const ModelBatch& controls,bool cmd_model) const {
     const auto& p=params;
+    // st_cmd_brake 옵션은 장주원 담당, st_imu 옵션은 이주환 담당
     const bool cmd=p.st_cmd_brake>0. && p.st_cmd_steps>0, meas=imu_ok_ && p.st_imu_acc_steps>0;
     if (cmd_model && !obs_mode && p.model_st_substeps>0 && (cmd || meas)) {
         ModelBatch eff=cmd ? command_accel(controls) : controls;
+        // st_imu_acc_steps 옵션은 이주환 담당
         if (meas) {   // st_imu_acc_steps: the braking (or speeding up) measured now goes on for these steps
             const auto [kmax,t1,c]=eff.shape();
             for (std::size_t k=0;k<kmax;++k)
