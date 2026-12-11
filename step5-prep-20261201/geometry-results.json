@@ -1,0 +1,331 @@
+{
+  "input_sha256": "54383bafeb40ead8dd615671c55285b1dac8821408734181805dcca76b2122ec",
+  "raw": 489,
+  "trimmed": 488,
+  "duplicate": true,
+  "length": 48.783921070650806,
+  "resampled": 488,
+  "project_points": 1955,
+  "pp_states": 91,
+  "spline_queries": 491,
+  "phase_outputs_identical": true,
+  "first_mismatch": {},
+  "fields": {
+    "1": {
+      "input": {
+        "count": 2440,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "knots": {
+        "count": 489,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "length": {
+        "count": 1,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "spacing": {
+        "count": 1,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "n": {
+        "count": 1,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "s": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "x": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "y": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "yaw": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "curvature": {
+        "count": 488,
+        "max_abs": 5.551115123125783e-17,
+        "max_rel_nonzero": 2.4443482788515146e-16,
+        "failed": 0
+      },
+      "speed": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "left": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "right": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "xy_between": {
+        "count": 982,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "locate": {
+        "count": 1955,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "project_idx": {
+        "count": 1955,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "project_s": {
+        "count": 1955,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "project_d": {
+        "count": 1955,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "s_diff": {
+        "count": 8,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "updated_speed": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "updated_x": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "updated_y": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "pp_steer": {
+        "count": 2730,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "pp_target_idx": {
+        "count": 2730,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "pp_target_xy": {
+        "count": 5460,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "pp_guided_steer": {
+        "count": 2730,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      }
+    },
+    "2": {
+      "input": {
+        "count": 2440,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "knots": {
+        "count": 489,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "length": {
+        "count": 1,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "spacing": {
+        "count": 1,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "n": {
+        "count": 1,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "s": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "x": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "y": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "yaw": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "curvature": {
+        "count": 488,
+        "max_abs": 5.551115123125783e-17,
+        "max_rel_nonzero": 2.4443482788515146e-16,
+        "failed": 0
+      },
+      "speed": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "left": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "right": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "xy_between": {
+        "count": 982,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "locate": {
+        "count": 1955,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "project_idx": {
+        "count": 1955,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "project_s": {
+        "count": 1955,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "project_d": {
+        "count": 1955,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "s_diff": {
+        "count": 8,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "updated_speed": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "updated_x": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "updated_y": {
+        "count": 488,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "pp_steer": {
+        "count": 2730,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "pp_target_idx": {
+        "count": 2730,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "pp_target_xy": {
+        "count": 5460,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      },
+      "pp_guided_steer": {
+        "count": 2730,
+        "max_abs": 0.0,
+        "max_rel_nonzero": 0.0,
+        "failed": 0
+      }
+    }
+  }
+}

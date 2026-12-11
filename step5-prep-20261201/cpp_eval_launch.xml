@@ -1,0 +1,16 @@
+<launch>
+  <arg name="config"/>
+  <arg name="log_path"/>
+  <arg name="profile_path"/>
+  <node pkg="adp_mppi_racer" exec="mppi_racer_cpp" name="mppi_racer_cpp" output="screen">
+    <param from="$(var config)"/>
+    <param name="log_path" value="$(var log_path)"/>
+    <param name="profile_path" value="$(var profile_path)"/>
+  </node>
+  <include file="$(find-pkg-share perception)/launch/perception_launch.xml">
+    <arg name="param_file" value="$(find-pkg-share stack_master)/config/opponent_tracker_params.yaml"/>
+  </include>
+  <include file="$(find-pkg-share perception_cpp)/launch/perception_launch.xml">
+    <arg name="param_file" value="$(find-pkg-share stack_master)/config/opponent_tracker_params_cpp.yaml"/>
+  </include>
+</launch>

@@ -1,0 +1,121 @@
+seed,obstacles,lap,candidate_count,placed,recipe,relaxed,candidate_ids
+2026,1,0,7564,1,spread:1.0 chicane:1:0.10 forced:1:0.20,"chicane: dropped, no room left in num_obstacles",s021d+01t0
+2026,1,1,7564,1,spread:1.0 forced:2:0.20,"forced: dropped, no room left in num_obstacles",s039d-01t3
+2026,1,2,7564,1,spread:1.0 chicane:1:0.10 forced:1:0.20,"chicane: dropped, no room left in num_obstacles",s043d+00t1
+2026,1,3,7564,1,spread:1.0 chicane:1:0.10 forced:1:0.20,"chicane: dropped, no room left in num_obstacles",s028d+00t2
+2026,1,4,7564,1,spread:1.0 chicane:1:0.10 forced:1:0.20,"chicane: dropped, no room left in num_obstacles",s037d+00t2
+2026,1,5,7564,1,chicane:2:0.10,"chicane: dropped, no room left in num_obstacles",s029d+01t0
+2026,1,6,7564,1,spread:1.0 chicane:1:0.10 forced:1:0.20,"chicane: dropped, no room left in num_obstacles",s073d+01t3
+2026,1,7,7564,1,spread:1.0 forced:2:0.20,"forced: dropped, no room left in num_obstacles",s043d+01t2
+2026,1,8,7564,1,spread:0.5 forced:1:0.30 either:1:0.20,"either: dropped, no room left in num_obstacles",s034d+00t0
+2026,1,9,7564,1,spread:0.5 forced:1:0.30 either:1:0.20,"either: dropped, no room left in num_obstacles",s029d+02t2
+2026,3,0,7564,3,spread:1.0 chicane:1:0.10 forced:1:0.20,,s008d+02t1 s012d-01t3 s042d-01t2
+2026,3,1,7564,3,spread:1.0 forced:2:0.20,,s039d-01t3 s005d+01t1 s062d+14t1
+2026,3,2,7564,3,spread:1.0 chicane:1:0.10 forced:1:0.20,,s043d+00t1 s038d+00t3 s073d+00t2
+2026,3,3,7564,3,spread:1.0 chicane:1:0.10 forced:1:0.20,,s001d+01t3 s005d-01t3 s042d+00t3
+2026,3,4,7564,3,spread:1.0 chicane:1:0.10 forced:1:0.20,,s037d+00t2 s035d-02t2 s005d+01t0
+2026,3,5,7564,3,chicane:2:0.10,"chicane: dropped, no room left in num_obstacles",s029d+01t0 s026d+02t1 s061d+09t3
+2026,3,6,7564,3,spread:1.0 chicane:1:0.10 forced:1:0.20,,s073d+01t3 s068d+01t0 s012d+00t2
+2026,3,7,7564,3,spread:1.0 forced:2:0.20,,s043d+01t2 s075d+00t0 s012d-10t1
+2026,3,8,7564,3,spread:0.5 forced:1:0.30 either:1:0.20,,s034d+00t0 s065d-01t1 s048d-07t3
+2026,3,9,7564,3,spread:0.5 forced:1:0.30 either:1:0.20,,s029d+02t2 s009d+01t2 s047d-09t1
+2026,5,0,7564,5,spread:1.0 chicane:1:0.10 forced:1:0.20,,s008d+02t1 s012d-01t3 s030d+01t0 s063d-09t3 s081d+07t0
+2026,5,1,7564,5,spread:1.0 forced:2:0.20,,s039d-01t3 s005d+01t1 s058d+08t3 s078d+02t2 s020d+00t3
+2026,5,2,7564,4,spread:1.0 chicane:1:0.10 forced:1:0.20,,s043d+00t1 s038d+00t3 s073d+00t2 s003d+15t2
+2026,5,3,7564,5,spread:1.0 chicane:1:0.10 forced:1:0.20,,s001d+01t3 s005d-01t3 s028d+00t2 s052d-04t0 s074d+17t1
+2026,5,4,7564,4,spread:1.0 chicane:1:0.10 forced:1:0.20,,s037d+00t2 s035d-02t2 s015d-02t3 s069d-03t3
+2026,5,5,7564,5,chicane:2:0.10,,s029d+01t0 s026d+02t1 s083d-01t0 s081d+02t2 s061d+09t3
+2026,5,6,7564,5,spread:1.0 chicane:1:0.10 forced:1:0.20,,s073d+01t3 s068d+01t0 s012d+00t2 s032d+07t3 s051d+07t1
+2026,5,7,7564,5,spread:1.0 forced:2:0.20,,s043d+01t2 s075d+00t0 s012d-10t1 s059d+03t1 s027d+15t2
+2026,5,8,7564,5,spread:0.5 forced:1:0.30 either:1:0.20,,s034d+00t0 s065d-01t1 s048d-07t3 s023d-07t3 s002d+08t1
+2026,5,9,7564,5,spread:0.5 forced:1:0.30 either:1:0.20,,s029d+02t2 s009d+01t2 s047d-09t1 s079d+08t0 s065d-02t1
+2028,1,0,7564,1,spread:0.5 forced:1:0.30 either:1:0.20,"either: dropped, no room left in num_obstacles",s005d+01t2
+2028,1,1,7564,1,spread:0.5 forced:1:0.30 either:1:0.20,"either: dropped, no room left in num_obstacles",s031d+01t2
+2028,1,2,7564,1,spread:1.0 forced:2:0.20,"forced: dropped, no room left in num_obstacles",s030d+02t2
+2028,1,3,7564,1,spread:1.0 chicane:1:0.10 forced:1:0.20,"chicane: dropped, no room left in num_obstacles",s023d+00t2
+2028,1,4,7564,1,spread:0.5 forced:1:0.30 either:1:0.20,"either: dropped, no room left in num_obstacles",s014d-01t1
+2028,1,5,7564,1,spread:1.0 forced:2:0.20,"forced: dropped, no room left in num_obstacles",s021d+00t2
+2028,1,6,7564,1,spread:0.5 forced:1:0.30 either:1:0.20,"either: dropped, no room left in num_obstacles",s042d+00t0
+2028,1,7,7564,1,spread:1.0 forced:2:0.20,"forced: dropped, no room left in num_obstacles",s042d-01t2
+2028,1,8,7564,1,chicane:2:0.10,"chicane: dropped, no room left in num_obstacles",s002d+02t0
+2028,1,9,7564,1,spread:1.0 chicane:1:0.10 forced:1:0.20,"chicane: dropped, no room left in num_obstacles",s006d+02t1
+2028,3,0,7564,3,spread:0.5 forced:1:0.30 either:1:0.20,,s005d+01t2 s064d+00t2 s028d+10t0
+2028,3,1,7564,3,spread:0.5 forced:1:0.30 either:1:0.20,,s031d+01t2 s061d+00t2 s012d-08t3
+2028,3,2,7564,3,spread:1.0 forced:2:0.20,,s030d+02t2 s006d-01t1 s052d-01t1
+2028,3,3,7564,3,spread:1.0 chicane:1:0.10 forced:1:0.20,,s023d+00t2 s027d-01t0 s074d-01t1
+2028,3,4,7564,3,spread:0.5 forced:1:0.30 either:1:0.20,,s014d-01t1 s046d-01t2 s074d+10t2
+2028,3,5,7564,3,spread:1.0 forced:2:0.20,,s021d+00t2 s073d+01t3 s049d+07t3
+2028,3,6,7564,3,spread:0.5 forced:1:0.30 either:1:0.20,,s042d+00t0 s053d-01t0 s079d+20t3
+2028,3,7,7564,3,spread:1.0 forced:2:0.20,,s042d-01t2 s073d+00t3 s003d-01t3
+2028,3,8,7564,3,chicane:2:0.10,"chicane: dropped, no room left in num_obstacles",s002d+02t0 s006d+01t3 s083d-10t0
+2028,3,9,7564,3,spread:1.0 chicane:1:0.10 forced:1:0.20,,s069d+01t3 s072d-01t1 s006d+02t1
+2028,5,0,7564,5,spread:0.5 forced:1:0.30 either:1:0.20,,s005d+01t2 s064d+00t2 s055d-14t2 s028d+10t0 s042d-01t2
+2028,5,1,7564,5,spread:0.5 forced:1:0.30 either:1:0.20,,s031d+01t2 s061d+00t2 s012d-08t3 s043d+11t0 s053d-09t3
+2028,5,2,7564,5,spread:1.0 forced:2:0.20,,s030d+02t2 s015d-02t3 s047d+10t1 s084d-13t3 s069d-03t1
+2028,5,3,7564,5,spread:1.0 chicane:1:0.10 forced:1:0.20,,s023d+00t2 s027d-01t0 s074d-01t1 s052d+06t3 s003d+05t1
+2028,5,4,7564,5,spread:0.5 forced:1:0.30 either:1:0.20,,s014d-01t1 s046d-01t2 s074d+10t2 s005d+11t0 s023d-06t0
+2028,5,5,7564,5,spread:1.0 forced:2:0.20,,s021d+00t2 s073d+01t3 s037d-04t2 s053d-16t2 s006d+06t1
+2028,5,6,7564,5,spread:0.5 forced:1:0.30 either:1:0.20,,s042d+00t0 s053d-01t0 s079d+20t3 s006d+20t1 s065d+17t3
+2028,5,7,7564,5,spread:1.0 forced:2:0.20,,s042d-01t2 s073d+00t3 s021d-03t1 s003d-01t3 s058d-12t1
+2028,5,8,7564,5,chicane:2:0.10,,s002d+02t0 s006d+01t3 s008d-01t0 s004d+02t2 s083d-10t0
+2028,5,9,7564,5,spread:1.0 chicane:1:0.10 forced:1:0.20,,s069d+01t3 s072d-01t1 s006d+02t1 s047d-07t3 s024d-06t3
+2030,1,0,7564,1,spread:0.5 forced:1:0.30 either:1:0.20,"either: dropped, no room left in num_obstacles",s007d+01t3
+2030,1,1,7564,1,spread:1.0 chicane:1:0.10 forced:1:0.20,"chicane: dropped, no room left in num_obstacles",s007d+00t0
+2030,1,2,7564,1,spread:1.0 forced:2:0.20,"forced: dropped, no room left in num_obstacles",s029d+00t2
+2030,1,3,7564,1,spread:1.0 chicane:1:0.10 forced:1:0.20,"chicane: dropped, no room left in num_obstacles",s007d+01t3
+2030,1,4,7564,1,chicane:2:0.10,"chicane: dropped, no room left in num_obstacles",s079d+03t2
+2030,1,5,7564,1,spread:1.0 chicane:1:0.10 forced:1:0.20,"chicane: dropped, no room left in num_obstacles",s024d+00t2
+2030,1,6,7564,1,spread:1.0 forced:2:0.20,"forced: dropped, no room left in num_obstacles",s033d+01t0
+2030,1,7,7564,1,spread:1.0 forced:2:0.20,"forced: dropped, no room left in num_obstacles",s018d+01t3
+2030,1,8,7564,1,spread:0.5 forced:1:0.30 either:1:0.20,"either: dropped, no room left in num_obstacles",s023d-01t3
+2030,1,9,7564,1,chicane:2:0.10,"chicane: dropped, no room left in num_obstacles",s010d+06t1
+2030,3,0,7564,3,spread:0.5 forced:1:0.30 either:1:0.20,,s007d+01t3 s083d+00t0 s024d-09t1
+2030,3,1,7564,3,spread:1.0 chicane:1:0.10 forced:1:0.20,,s068d+02t3 s070d-01t2 s007d+00t0
+2030,3,2,7564,3,spread:1.0 forced:2:0.20,,s029d+00t2 s077d+00t3 s001d-02t3
+2030,3,3,7564,3,spread:1.0 chicane:1:0.10 forced:1:0.20,,s079d-02t3 s082d+02t3 s021d+00t1
+2030,3,4,7564,3,chicane:2:0.10,"chicane: dropped, no room left in num_obstacles",s044d+02t1 s048d+02t0 s079d+03t2
+2030,3,5,7564,3,spread:1.0 chicane:1:0.10 forced:1:0.20,,s059d-02t2 s057d+02t0 s024d+00t2
+2030,3,6,7564,3,spread:1.0 forced:2:0.20,,s033d+01t0 s007d-01t2 s078d+13t2
+2030,3,7,7564,3,spread:1.0 forced:2:0.20,,s018d+01t3 s040d-01t1 s068d+20t3
+2030,3,8,7564,3,spread:0.5 forced:1:0.30 either:1:0.20,,s023d-01t3 s079d+01t1 s052d-02t3
+2030,3,9,7564,3,chicane:2:0.10,"chicane: dropped, no room left in num_obstacles",s038d-01t1 s036d-01t0 s010d+06t1
+2030,5,0,7564,5,spread:0.5 forced:1:0.30 either:1:0.20,,s007d+01t3 s083d+00t0 s024d-09t1 s053d-19t0 s039d+02t3
+2030,5,1,7564,4,spread:1.0 chicane:1:0.10 forced:1:0.20,,s068d+02t3 s070d-01t2 s007d+00t0 s037d-08t2
+2030,5,2,7564,5,spread:1.0 forced:2:0.20,,s029d+00t2 s013d-01t2 s065d+09t0 s080d-05t0 s048d+04t3
+2030,5,3,7564,5,spread:1.0 chicane:1:0.10 forced:1:0.20,,s079d-02t3 s082d+02t3 s007d+01t3 s047d-05t0 s027d+13t3
+2030,5,4,7564,5,chicane:2:0.10,,s044d+02t1 s048d+02t0 s059d+02t0 s057d-01t2 s079d+03t2
+2030,5,5,7564,5,spread:1.0 chicane:1:0.10 forced:1:0.20,,s059d-02t2 s057d+02t0 s024d+00t2 s085d+05t1 s007d+21t0
+2030,5,6,7564,5,spread:1.0 forced:2:0.20,,s033d+01t0 s016d-02t3 s078d+13t2 s062d+07t3 s001d-04t1
+2030,5,7,7564,5,spread:1.0 forced:2:0.20,,s018d+01t3 s040d-01t1 s068d+20t3 s084d-19t0 s002d-08t3
+2030,5,8,7564,5,spread:0.5 forced:1:0.30 either:1:0.20,,s023d-01t3 s079d+01t1 s052d-02t3 s009d-03t3 s036d-01t1
+2030,5,9,7564,5,chicane:2:0.10,,s038d-01t1 s036d-01t0 s003d+02t1 s000d-01t0 s010d+06t1
+2031,1,0,7564,1,spread:1.0 forced:2:0.20,"forced: dropped, no room left in num_obstacles",s077d+00t3
+2031,1,1,7564,1,spread:1.0 forced:2:0.20,"forced: dropped, no room left in num_obstacles",s034d+02t1
+2031,1,2,7564,1,spread:1.0 forced:2:0.20,"forced: dropped, no room left in num_obstacles",s027d+00t0
+2031,1,3,7564,1,spread:1.0 forced:2:0.20,"forced: dropped, no room left in num_obstacles",s007d+01t3
+2031,1,4,7564,1,spread:0.5 forced:1:0.30 either:1:0.20,"either: dropped, no room left in num_obstacles",s030d+00t1
+2031,1,5,7564,1,spread:1.0 chicane:1:0.10 forced:1:0.20,"chicane: dropped, no room left in num_obstacles",s074d+00t1
+2031,1,6,7564,1,spread:1.0 forced:2:0.20,"forced: dropped, no room left in num_obstacles",s014d+00t3
+2031,1,7,7564,1,chicane:2:0.10,"chicane: dropped, no room left in num_obstacles",s032d-01t1
+2031,1,8,7564,1,chicane:2:0.10,"chicane: dropped, no room left in num_obstacles",s070d+17t1
+2031,1,9,7564,1,spread:1.0 chicane:1:0.10 forced:1:0.20,"chicane: dropped, no room left in num_obstacles",s037d-02t2
+2031,3,0,7564,3,spread:1.0 forced:2:0.20,,s077d+00t3 s017d-01t1 s050d+05t1
+2031,3,1,7564,3,spread:1.0 forced:2:0.20,,s034d+02t1 s006d+00t2 s073d+07t0
+2031,3,2,7564,3,spread:1.0 forced:2:0.20,,s027d+00t0 s074d+01t0 s005d+21t2
+2031,3,3,7564,3,spread:1.0 forced:2:0.20,,s007d+01t3 s043d-01t3 s081d+15t0
+2031,3,4,7564,3,spread:0.5 forced:1:0.30 either:1:0.20,,s030d+00t1 s002d+00t3 s067d+04t3
+2031,3,5,7564,3,spread:1.0 chicane:1:0.10 forced:1:0.20,,s069d+02t2 s074d+00t1 s006d+01t3
+2031,3,6,7564,3,spread:1.0 forced:2:0.20,,s014d+00t3 s039d-01t3 s071d+04t1
+2031,3,7,7564,3,chicane:2:0.10,"chicane: dropped, no room left in num_obstacles",s032d-01t1 s037d+00t1 s070d+13t2
+2031,3,8,7564,3,chicane:2:0.10,"chicane: dropped, no room left in num_obstacles",s005d+00t2 s001d+02t2 s070d+17t1
+2031,3,9,7564,3,spread:1.0 chicane:1:0.10 forced:1:0.20,,s072d-02t1 s067d+01t2 s037d-02t2
+2031,5,0,7564,5,spread:1.0 forced:2:0.20,,s077d+00t3 s017d-01t1 s000d-03t2 s050d+05t1 s034d+05t0
+2031,5,1,7564,5,spread:1.0 forced:2:0.20,,s034d+02t1 s015d-02t2 s053d-13t1 s073d+07t0 s000d+00t1
+2031,5,2,7564,5,spread:1.0 forced:2:0.20,,s027d+00t0 s045d-01t1 s067d+14t2 s005d+21t2 s083d-07t2
+2031,5,3,7564,5,spread:1.0 forced:2:0.20,,s007d+01t3 s043d-01t3 s064d+01t0 s081d+15t0 s027d+11t1
+2031,5,4,7564,5,spread:0.5 forced:1:0.30 either:1:0.20,,s030d+00t1 s002d+00t3 s021d-07t2 s067d+04t3 s083d-03t2
+2031,5,5,7564,5,spread:1.0 chicane:1:0.10 forced:1:0.20,,s069d+02t2 s074d+00t1 s006d+01t3 s041d+07t0 s023d-07t3
+2031,5,6,7564,4,spread:1.0 forced:2:0.20,,s014d+00t3 s039d-01t3 s071d+04t1 s054d-11t3
+2031,5,7,7564,5,chicane:2:0.10,,s032d-01t1 s037d+00t1 s043d+02t3 s047d+02t0 s070d+13t2
+2031,5,8,7564,5,chicane:2:0.10,,s005d+00t2 s001d+02t2 s043d+02t1 s040d+01t3 s070d+17t1
+2031,5,9,7564,4,spread:1.0 chicane:1:0.10 forced:1:0.20,,s072d-02t1 s067d+01t2 s037d-02t2 s009d+11t1

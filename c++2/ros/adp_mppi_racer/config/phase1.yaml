@@ -1,0 +1,7 @@
+mppi_racer_cpp:
+  ros__parameters:
+    control_rate: 40.0
+    raw_obstacles: 0
+    cond_decel: 0
+    shield_stuck_escape: 0
+    grp_plan: 0

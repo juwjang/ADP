@@ -1,0 +1,65 @@
+action	class	path	bytes	role
+include	문서	c++1/HANDOVER_CURRENT.md	69826	담당 A 현재 인수인계
+include	문서	step5-prep-20261201/AUDIT.md	22432	기존 증거 감사·GT 토픽도·배치 원인·시간/디스크 예산
+include	문서	step5-prep-20261201/GIT_SCOPE.tsv	10089	포함 경로, 바이트 수, 역할 및 제외 대상
+include	문서	step5-prep-20261201/HANDOFF.md	3505	B 및 상태 추정·Perception 전달문
+include	문서	step5-prep-20261201/REPORT.md	29366	최초 Step 5 사전 검증 기록·재현법
+include	소규모 요약	step5-prep-20261201/audit-sources.sha256	2399	컨테이너 설치 설정·소스 17개의 지문
+include	재현 도구·설정	step5-prep-20261201/check_map.py	1891	실제 ROS 및 race manager 판독기·map resolver 확인
+include	소규모 요약	step5-prep-20261201/configs/matrix.csv	6674	216개 계획 행과 각 군의 순서
+include	재현 도구·설정	step5-prep-20261201/configs/p1_base.yaml	705	Phase 1 BASE 입력 설정
+include	재현 도구·설정	step5-prep-20261201/configs/p2_off.yaml	831	Phase 2 OFF 입력 설정
+include	재현 도구·설정	step5-prep-20261201/configs/p2_y.yaml	871	Phase 2 Y 입력 설정
+include	소규모 요약	step5-prep-20261201/configs/parameters.csv	7062	전체 ROS 타입·기본값·실효값
+include	소규모 요약	step5-prep-20261201/configs/placement-schedule.csv	12107	120개 오프라인 배치의 후보 ID·실제 수·완화 기록
+include	재현 도구·설정	step5-prep-20261201/cpp_eval_launch.xml	740	C++ 노드, detect, tracking 결선 정의
+include	소규모 요약	step5-prep-20261201/evidence.sha256	1962	최초 실행 외부 증거 지문 23개
+include	소규모 요약	step5-prep-20261201/gaps/raw.sha256	3534	과거 callbacks/spans 입력 36개의 지문
+include	소규모 요약	step5-prep-20261201/gaps/summary.csv	10058	반복·구간별 복원 성능 통계 132행
+include	소규모 요약	step5-prep-20261201/geometry-results.json	7004	Python 대비 두 버전 필드별 오차·표본 수
+include	재현 도구·설정	step5-prep-20261201/geometry.cpp	2738	고정 A C++ 라이브러리 관찰 프로그램
+include	재현 도구·설정	step5-prep-20261201/geometry.py	5711	Python 기준·표본·두 C++ 실행 및 엄격 수치 판정
+include	재현 도구·설정	step5-prep-20261201/inspect_params.py	2561	격리 노드의 ROS parameter 서비스 실측
+include	재현 도구·설정	step5-prep-20261201/parameter_table.py	1770	Python 선언과 실제 서비스 응답 매핑
+include	재현 도구·설정	step5-prep-20261201/pf_start.py	572	EV2 출발 전 PF 수렴 검사 호출
+include	재현 도구·설정	step5-prep-20261201/placements.py	2012	설치된 후보·draw 함수로 seed·lap별 예상 배치 계산
+include	재현 도구·설정	step5-prep-20261201/prepare_configs.py	1946	BASE에서 세 YAML 및 균형 순서표 생성
+include	재현 도구·설정	step5-prep-20261201/prepare_view.sh	405	외부 지도와 기존 stack_master 경로 연결
+include	재현 도구·설정	step5-prep-20261201/recheck.sh	2075	외부 의존성을 사용한 새 디렉터리 재현
+include	재현 도구·설정	step5-prep-20261201/restore_gaps.py	2274	원시 ns와 warmup 플래그로 과거 CSV 집계
+include	재현 도구·설정	step5-prep-20261201/run_trial.sh	4078	인수 이후 run별 환경 시작·종료 및 증거 수집
+include	재현 도구·설정	step5-prep-20261201/setup_paths.sh	923	비교군별 ROS overlay·지도·scaler 선택
+include	재현 도구·설정	step5-prep-20261201/timing.py	2458	범위별 분포·25 ms 초과·발행/수신 간격 집계
+include	재현 도구·설정	step5-prep-20261201/trial_summary.py	2470	로그에서 정지·관측·배치 미달·실패 요약
+include	재현 도구·설정	step5-prep-20261201/watch_trial.py	6799	주행 입력 준비·제어기 감독·종료 사유 및 시각 기록
+exclude	기존 사용자 파일	c++1/PHASE2_HANDOFF_TO_B.md	6268	기존 미추적 인수인계 원본 보존
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/base-args.log	2033	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	지도 원본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/berlin/berlin.png	2606	제공 지도 묶음. 재배포 권한 미확인, 외부 경로·지문만 공유
+exclude	지도 원본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/berlin/berlin.yaml	126	제공 지도 묶음. 재배포 권한 미확인, 외부 경로·지문만 공유
+exclude	지도 원본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/berlin/global_waypoints.json	3361820	제공 지도 묶음. 재배포 권한 미확인, 외부 경로·지문만 공유
+exclude	지도 원본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/berlin/speed_scaling.yaml	56	제공 지도 묶음. 재배포 권한 미확인, 외부 경로·지문만 공유
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/build1	6971737	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/build1.log	130	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/colcon-log	147133	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/cpp-args.log	272	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	외부 검증 출력	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/geometry/cpp1.json	495657	전체 payload·질의·실행 파일 또는 저장소 요약의 원본
+exclude	외부 검증 출력	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/geometry/cpp2.json	495657	전체 payload·질의·실행 파일 또는 저장소 요약의 원본
+exclude	외부 검증 출력	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/geometry/geometry1	355072	전체 payload·질의·실행 파일 또는 저장소 요약의 원본
+exclude	외부 검증 출력	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/geometry/geometry2	368944	전체 payload·질의·실행 파일 또는 저장소 요약의 원본
+exclude	외부 검증 출력	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/geometry/queries.json	109563	전체 payload·질의·실행 파일 또는 저장소 요약의 원본
+exclude	외부 검증 출력	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/geometry/results.json	7004	전체 payload·질의·실행 파일 또는 저장소 요약의 원본
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/geometry.log	299	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/install1	2014891	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/map-check.log	2005	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/map-view	0	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/no-input-check	733	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/numba	0	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/parameters	43575	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/placement-schedule.csv	12107	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/placements.csv	2253	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/race-args.log	488	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/reproduction1	1923167	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/scaler.log	98	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/skip-check.log	300	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/skipped-input-check	0	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합
+exclude	빌드·캐시·로그·재현 사본	/home/leejuwhan/shared_dir/adp-step5-prep-20261201/watch-help.txt	500	shared 보존. 디렉터리 바이트는 심볼릭 링크 제외 일반 파일의 논리 크기 합

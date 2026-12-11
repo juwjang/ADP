@@ -130,7 +130,6 @@
 | `escape_speed_min` | `0.1` | m/s | 노드 설정 또는 해당 조건의 임계값 | `tables/archive_1127/pkg_h4_stuck/mppi_racer/node.py:80#escape_speed_min` |
 | `escape_predict_s` | `0.1` | 초 | 노드 설정 또는 해당 조건의 임계값 | `tables/archive_1127/pkg_h4_stuck/mppi_racer/node.py:81#escape_predict_s` |
 | `vis_cap_scale` | `1.0` | 無次元 또는 항별 단위 | 노드 설정 또는 해당 조건의 임계값 | `tables/archive_1127/pkg_h4_stuck/mppi_racer/node.py:86#vis_cap_scale` |
-| `vis_cap_file` | `` | 無次元 또는 항별 단위 | 노드 설정 또는 해당 조건의 임계값 | `tables/archive_1127/pkg_h4_stuck/mppi_racer/node.py:88#vis_cap_file` |
 | `log_path` | `` | 無次元 또는 항별 단위 | 노드 설정 또는 해당 조건의 임계값 | `tables/archive_1127/pkg_h4_stuck/mppi_racer/node.py:95#log_path` |
 | `profile_path` | `` | 無次元 또는 항별 단위 | 노드 설정 또는 해당 조건의 임계값 | `tables/archive_1127/pkg_h4_stuck/mppi_racer/node.py:97#profile_path` |
 
