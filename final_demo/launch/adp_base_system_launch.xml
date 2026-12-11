@@ -7,6 +7,7 @@
   <arg name="pose_source" default="pf" description="sim only: drive on pf (particle filter) or gt (ground truth) pose" />
   <arg name="loc_algorithm" default="slam" description="'slam' / 'synpf' to switch localisation algorithm" />
   <arg name="raceline_dir" default="/home/misys/ADP/final_demo/raceline" description="ADP: folder holding the global_waypoints.json used as the MPPI reference line" />
+  <arg name="speed_scaling_file" default="$(find-pkg-prefix stack_master)/../../stack_master/maps/$(var map_name)/speed_scaling.yaml" description="ADP: speed_scaler parameter file; run_final_demo.sh passes a fallback when the map folder has none" />
 
   <let name="sensors_config" value="$(find-pkg-share stack_master)/config/sensors.yaml" />
   <let name="mux_config" value="$(find-pkg-share stack_master)/config/mux.yaml" />
@@ -90,7 +91,7 @@
 
   <!-- launch speed scaler -->
   <node pkg="speed_scaler" name="speed_scaler" exec="speed_scaler">
-    <param from="$(var map_path)/speed_scaling.yaml" />
+    <param from="$(var speed_scaling_file)" />
   </node>
 
   <!-- launch lap analyser -->

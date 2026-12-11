@@ -17,13 +17,21 @@
 - 확인: 컨테이너 안에서 `nvidia-smi`가 GPU 이름을 보여 주면 된다.
 
 ### 1. 실행 (설치가 끝난 `misys:final_demo` 이미지)
-장애물 수를 첫 번째 값으로 준다(1, 3, 5). 두 번째 값은 장애물 배치 seed이고 빼면 매번 무작위다.
+장애물 수를 첫 번째 값으로 준다(1, 3, 5). 두 번째 값은 장애물 배치 seed이고 빼거나 `-1`이면 매번 무작위다. 세 번째 값은 맵이고 빼면 `berlin`이다.
 ```bash
 bash /home/misys/run_final_demo.sh 5
 ```
+다른 맵에서 돌릴 때는 세 번째 값에 `race_stack/stack_master/maps`의 폴더 이름을 준다(seed를 비우려면 `-1`).
+```bash
+bash /home/misys/run_final_demo.sh 3 -1 hyhall12
+```
+- 맵을 바꿔도 MPPI 노드와 설정 파일(`config/st82_params.yaml`)은 그대로다. 맵에 따라 바뀌는 것은 지도, 레이싱 라인, 출발 위치뿐이다.
+- 레이싱 라인: `berlin`은 우리 레이스라인(`final_demo/raceline`), 다른 맵은 그 맵 폴더의 `global_waypoints.json`(race manager가 장애물 배치와 채점에 쓰는 파일과 같다).
+- 출발 위치: `berlin`은 아래처럼 `sim.yaml`에서 읽는다. 다른 맵은 `sim.yaml` 좌표가 Berlin 것이라 맞지 않으므로, 그 맵 레이싱 라인의 s = 0.5 m 점과 그 점의 접선 방향을 쓴다(12/11 공지의 출발 규칙).
+- 시험한 맵(12/12, 장애물 1·3개): hyhall12, hall, hangar_1905_v0, teras, glc_ot_ez, GLC_smile_small, small_hall. small_hall은 레이싱 라인에 차가 돌 수 없는 꺾임(반지름 0.23 m)이 있어 그 자리에서 벽에 닿는다. hangar_1905_v0 폴더에는 `speed_scaling.yaml`이 없어 패키지의 것을 대신 쓴다(속도 배율은 스크립트가 정하므로 주행은 같다).
 - 시뮬, PF 측위, 인식, MPPI 플래너·제어기, race manager가 순서대로 켜지고 RViz 창이 하나 뜬다(시뮬레이터 브리지 launch가 `forza_rviz.rviz`로 띄우는 창이고, 레이싱 라인·장애물·측위가 모두 보인다). 출발 위치 지정(RViz의 2D Pose Estimate와 같은 `/initialpose`)도 스크립트가 한다: 시뮬레이터가 차를 놓은 위치(`/bridge`의 `sx`, `sy`, `stheta`, 즉 `stack_master/config/SIM/sim.yaml`)를 읽어 PF를 그 위치로 맞추고, PF 출력이 그 위치에 모였는지만 확인한다(GT 미사용). 약 30초 뒤 차가 출발한다.
 - 끝내려면 그 터미널에서 `Ctrl+C`를 누른다. 띄운 노드가 모두 정리된다.
-- 결과: race manager 결과는 `/home/misys/final_demo_logs/<시각>_obs<N>/`에, 노드 로그도 같은 폴더에 남는다.
+- 결과: race manager 결과는 `/home/misys/final_demo_logs/<시각>_<맵>_obs<N>/`에, 노드 로그도 같은 폴더에 남는다.
 - RViz는 실행 스크립트가 따로 띄우지 않는다. 예전 옵션 `--no-rviz`는 붙여도 무시된다(수업 브리지 launch에 RViz를 끄는 인자가 없다). 화면 없이 돌려도 RViz만 꺼지고 주행은 된다.
 
 ### 1-1. 충돌 뒤 재출발
