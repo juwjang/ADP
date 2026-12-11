@@ -10,6 +10,7 @@ using Shape = std::vector<std::size_t>;
 struct Field {
     Shape shape;
     Array values;
+    // Field 함수는 이주환 담당
     Field(double scalar) : values{scalar} {}
     Field(Shape shape, Array values);
     explicit Field(Shape shape);

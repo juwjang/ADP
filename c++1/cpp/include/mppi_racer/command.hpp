@@ -8,10 +8,12 @@ namespace mppi_racer {
 
 class SteeringObserver {
 public:
+    // SteeringObserver 함수는 이주환 담당
     explicit SteeringObserver(double rate) : rate(rate) {}
 
     double estimate(double now);
     void command(double target, double now);
+    // target_angle 함수는 이주환 담당
     double target_angle() const { return target; }
 
 protected:

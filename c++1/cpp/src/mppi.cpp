@@ -5,33 +5,41 @@
 
 namespace mppi_racer {
 namespace {
+// extent 함수는 이주환 담당
 std::size_t extent(int n) {
     if (n<0) throw std::invalid_argument("negative MPPI extent");
     return static_cast<std::size_t>(n);
 }
+// forward_count 함수는 이주환 담당
 int forward_count(double count) {
     if (!std::isfinite(count) || count>std::numeric_limits<int>::max())
         throw std::domain_error("unrepresentable track lookahead");
     return count<1. ? 1 : static_cast<int>(count);
 }
+// wrapped_index 함수는 이주환 담당
 int wrapped_index(long long index,int n) {
     return modulo(static_cast<int>(index%n),n);
 }
+// monotonic_seconds 함수는 이주환 담당
 double monotonic_seconds() {
     return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
+// clip 함수는 이주환 담당
 double clip(double v,double lo,double hi) { return std::min(std::max(v,lo),hi); }
 }
 
+// wrap_angle 함수는 이주환 담당
 double wrap_angle(double a) {
     const double pi=std::acos(-1.);
     return modulo(a+pi,2*pi)-pi;
 }
+// make_planner 함수는 이주환 담당
 std::unique_ptr<PlannerRuntime> make_planner(TrackGeometry& geometry, MPPIParams params,
                                             std::optional<std::uint64_t> seed) {
     return std::make_unique<MPPI>(geometry, params, seed);
 }
 
+// apply_speed_profile 함수는 이주환 담당
 void MPPI::apply_speed_profile(PreparedSpeedProfile profile) {
     if (profile.owner_ != &track || profile.values_.size() != track.data().s.size())
         throw std::invalid_argument("speed profile must be prepared for this track and applied once");
@@ -47,34 +55,43 @@ void MPPI::swap_speed_profile(PreparedSpeedProfile profile) {
     profile.owner_->track_.vx.swap(profile.values_);
 }
 
+// MPPI 함수는 이주환 담당
 MPPI::MPPI(const TrackGeometry& geometry,MPPIParams p,std::optional<std::uint64_t> seed,Clock clock)
     : track(geometry), params(p), u({extent(p.horizon),2}), times(extent(p.horizon)),
       clock_(clock ? std::move(clock) : Clock(monotonic_seconds)), rng_(seed ? *seed : std::random_device{}()) {
+    // footprint 옵션은 장주원 담당
     if ((p.footprint<0 || p.footprint>2) ||
         !std::isfinite(p.fp_front) || !std::isfinite(p.fp_rear) ||
         !std::isfinite(p.fp_half_width) || !std::isfinite(p.fp_margin) ||
         p.fp_front<0. || p.fp_rear<0. || p.fp_half_width<0. || p.fp_margin<0. ||
         !(p.fp_front>p.fp_rear))
         throw std::invalid_argument("invalid footprint parameters");
+    // wall_lag_tau, wall_lag_hit 옵션은 장주원 담당
     if (!(p.wall_lag_tau>=0.)) throw std::invalid_argument("wall_lag_tau must be >= 0");
     if (p.wall_lag_hit<0 || p.wall_lag_hit>1) throw std::invalid_argument("wall_lag_hit must be 0 or 1");
+    // st_cmd_brake, st_cmd_acc, st_cmd_look, st_cmd_steps 옵션은 장주원 담당
     if (!(p.st_cmd_brake>=0.) || !(p.st_cmd_acc>=0.) || p.st_cmd_look<1 || p.st_cmd_steps<0)
         throw std::invalid_argument("st_cmd_brake, st_cmd_acc >= 0, st_cmd_look >= 1, st_cmd_steps >= 0");
+    // st_imu 옵션은 이주환 담당
     if (p.st_imu<0 || p.st_imu>1 || p.st_imu_acc_steps<0) throw std::invalid_argument("st_imu must be 0 or 1, st_imu_acc_steps >= 0");
     if (!(p.exploration_fraction>=0 && p.exploration_fraction<=1))
         throw std::invalid_argument("exploration_fraction must be in [0, 1]");
+    // grp_extent_only, grp_extent_mem 옵션은 장주원 담당
     if (!(p.grp_extent_only>=0.))
         throw std::invalid_argument("grp_extent_only must be >= 0");
     if (p.grp_extent_mem<0)
         throw std::invalid_argument("grp_extent_mem must be >= 0");
+    // under_slope, under_look 옵션은 장주원 담당
     if (!(p.under_slope>=0.) || !(p.under_look>0.))
         throw std::invalid_argument("under_slope must be >= 0 and under_look > 0");
+    // grp_sliver_mppi 옵션은 장주원 담당
     if (!(p.grp_sliver_mppi>=0.))
         throw std::invalid_argument("grp_sliver_mppi must be >= 0");
     if (p.margin_squeeze && !(0. < p.squeeze_floor_d && p.squeeze_floor_d <= p.obs_margin_d))
         throw std::invalid_argument("margin_squeeze requires 0 < squeeze_floor_d <= obs_margin_d");
     for (std::size_t t=0;t<times.size();++t) times[t]=(t+1)*p.dt;
 }
+// interpolate_noise 함수는 이주환 담당
 Noise MPPI::interpolate_noise(Noise knots,std::size_t tmax,double ss,double sa) {
     const auto [kmax,n,c]=knots.shape();
     if (!kmax || !n || c!=2) throw std::invalid_argument("invalid noise knots");
@@ -95,6 +112,7 @@ Noise MPPI::interpolate_noise(Noise knots,std::size_t tmax,double ss,double sa) 
     }
     return out;
 }
+// sample_noise 함수는 이주환 담당
 Noise MPPI::sample_noise(double scale,std::optional<double> ss,std::optional<double> sa) {
     const auto kmax=extent(params.samples), t=extent(params.horizon);
     if (noise_source) {
@@ -109,6 +127,7 @@ Noise MPPI::sample_noise(double scale,std::optional<double> ss,std::optional<dou
     return interpolate_noise(std::move(knots),t,ss.value_or(params.sigma_steer)*scale,sa.value_or(params.sigma_accel));
 }
 
+// pp_steering_plan 함수는 이주환 담당
 Array MPPI::pp_steering_plan(State state,double steer,int idx0,double offset,
                              const std::function<double(double)>& dref) const {
     const auto& tr=track.data();
@@ -140,6 +159,7 @@ Array MPPI::pp_steering_plan(State state,double steer,int idx0,double offset,
     }
     return result;
 }
+// speed_profile 함수는 이주환 담당
 double MPPI::speed_profile(int index) const {
     const auto& tr=track.data();
     const int n=forward_count(std::trunc(params.profile_dist/tr.spacing));
@@ -155,6 +175,7 @@ double MPPI::speed_profile(int index) const {
     }
     return best;
 }
+// frenet 함수는 이주환 담당
 Frenet MPPI::frenet(const ModelBatch& traj,int idx0) const {
     const auto [kmax,t1,c]=traj.shape();
     if (t1==0 || c!=4) throw std::invalid_argument("expected [K,T+1,4]");
@@ -171,6 +192,7 @@ Frenet MPPI::frenet(const ModelBatch& traj,int idx0) const {
     }
     return out;
 }
+// command_accel 함수는 이주환 담당
 ModelBatch MPPI::command_accel(const ModelBatch& controls) const {
     const auto& p=params;
     ModelBatch out=controls;
@@ -187,15 +209,19 @@ ModelBatch MPPI::command_accel(const ModelBatch& controls) const {
         }
     return out;
 }
+// imu 함수는 이주환 담당
 void MPPI::imu(double yaw_rate,double accel) {
     if (!std::isfinite(yaw_rate) || !std::isfinite(accel)) return;
     imu_r_sum_+=yaw_rate; imu_a_sum_+=accel; ++imu_n_; imu_t_=clock_();
 }
+// rollout 함수는 이주환 담당
 ModelRollout MPPI::rollout(State state,double steer,const ModelBatch& controls,bool cmd_model) const {
     const auto& p=params;
+    // st_cmd_brake 옵션은 장주원 담당, st_imu 옵션은 이주환 담당
     const bool cmd=p.st_cmd_brake>0. && p.st_cmd_steps>0, meas=imu_ok_ && p.st_imu_acc_steps>0;
     if (cmd_model && !obs_mode && p.model_st_substeps>0 && (cmd || meas)) {
         ModelBatch eff=cmd ? command_accel(controls) : controls;
+        // st_imu_acc_steps 옵션은 이주환 담당
         if (meas) {   // st_imu_acc_steps: the braking (or speeding up) measured now goes on for these steps
             const auto [kmax,t1,c]=eff.shape();
             for (std::size_t k=0;k<kmax;++k)
@@ -203,6 +229,7 @@ ModelRollout MPPI::rollout(State state,double steer,const ModelBatch& controls,b
         }
         return rollout(state,steer,eff,false);
     }
+    // st_init_obs 옵션은 장주원 담당
     if (!obs_mode && p.model_st_substeps>0)
         return st_init_ ? rollout_st_fast(state,steer,controls,p.dt,p.v_max,p.steer_max,p.steer_rate_max,p.model_st_substeps,
                                           STParams{},st_init_->first,st_init_->second)
@@ -211,6 +238,7 @@ ModelRollout MPPI::rollout(State state,double steer,const ModelBatch& controls,b
                                      p.steer_rate_max,obs_mode ? p.obs_yaw_understeer : p.yaw_understeer);
 }
 
+// update_side_memory 함수는 이주환 담당
 void MPPI::update_side_memory(const std::vector<Obstacle>& obs) {
     const double now=clock_(), car_s=idx.value()*track.data().spacing;
     auto room=costs::side_room(obs,track.data(),params.bounds_margin);
