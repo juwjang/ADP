@@ -1,4 +1,5 @@
 #!/bin/bash
+# install_final_demo.sh 설치·실행 검증은 주성호 담당
 # ADP 17조 최종 데모 설치 스크립트. misys:forza_full 컨테이너 안에서 실행한다(root·sudo 가능).
 #   bash install_final_demo.sh                      # 아래 ADP_COMMIT 커밋의 코드를 GitHub에서 받아 설치(인터넷 필요)
 #   bash install_final_demo.sh --local /경로/ADP    # 이미 받아 둔 저장소 폴더로 설치(인터넷 불필요, 로컬 시험용)

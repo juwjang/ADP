@@ -123,23 +123,33 @@ public:
  ControlCore(MPPIParams={},NodeConfig={});
  bool waypoints(Array x,Array y,Array vx,Array left,Array right);
  void pose(double x,double y,double yaw,double time);
+ // ControlCore::odometry 함수는 주성호 담당
  void odometry(double speed){velocity_=speed;}
+ // ControlCore::imu 함수는 장주원 담당
  void imu(double yaw_rate,double accel){if(planner_)planner_->imu(yaw_rate,accel);}   // see st_imu
  void tracked(std::vector<Obstacle> obs);
  void raw(double now,const std::vector<std::array<double,4>>&);
  std::optional<Drive> control(double now);
+ // ControlCore::published 함수는 주성호 담당
  void published(double steer,double speed,double now) {steering_.command(steer,now);if(release_)release_->observe(speed);}
  const std::optional<VisibilityStats>& visibility_stats() const { return visibility_stats_; }
  const Diagnostics& diagnostics() const { return diag_; }
  const std::vector<Obstacle>& diagnostic_obstacles() const { return obstacles_; }
  const ShieldStuckRelease* diagnostic_release() const { return release_.get(); }
  std::optional<std::pair<double,double>> diagnostic_frenet() const;
+ // ControlCore::faulted 함수는 주성호 담당
  bool faulted()const{return fault_;}
+ // ControlCore::generation 함수는 주성호 담당
  std::size_t generation()const{return generation_;}
+ // ControlCore::geometry 함수는 주성호 담당
  const TrackGeometry* geometry()const{return track_.get();}
+ // ControlCore::planner 함수는 주성호 담당
  const PlannerRuntime* planner()const{return planner_.get();}
+ // ControlCore::group 함수는 주성호 담당
  const GroupPlanner* group()const{return group_.get();}
+ // ControlCore::raw_confirmer 함수는 주성호 담당
  const RawConfirmer* raw_confirmer()const{return raw_.get();}
+ // ControlCore::observer 함수는 주성호 담당
  double observer(double now){return steering_.estimate(now);}
 };
 }

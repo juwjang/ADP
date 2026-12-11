@@ -36,7 +36,9 @@ public:
  void diagnostics(bool enabled) { diagnostics_=enabled; }
  const std::string& last_reason() const { return state_.last_details.reason; }
  void not_shield() { if(diagnostics_) { state_.last_details=EscapeDetails{}; reason("not_shield"); } }
+ // ShieldStuckRelease::observe 함수는 주성호 담당
  void observe(double speed) {state_.last_speed=speed;}
+ // ShieldStuckRelease::state 함수는 주성호 담당
  const EscapeState& state() const {return state_;}
  std::optional<double> consider(double now,const State&,double car_s,double car_d,double steer,
  bool shield,double accel,double min_ttc,const std::vector<Obstacle>&,

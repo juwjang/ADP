@@ -525,6 +525,7 @@ TEST(Control, PlanGivesTheSpeedItsShiftsCanBeDrivenAt) {
  b::GroupPlanner h(tr.data(),o);ASSERT_TRUE(h.plan(1.,0.,3.,one));
  EXPECT_GT(h.speed_allow(),6.);                              // a gentle shift over 4.7 m: no practical limit
 }
+// ForgetPlanDropsTheLastPlanOnly 시험은 장주원 담당
 TEST(Control, ForgetPlanDropsTheLastPlanOnly) {
  TrackGeometry tr({0,4,4,0},{0,0,4,4},Array(4,3.),Array(4,1.5),Array(4,1.5));
  b::Options o;o.half_width=.155;o.range=12.;

@@ -7,18 +7,22 @@
 #include <stdexcept>
 namespace mppi_racer::b {
 namespace {
+// close 함수는 주성호 담당
 bool close(const Array& a,const Array& b) {
  if(a.size()!=b.size())return false;
  for(std::size_t i=0;i<a.size();++i)if(!(std::abs(a[i]-b[i])<=1e-8+1e-5*std::abs(b[i])))return false;
  return true;
 }
+// options 함수는 주성호 담당
 Options options(const MPPIParams& p,const NodeConfig& c) {
  Options o;o.half_width=p.footprint ? p.fp_half_width+p.fp_margin : p.half_width;o.range=p.grp_range;o.gap=p.grp_gap;o.c_pref=p.grp_c_pref;o.c_min=p.grp_c_min;
  o.kappa_max=p.grp_kappa_max;o.shift_ay=p.grp_shift_ay;o.release=p.grp_release;o.clip=p.grp_clip;
  o.clip_margin=p.grp_clip_margin;o.switching=p.grp_switch;o.switch_margin=p.grp_switch_margin;
  o.switch_lock=p.grp_switch_lock;o.clearance=p.grp_clearance;o.cl_thr=p.grp_cl_thr;o.cl_w=p.grp_cl_w;
+ // grp_real 이후 계획기 확장 옵션은 장주원 담당
  o.real=c.grp_real==1;o.hw_real=c.grp_hw_real;o.front=p.fp_front;o.rear=p.fp_rear;o.err_shift=c.grp_err_shift;o.err_speed=c.grp_err_speed;o.err_cap=c.grp_err_cap;o.diag=c.grp_diag==1;o.alt_diag=c.grp_alt_diag==1;o.merge=c.grp_merge;o.ramp_k=c.grp_ramp_k;o.pair_w=c.grp_pair_w;o.lock_override=c.grp_lock_override;o.cl_release=c.grp_cl_release;o.os=c.grp_os;o.new_margin=c.grp_new_margin;o.new_front=c.grp_new_front;o.new_move=c.grp_new_move;o.commit=c.grp_commit;o.merge_cap=c.grp_merge_cap;o.tight_thr=c.grp_tight_thr;o.roomy_margin=c.grp_roomy_margin;o.commit_fit=c.grp_commit_fit;o.switch_hold=c.grp_switch_hold;o.tight_body=c.grp_tight_body;o.kappa_soft=c.grp_kappa_soft;o.switch_prog=c.grp_switch_prog;o.lock_break=c.grp_lock_break;o.cl_each=c.grp_cl_each;o.lock_roomier=c.grp_lock_roomier;o.switch_reach=c.grp_switch_reach;o.keep_release=c.grp_keep_release;o.exit_reach=c.grp_exit_reach;o.exit_ms=p.obs_margin_s;o.tight_all=c.grp_tight_all;o.sliver_w=c.grp_sliver_w;o.keep_line=c.grp_keep_line;o.no_zigzag=c.grp_no_zigzag;o.reach_geo=c.grp_reach_geo;o.geo_grade=c.grp_geo_grade;o.between_fit=c.grp_between_fit;o.merge_stage=c.grp_merge_stage;o.sliver_geo=c.grp_sliver_geo;o.reach_grade=c.grp_reach_grade;o.between=c.grp_between;o.exit_hold=c.grp_exit_hold;return o;
 }
+// rule_profile 함수는 장주원 담당
 // fast_prof rule profile; with fast_sight_min, capped at the waypoint speed on the short-sight points (blind).
 PreparedSpeedProfile rule_profile(TrackGeometry& t,const NodeConfig& c,const std::vector<bool>& blind,const Array& vx) {
  Array cap;
@@ -29,6 +33,7 @@ PreparedSpeedProfile rule_profile(TrackGeometry& t,const NodeConfig& c,const std
  }
  return t.prepare_rule_profile(c.fast_a_lat,c.fast_a_acc,c.fast_a_dec,c.fast_v_top,cap);
 }
+// rule_profile 함수는 장주원 담당
 // fast_revert_win: the same rule profile, also capped at the waypoint speed on the spans [s0, s1] (track s, may wrap).
 PreparedSpeedProfile rule_profile(TrackGeometry& t,const NodeConfig& c,const std::vector<bool>& blind,const Array& vx,
                                   const std::vector<std::pair<double,double>>& spans) {
@@ -44,10 +49,12 @@ PreparedSpeedProfile rule_profile(TrackGeometry& t,const NodeConfig& c,const std
  return t.prepare_rule_profile(c.fast_a_lat,c.fast_a_acc,c.fast_a_dec,c.fast_v_top,cap);
 }
 }
+// ControlCore::ControlCore 함수는 주성호 담당
 ControlCore::ControlCore(MPPIParams p,NodeConfig c):p_(p),c_(c),steering_(p.steer_rate_max) {
  if(!(std::isfinite(c.control_rate)&&c.control_rate>0&&p.dt>0&&p.horizon>0&&p.samples>0&&c.k_accel>0&&c.k_brake>0&&
  c.state_timeout>0&&c.steer_lpf_alpha>=0&&c.steer_lpf_alpha<=1))throw std::invalid_argument("invalid control parameters");
  if(c.grp_real!=0 && c.grp_real!=1)throw std::invalid_argument("grp_real must be 0 or 1");
+ // arc_escape 옵션은 장주원 담당
  if(!(c.arc_escape_s>=0) || (c.arc_escape_s>0 && !(c.arc_escape_v>0 && c.arc_escape_max>0 && c.arc_escape_margin>=0)))
   throw std::invalid_argument("arc_escape_s must be >= 0, and with it arc_escape_v, arc_escape_max > 0 and arc_escape_margin >= 0");
  if(!(c.arc_escape_sv>=0 && c.arc_escape_cap>=0 && c.arc_escape_guard>=0) || (c.arc_escape_guard>0 && !(c.arc_escape_guard_v>0)))
@@ -56,6 +63,7 @@ ControlCore::ControlCore(MPPIParams p,NodeConfig c):p_(p),c_(c),steering_(p.stee
   throw std::invalid_argument("arc_escape_mem must be >= 0 and arc_escape_lost 0 or 1");
  if(!(c.arc_escape_link>=0))throw std::invalid_argument("arc_escape_link must be >= 0");
  if(!(c.obs_keep>=0))throw std::invalid_argument("obs_keep must be >= 0");
+ // grp_forget 옵션은 장주원 담당
  if(!(c.grp_forget>=0))throw std::invalid_argument("grp_forget must be >= 0");
  if(!(c.brake_mu>=0) || !(c.brake_k>0))throw std::invalid_argument("brake_mu must be >= 0 and brake_k > 0");
  if(c.arc_escape_guard_cmd!=0 && c.arc_escape_guard_cmd!=1)throw std::invalid_argument("arc_escape_guard_cmd must be 0 or 1");
@@ -104,6 +112,7 @@ ControlCore::ControlCore(MPPIParams p,NodeConfig c):p_(p),c_(c),steering_(p.stee
     std::isfinite(c.fast_a_dec)&&c.fast_a_dec>0 && std::isfinite(c.fast_v_top)&&c.fast_v_top>0 &&
     std::isfinite(c.fast_revert_hold)&&c.fast_revert_hold>=0 && std::isfinite(c.fast_sight_min)&&c.fast_sight_min>=0))throw std::invalid_argument("invalid fast profile parameters");
 }
+// ControlCore::waypoints 함수는 주성호 담당
 bool ControlCore::waypoints(Array x,Array y,Array v,Array l,Array r) {
  if(x.size()<4 || y.size()!=x.size() || v.size()!=x.size() || l.size()!=x.size() || r.size()!=x.size())return false;
  for(auto a:{x,y,v,l,r})for(double z:a)if(!std::isfinite(z))return false;
@@ -115,6 +124,7 @@ bool ControlCore::waypoints(Array x,Array y,Array v,Array l,Array r) {
  // Exact geometry equality is deliberate: only velocity changes are supported.
  if(x!=x_ || y!=y_ || l!=left_ || r!=right_) {fault_=true;return false;}
  if(close(v,vx_))return true;
+ // fast_prof / fast_revert_win 옵션은 장주원 담당
  // fast_prof in its rule mode keeps the rule speeds (with fast_sight_min the short-sight caps follow the new speeds at once);
  // the new waypoint speeds are used everywhere from the next revert on.
  if(!c_.fast_prof || (fast_reverted_ && c_.fast_revert_win<=0)){auto prepared=track_->prepare_speed_profile(v);planner_->apply_speed_profile(std::move(prepared));}
@@ -158,6 +168,7 @@ bool ControlCore::waypoints(Array x,Array y,Array v,Array l,Array r) {
  auto planner=make_planner(*track,p_,std::uint64_t(c_.seed));
  planner->bind_group_planner(*group,evaluate);
  std::vector<bool> fast_short;
+ // fast_sight_min 옵션은 장주원 담당
  if(c_.fast_prof && c_.fast_sight_min>0) {
   // Short-sight points (blind corners) are fixed once per track; their caps follow the waypoint speeds.
   const auto sight=sight_distance(track->data());
@@ -171,10 +182,14 @@ bool ControlCore::waypoints(Array x,Array y,Array v,Array l,Array r) {
  ++generation_;return true;
  }catch(const std::exception&){return false;}
 }
+// ControlCore::pose 함수는 주성호 담당
 void ControlCore::pose(double x,double y,double yaw,double time){pose_=State{x,y,yaw,0};pose_time_=time;
  if(c_.pose_lead_s>0){yaw_hist_.push_back({time,yaw});if(yaw_hist_.size()>8)yaw_hist_.erase(yaw_hist_.begin());}}
+// ControlCore::refresh 함수는 주성호 담당
 void ControlCore::refresh(){obstacles_=c_.raw_obstacles&&raw_?merge_obstacles(published_,raw_->confirmed(),track_->data()):published_;}
+// ControlCore::tracked 함수는 주성호 담당
 void ControlCore::tracked(std::vector<Obstacle> obs){if(!c_.raw_obstacles && perception_frames_<1000)++perception_frames_;published_=std::move(obs);refresh();}
+// ControlCore::raw 함수는 주성호 담당
 void ControlCore::raw(double now,const std::vector<std::array<double,4>>& det) {
  if(!c_.raw_obstacles || !track_)return;
  if(perception_frames_<1000)++perception_frames_;
@@ -185,23 +200,28 @@ void ControlCore::raw(double now,const std::vector<std::array<double,4>>& det) {
  auto idx=planner_->current_idx();
  raw_->update(now,det,idx?std::optional<double>(*idx*track_->data().spacing):std::nullopt);refresh();
 }
+// settled_for 함수는 장주원 담당
 bool settled_for(double d,double heading_error,double ahead,double target,double clearance) {
  const double half=.5*clearance;
  return std::abs(d-target)<=half && std::abs(d+std::tan(heading_error)*std::max(ahead,0.)-target)<=half;
 }
+// ControlCore::emit 함수는 주성호 담당
 Drive ControlCore::emit(double steer,double speed,double now,bool stop) {
  steering_.command(steer,now);if(release_)release_->observe(speed);return {steer,speed,stop};
 }
+// ControlCore::diagnostic_frenet 함수는 장주원 담당
 std::optional<std::pair<double,double>> ControlCore::diagnostic_frenet() const {
  if(!track_ || !planner_ || !std::isfinite(diag_.x) || !std::isfinite(diag_.y))return {};
  try { auto idx=planner_->current_idx(); int hint=idx ? *idx : track_->locate(diag_.x,diag_.y);
  auto p=track_->project(diag_.x,diag_.y,hint);return std::make_pair(p.s,p.d); } catch(...) { return {}; }
 }
+// ControlCore::control 함수는 주성호 담당
 std::optional<Drive> ControlCore::control(double now) {
  if(c_.diagnostics)diag_=Diagnostics{};
  if(fault_)return emit(0,0,now,true);
  if(!planner_ || !pose_ || !velocity_)return {};
  if(now-*pose_time_>c_.state_timeout)return emit(0,0,now,true);
+ // start_wait_s 옵션은 장주원 담당
  if(c_.start_wait_s>0 && !started_) {
  // Hold at the start until perception is alive: an obstacle right in front cannot be seen before that.
  if(!wait_from_)wait_from_=now;
@@ -212,6 +232,7 @@ std::optional<Drive> ControlCore::control(double now) {
  State state=*pose_;state.v=std::max(*velocity_,0.);
  if(c_.diagnostics){diag_.x=state.x;diag_.y=state.y;diag_.yaw=state.yaw;diag_.v=state.v;}
  if(!std::isfinite(state.x)||!std::isfinite(state.y)||!std::isfinite(state.yaw)||!std::isfinite(*velocity_))throw std::runtime_error("nonfinite state");
+ // obs_keep 옵션은 장주원 담당
  if(c_.obs_keep>0) {   // st16: a shrunk box is replaced by its last whole view
   const auto& tr=*track_;
   obs_keep_.erase(std::remove_if(obs_keep_.begin(),obs_keep_.end(),[&](const auto& m){return now-m.t>c_.obs_keep+1e-9;}),obs_keep_.end());
@@ -229,6 +250,7 @@ std::optional<Drive> ControlCore::control(double now) {
   }
   obstacles_=std::move(out);
  }
+ // grp_forget 옵션은 장주원 담당
  if(c_.grp_forget>0 && group_) {   // grp_forget: no obstacle in view for grp_forget s: see GroupPlanner::forget_plan
   if(!obstacles_.empty())obs_seen_=now;else if(obs_seen_ && now-*obs_seen_>=c_.grp_forget-1e-9)group_->forget_plan();
  }
@@ -236,6 +258,7 @@ std::optional<Drive> ControlCore::control(double now) {
  last_step_=now;bool shift=since_shift_>=p_.dt;
  if(shift)since_shift_=std::min(since_shift_-p_.dt,p_.dt);
  double steer_now=steering_.estimate(now);State plan_state=state;
+ // pose_lead_s 옵션은 장주원 담당
  if(c_.pose_lead_s>0) {   // st30: start from where the car is now (see NodeConfig)
   const double lead=std::clamp(now-*pose_time_+c_.pose_lead_s,0.,.2),rmax=p_.v_max*std::tan(p_.steer_max)/p_.wheelbase;
   double r=0;
@@ -251,6 +274,7 @@ std::optional<Drive> ControlCore::control(double now) {
  plan_state=prediction.first;steer_now=prediction.second;
  }
  if(c_.fast_prof && c_.fast_revert) {
+  // fast_revert / fast_revert_sel / fast_revert_win 옵션은 장주원 담당
   // Obstacles tracked: back to the waypoint speeds, held fast_revert_hold s after the last one so a dropped frame does not flip it.
   // fast_revert_sel: only an obstacle near the band the car is going to drive counts (see the option).
   auto near_band=[&]() {
@@ -341,6 +365,7 @@ std::optional<Drive> ControlCore::control(double now) {
  }
  if(!(result.shield || tight) && std::isfinite(allow))speed=std::min(speed,allow);
  if(c_.diagnostics && !result.shield)diag_.mppi_speed=speed;
+ // grp_settle 옵션은 장주원 담당
  if(c_.grp_settle && group_ && p_.shield_speed>0) {
   // grp_settle: once the shield has slowed the car for a plan with a tight gap, stay at the shield speed until the car
   // has settled into the gap line (position and heading); released when settled or when that gap is behind
@@ -374,6 +399,7 @@ std::optional<Drive> ControlCore::control(double now) {
  if(c_.diagnostics)diag_.vis_cap=cap;
  speed=std::min(speed,cap);
  }
+ // arc_escape 옵션은 장주원 담당
  if(c_.arc_escape_s>0) {
   // arc_escape: see NodeConfig
   if(obstacles_.empty()){esc_from_.reset();esc_goal_.reset();esc_k1_.reset();}

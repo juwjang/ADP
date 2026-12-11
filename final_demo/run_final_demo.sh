@@ -1,4 +1,5 @@
 #!/bin/bash
+# run_final_demo.sh 설치·실행 검증은 주성호 담당
 # ADP 17조 최종 데모 실행: 시뮬(Berlin) + PF 측위 + 인식 + MPPI 플래너·제어기 + race manager.
 # 사용: bash /home/misys/run_final_demo.sh <장애물 수> [seed] [--no-rviz]
 #   예) bash /home/misys/run_final_demo.sh 5 2026

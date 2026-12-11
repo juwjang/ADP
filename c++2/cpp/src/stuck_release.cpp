@@ -5,13 +5,16 @@
 #include <limits>
 #include <stdexcept>
 namespace mppi_racer::b {
+// ShieldStuckRelease::ShieldStuckRelease 함수는 주성호 담당
 ShieldStuckRelease::ShieldStuckRelease(EscapeConfig c,double hw,double hl,double m,double wb,double ss,double tf)
 :c_(c),hw_(hw),hl_(hl),margin_(m),wheelbase_(wb),shield_speed_(ss),ttc_floor_(tf) {
  if(!(0<c.ttc_min && c.ttc_min<tf && 0<c.speed_min && c.speed_min<=c.speed && c.speed<=ss &&
  c.hold_s>0 && c.predict_s>0 && c.ahead_min>0 && c.pred_gap_min>0))
  throw std::invalid_argument("invalid shield-stuck release parameters");
 }
+// ShieldStuckRelease::reset 함수는 주성호 담당
 void ShieldStuckRelease::reset(){state_.hold_start.reset();state_.hold_pos_s.reset();state_.active=false;}
+// ShieldStuckRelease::consider 함수는 주성호 담당
 std::optional<double> ShieldStuckRelease::consider(double now,const State& st,double s,double d,double steer,
  bool shield,double accel,double ttc,const std::vector<Obstacle>& obs,const Track& tr,const Projector& project,bool stop) {
  auto& q=state_;if(diagnostics_)q.last_details=EscapeDetails{};double v=std::max(st.v,0.);
@@ -34,6 +37,7 @@ std::optional<double> ShieldStuckRelease::consider(double now,const State& st,do
  }
  reset();return {};
 }
+// ShieldStuckRelease::safe 함수는 주성호 담당
 std::pair<bool,EscapeDetails> ShieldStuckRelease::safe(const State& st,double s,double d,double steer,
  const std::vector<Obstacle>& obs,const Track& tr,const Projector& project,double speed) const {
  int idx=detail::index(s,tr);

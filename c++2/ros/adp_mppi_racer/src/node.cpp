@@ -14,7 +14,9 @@
 #include <sstream>
 using namespace mppi_racer;
 namespace {
+// clock_now 함수는 주성호 담당
 double clock_now(){return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();}
+// Racer는 주성호 담당
 class Racer final:public rclcpp::Node {
  std::unique_ptr<b::ControlCore> core_;
  rclcpp::Publisher<ackermann_msgs::msg::AckermannDriveStamped>::SharedPtr drive_;
@@ -64,6 +66,7 @@ public:
  auto q=m->pose.orientation;double yaw=std::atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z));
  core_->pose(m->pose.position.x,m->pose.position.y,yaw,clock_now());
  }));
+ // IMU 구독은 주성호 담당
  {const auto imu_topic=declare_parameter<std::string>("imu_topic","/vesc/sensors/imu/raw");   // st_imu: the car's IMU
   if(p.st_imu>0 && !imu_topic.empty())subscriptions_.push_back(create_subscription<sensor_msgs::msg::Imu>(imu_topic,50,[this](sensor_msgs::msg::Imu::ConstSharedPtr m){core_->imu(m->angular_velocity.z,m->linear_acceleration.x);}));}
  subscriptions_.push_back(create_subscription<nav_msgs::msg::Odometry>("/car_state/odom",10,[this](nav_msgs::msg::Odometry::ConstSharedPtr m){core_->odometry(m->twist.twist.linear.x);}));
@@ -106,6 +109,7 @@ public:
  }
 };
 }
+// main 함수는 주성호 담당
 int main(int argc,char** argv) {
  rclcpp::init(argc,argv);
  try {auto node=std::make_shared<Racer>();rclcpp::executors::SingleThreadedExecutor executor;executor.add_node(node);executor.spin();}
