@@ -14,7 +14,7 @@
 set -eo pipefail
 
 # 설치할 코드의 커밋(전체 해시 하나로 고정): final_demo 패키지 내용의 마지막 커밋. 비우면 ADP_REPO_BRANCH 최신을 받고 경고한다.
-ADP_COMMIT=${ADP_COMMIT:-4b1b292648f0880c2e0a3e85ecc86f42f2eccbc7}
+ADP_COMMIT=${ADP_COMMIT:-4754d06ae9c288a25a2f4332ead918524c4fa44d}
 REPO_URL=${ADP_REPO_URL:-https://github.com/juwjang/ADP.git}
 REPO_BRANCH=${ADP_REPO_BRANCH:-main}
 
