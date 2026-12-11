@@ -26,6 +26,17 @@ bash /home/misys/run_final_demo.sh 5
 - 결과: race manager 결과는 `/home/misys/final_demo_logs/<시각>_obs<N>/`에, 노드 로그도 같은 폴더에 남는다.
 - RViz는 실행 스크립트가 따로 띄우지 않는다. 예전 옵션 `--no-rviz`는 붙여도 무시된다(수업 브리지 launch에 RViz를 끄는 인자가 없다). 화면 없이 돌려도 RViz만 꺼지고 주행은 된다.
 
+### 1-1. 충돌 뒤 재출발
+충돌하면 차가 그 자리에 멈춘다. RViz 위쪽 도구 막대의 **2D Pose Estimate**를 누르고, 충돌 지점보다 **3.5~5 m 뒤**의 레이싱 라인 위를 클릭한 채 **진행 방향**으로 끌었다 놓는다. 시뮬레이터와 PF가 함께 그 자리로 옮겨지고 차가 바로 다시 출발한다(따로 명령을 칠 필요 없음). race manager는 충돌 지점보다 충분히 뒤로 옮겨야 새 기록 구간을 연다.
+- 멀리 옮겨도 된다: 자기 위치가 트랙 경계 밖 0.5 m 넘게 벗어난 곳으로 잡히면 MPPI가 트랙 전체에서 위치를 다시 찾는다(충돌로 멈춘 동안 PF가 흘러가 있어도 같다).
+
+### 1-2. 수업 배포 파일(sim.yaml, race manager) 적용
+배포 압축 파일을 race_stack 루트에서 풀고 두 패키지를 다시 빌드한다(설치본이 복사본이라 빌드가 필요). 우리 설치 스크립트와 순서는 상관없다(같은 파일을 건드리지 않음).
+```bash
+cd /home/misys/forza_ws/race_stack && tar -xzf /경로/final_setting.tar.gz
+source /opt/ros/humble/setup.bash && source install/setup.bash && colcon build --packages-select race_manager stack_master
+```
+
 ### 2. 설치 (`misys:forza_full`에서 처음부터 만들 때)
 ```bash
 cd /home/misys/ADP/final_demo && bash install_final_demo.sh

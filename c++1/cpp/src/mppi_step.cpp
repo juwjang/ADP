@@ -162,7 +162,16 @@ MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bo
         st_obs_t_=now; st_obs_d_=steer; st_obs_r_=r; st_obs_b_=b;
         if (v>=.5) st_init_=std::pair<double,double>{r,b};
     }
-    const auto pos=track.project(state.x,state.y,idx ? *idx : track.locate(state.x,state.y));
+    auto pos=track.project(state.x,state.y,idx ? *idx : track.locate(state.x,state.y));
+    // The projection only searches a few points around the last index. When the car is put down
+    // somewhere else (/initialpose after a collision, or the PF drifted while the car sat crashed),
+    // that window cannot reach the new place and s, d come out wrong. A pose more than 0.5 m outside
+    // the track edges at the projected point cannot come from driving: search the whole track then.
+    if (idx) {
+        const auto& t=track.data();
+        const double edge=pos.d>=0. ? t.d_left[pos.idx] : t.d_right[pos.idx];
+        if (std::abs(pos.d)>edge+.5) pos=track.project(state.x,state.y,track.locate(state.x,state.y));
+    }
     idx=pos.idx;
     group.reset();
     under_off_=false;
