@@ -11,6 +11,7 @@
 
 namespace mppi_racer {
 // NumPy's contiguous float64 sum: eight accumulators in blocks up to 128.
+// numpy_sum 함수는 이주환 담당
 double numpy_sum(const double* a,std::size_t n) {
     if (n<8) {
         double result=0.;
@@ -30,6 +31,7 @@ double numpy_sum(const double* a,std::size_t n) {
     return result;
 }
 
+// modulo 함수는 이주환 담당
 int modulo(int value, int divisor) {
     if (!divisor) throw std::domain_error("zero modulus");
     if (divisor == -1) return 0;
@@ -37,6 +39,7 @@ int modulo(int value, int divisor) {
     return r && ((r < 0) != (divisor < 0)) ? r + divisor : r;
 }
 
+// modulo 함수는 이주환 담당
 double modulo(double value, double divisor) {
     if (divisor == 0) throw std::domain_error("zero modulus");
     double r = std::fmod(value, divisor);
@@ -44,6 +47,7 @@ double modulo(double value, double divisor) {
     return std::signbit(r) != std::signbit(divisor) ? r + divisor : r;
 }
 
+// nearest_even 함수는 이주환 담당
 double nearest_even(double value) {
     if (!std::isfinite(value) || std::trunc(value) == value) return value;
     const double low = std::floor(value);
@@ -55,6 +59,7 @@ double nearest_even(double value) {
     return std::copysign(std::abs(result), value);
 }
 
+// matches_reference 함수는 이주환 담당
 bool matches_reference(double actual, double reference) {
     if (std::isnan(reference)) return std::isnan(actual);
     if (!std::isfinite(reference) || !std::isfinite(actual)) return actual == reference;

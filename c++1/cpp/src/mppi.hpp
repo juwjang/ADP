@@ -49,6 +49,7 @@ public:
 
     // Non-owning B planner; the owner keeps it alive across callbacks.
     void bind_group_planner(GroupPlanner& planner, GroupEvaluator evaluate) override;
+    // current_idx 함수는 이주환 담당
     std::optional<int> current_idx() const override { return idx; }
     void apply_speed_profile(PreparedSpeedProfile profile) override;
     void swap_speed_profile(PreparedSpeedProfile profile) override;

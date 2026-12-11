@@ -6,6 +6,7 @@
 
 namespace mppi_racer {
 namespace {
+// minimum 함수는 이주환 담당
 double minimum(const Array& a) {
     double low=a.at(0);
     for (double v:a) {
@@ -14,12 +15,14 @@ double minimum(const Array& a) {
     }
     return low;
 }
+// fraction_count 함수는 이주환 담당
 int fraction_count(int samples,double fraction) {
     const double value=std::trunc(samples*fraction);
     if (!std::isfinite(value)) throw std::domain_error("nonfinite candidate count");
     return static_cast<int>(std::clamp(value,0.,double(std::numeric_limits<int>::max())));
 }
 }
+// bind_group_planner 함수는 이주환 담당
 void MPPI::bind_group_planner(GroupPlanner& planner,GroupEvaluator evaluate) {
     if (!evaluate) throw std::invalid_argument("group interpolation callback required");
     group_planner_=&planner;
@@ -28,6 +31,7 @@ void MPPI::bind_group_planner(GroupPlanner& planner,GroupEvaluator evaluate) {
     group.reset();
 }
 
+// make_candidates 함수는 이주환 담당
 ModelBatch MPPI::make_candidates(const State& state,double steer,const Noise& noise,bool has_obstacles) const {
     const auto& p=params;
     ModelBatch cand(noise.shape());
@@ -90,14 +94,17 @@ ModelBatch MPPI::make_candidates(const State& state,double steer,const Noise& no
     return cand;
 }
 
+// step 함수는 이주환 담당
 MPPIResult MPPI::step(const State& s,const std::vector<Obstacle>& obs,bool shift,
                       std::optional<double> steer_now,Profile* profile) {
     return run_step(s,obs,shift,steer_now,profile,nullptr);
 }
+// step_traced 함수는 이주환 담당
 MPPIResult MPPI::step_traced(StepTrace& trace,const State& s,const std::vector<Obstacle>& obs,bool shift,
                              std::optional<double> steer_now,Profile* profile) {
     return run_step(s,obs,shift,steer_now,profile,&trace);
 }
+// run_step 함수는 이주환 담당
 MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bool shift,
                           std::optional<double> steer_now,Profile* profile,StepTrace* trace) {
     using Timer=std::chrono::steady_clock;
@@ -121,6 +128,7 @@ MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bo
     imu_ok_=false;
     if (p.st_imu && imu_n_>0 && imu_t_ && clock_()-*imu_t_<=.1) { imu_r_=imu_r_sum_/imu_n_; imu_a_=imu_a_sum_/imu_n_; imu_ok_=true; }
     imu_r_sum_=imu_a_sum_=0.; imu_n_=0;
+    // st_init_obs 옵션은 장주원 담당
     st_init_.reset();
     if (p.st_init_obs && !obs_mode && p.model_st_substeps>0) {   // see st_init_obs
         const STParams sp{};
@@ -156,6 +164,7 @@ MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bo
     group.reset();
     under_off_=false;
     std::vector<Obstacle> grown;   // grp_sliver_mppi: the obstacles the costs see (empty: obs as given)
+    // grp_extent_mem, grp_extent_only 옵션은 장주원 담당
     std::vector<Obstacle> merged;   // grp_extent_mem: each box widened to what was seen of it
     if (p.grp_extent_mem>0) merged=merge_extents(extent_mem_,obs,p.grp_extent_mem,.45,p.grp_extent_only);
     const std::vector<Obstacle>& pobs=p.grp_extent_mem>0 ? merged : obs;
@@ -164,6 +173,7 @@ MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bo
         auto plan=group_planner_->plan(pos.s,pos.d,state.v,pobs);
         if (plan) {
             plan->car_s=pos.s;
+            // under_slope, under_look 옵션은 장주원 담당
             if (p.under_slope>0.) {
                 const auto& ks=plan->knots_s; const auto& kd=plan->knots_d;
                 for (std::size_t i=0;i+1<ks.size() && i+1<kd.size();++i) {
@@ -171,11 +181,13 @@ MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bo
                     if (std::abs(kd[i+1]-kd[i])>p.under_slope*(ks[i+1]-ks[i])) { under_off_=true; break; }
                 }
             }
+            // grp_sliver_mppi 옵션은 장주원 담당
             if (p.grp_sliver_mppi>0.) grown=grow_slivers(pobs,*plan,p.grp_sliver_mppi);
             group=GroupGuide{pos.s,[g=std::move(*plan),eval=group_evaluator_](const costs::Field& s){return eval(g,s);}};
         }
     } else if (p.grp_plan && group_started_) group_planner_->clear_memory();
     const std::vector<Obstacle>& cobs=grown.empty() ? pobs : grown;
+    // plan_vref 옵션은 장주원 담당
     vref_cap_=std::numeric_limits<double>::infinity();
     if (p.plan_vref && group) {
         const double allow=std::max(group_planner_->speed_allow(),p.shield_speed);
@@ -225,6 +237,7 @@ MPPIResult MPPI::run_step(const State& state,const std::vector<Obstacle>& obs,bo
     auto best=rollout(state,steer,control);
     auto final=stage_costs(best.traj,best.steer,*idx,cobs,nullptr,"final costs");
     const double ttc=minimum(final.ttc.values);
+    // st_cmd_brake 옵션은 장주원 담당
     if (p.st_cmd_brake>0. && p.st_cmd_steps>0) {   // st_cmd_brake: the last command's acceleration
         const double amax=STParams{}.a_max;
         prev_cmd_acc_=std::clamp(command_accel(control).at({0,0,1}),-amax,amax); prev_cmd_ok_=true;

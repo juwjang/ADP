@@ -4,10 +4,13 @@
 
 namespace mppi_racer {
 
+// uses_dynamic_model 함수는 이주환 담당
 bool uses_dynamic_model(double v) { return v >= 0.5; }
+// uses_power_limit 함수는 이주환 담당
 bool uses_power_limit(double v, double v_switch) { return v > v_switch; }
 
 namespace {
+// allocate 함수는 이주환 담당
 ModelRollout allocate(const ModelBatch& controls) {
     const auto [k,t,channels] = controls.shape();
     if (channels != 2) throw std::invalid_argument("controls must have shape [K,T,2]");
@@ -15,6 +18,7 @@ ModelRollout allocate(const ModelBatch& controls) {
     return {ModelBatch({k,t+1,4}), DenseArray<double,2>({k,t})};
 }
 
+// store 함수는 이주환 담당
 void store(ModelBatch& traj, std::size_t k, std::size_t t, const State& state) {
     traj.at({k,t,0}) = state.x;
     traj.at({k,t,1}) = state.y;
@@ -22,6 +26,7 @@ void store(ModelBatch& traj, std::size_t k, std::size_t t, const State& state) {
     traj.at({k,t,3}) = state.v;
 }
 
+// clip 함수는 이주환 담당
 double clip(double value, double low, double high) {
     return std::min(std::max(value,low),high);
 }
@@ -29,6 +34,7 @@ double clip(double value, double low, double high) {
 enum class Kernel { numpy, numba };
 
 // Candidate-local scalar evaluation of model.py's _st_kernel and NumPy equations.
+// st_kernel 함수는 이주환 담당
 ModelRollout st_kernel(Kernel kernel, State initial, double steer0, const ModelBatch& controls,
                        double dt, double v_max, double steer_max, double rate, int substeps,
                        const STParams& p, std::optional<double> yaw_rate0, std::optional<double> beta0) {
@@ -89,6 +95,7 @@ ModelRollout st_kernel(Kernel kernel, State initial, double steer0, const ModelB
 }
 }  // namespace
 
+// rollout_with_steering_lag 함수는 이주환 담당
 ModelRollout rollout_with_steering_lag(State initial, double steer0, const ModelBatch& controls,
     double dt, double wheelbase, double v_max, double steer_max, double rate, double understeer) {
     auto result = allocate(controls);
@@ -112,18 +119,21 @@ ModelRollout rollout_with_steering_lag(State initial, double steer0, const Model
     return result;
 }
 
+// rollout 함수는 이주환 담당
 ModelBatch rollout(State state, const ModelBatch& controls, double dt, double wheelbase,
                    double v_max, double steer_max) {
     return rollout_with_steering_lag(state,0.,controls,dt,wheelbase,v_max,steer_max,
                                      std::numeric_limits<double>::infinity()).traj;
 }
 
+// rollout_st 함수는 이주환 담당
 ModelRollout rollout_st(State state, double steer0, const ModelBatch& controls, double dt,
     double v_max, double steer_max, double rate, int substeps, const STParams& p,
     std::optional<double> yaw_rate0, std::optional<double> beta0) {
     return st_kernel(Kernel::numpy,state,steer0,controls,dt,v_max,steer_max,rate,substeps,p,yaw_rate0,beta0);
 }
 
+// rollout_st_fast 함수는 이주환 담당
 ModelRollout rollout_st_fast(State state, double steer0, const ModelBatch& controls, double dt,
     double v_max, double steer_max, double rate, int substeps, const STParams& p,
     std::optional<double> yaw_rate0, std::optional<double> beta0) {

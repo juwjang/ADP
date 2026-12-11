@@ -14,11 +14,13 @@ class TrackGeometry;
 // Valid for the originating geometry's lifetime. Apply once from the serialized waypoint callback.
 class PreparedSpeedProfile {
 public:
+    // PreparedSpeedProfile 함수는 이주환 담당
     PreparedSpeedProfile(PreparedSpeedProfile&& other) noexcept
         : owner_(std::exchange(other.owner_, nullptr)), values_(std::move(other.values_)) {}
 private:
     friend class TrackGeometry;
     friend class MPPI;
+    // PreparedSpeedProfile 함수는 이주환 담당
     PreparedSpeedProfile(TrackGeometry& owner, Array values) : owner_(&owner), values_(std::move(values)) {}
     TrackGeometry* owner_;
     Array values_;
@@ -46,11 +48,13 @@ public:
     // 앞 방향 가속(a_acc)·뒤 방향 감속(a_dec) 한도로 전파한다. cap은 비우거나(상한 없음) 재표본 점 수만큼 0 이상 값으로 준다
     // (무한대 = 그 점 상한 없음). 웨이포인트 속도는 cap으로 넘긴 만큼만 쓴다.
     PreparedSpeedProfile prepare_rule_profile(double a_lat, double a_acc, double a_dec, double v_top, const Array& cap = {});
+    // data 함수는 이주환 담당
     const Track& data() const { return track_; }
     int locate(double x, double y) const;
     Projection project(double x, double y, int hint, int back = 3, int fwd = 12) const;
     double s_diff(double a, double b) const;
 
+    // s_diff 함수는 이주환 담당
     template<std::size_t Rank>
     DenseArray<double, Rank> s_diff(const DenseArray<double, Rank>& a,
                                     const DenseArray<double, Rank>& b) const {
@@ -62,6 +66,7 @@ public:
         return out;
     }
 
+    // project 함수는 이주환 담당
     template<std::size_t Rank>
     ProjectionBatch<Rank> project(const DenseArray<double, Rank>& x,
                                   const DenseArray<double, Rank>& y,
@@ -84,6 +89,7 @@ private:
     template<std::size_t Rank>
     using Shape = std::array<std::size_t, Rank>;
 
+    // broadcast_shape 함수는 이주환 담당
     template<std::size_t Rank>
     static Shape<Rank> broadcast_shape(std::initializer_list<Shape<Rank>> inputs) {
         Shape<Rank> result;
@@ -98,6 +104,7 @@ private:
         return result;
     }
 
+    // broadcast_at 함수는 이주환 담당
     template<class T, std::size_t Rank>
     static T broadcast_at(const DenseArray<T, Rank>& array, Shape<Rank> index) {
         for (std::size_t axis = 0; axis < Rank; ++axis)
@@ -105,6 +112,7 @@ private:
         return array.at(index);
     }
 
+    // for_each_index 함수는 이주환 담당
     template<std::size_t Rank, class Function>
     static void for_each_index(const Shape<Rank>& shape, Function visit) {
         if (std::find(shape.begin(), shape.end(), 0) != shape.end()) return;

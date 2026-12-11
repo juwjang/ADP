@@ -4,11 +4,13 @@
 
 namespace mppi_racer {
 namespace {
+// wrapped 함수는 이주환 담당
 int wrapped(long long index, int n) {
     return modulo(static_cast<int>(index % n), n);
 }
 
 // np.interp uses the other endpoint when nonfinite slopes give a NaN.
+// linear 함수는 이주환 담당
 double linear(const Array& values, const Array& knots, std::size_t i, double s) {
     if (s == knots[i]) return values[i];
     const double next = values[(i+1) % values.size()];
@@ -21,15 +23,19 @@ double linear(const Array& values, const Array& knots, std::size_t i, double s) 
     return value;
 }
 
+// squared_distance 함수는 이주환 담당
 double squared_distance(const Track& track, int i, double x, double y) {
     const double dx = track.x[i]-x, dy = track.y[i]-y;
     return dx*dx + dy*dy;
 }
 
+// subtract 함수는 이주환 담당
 Point subtract(Point a, Point b) { return {a[0]-b[0], a[1]-b[1]}; }
+// cross 함수는 이주환 담당
 double cross(Point a, Point b) { return a[0]*b[1] - a[1]*b[0]; }
 }  // namespace
 
+// TrackGeometry 함수는 이주환 담당
 TrackGeometry::TrackGeometry(const Array& x, const Array& y, const Array& vx,
                              const Array& left, const Array& right, double spacing) {
     if (vx.size()!=x.size() || left.size()!=x.size() || right.size()!=x.size())
@@ -67,6 +73,7 @@ TrackGeometry::TrackGeometry(const Array& x, const Array& y, const Array& vx,
     }
 }
 
+// prepare_speed_profile 함수는 이주환 담당
 PreparedSpeedProfile TrackGeometry::prepare_speed_profile(const Array& waypoint_vx) {
     return PreparedSpeedProfile(*this, resample_speed(waypoint_vx));
 }
@@ -125,6 +132,7 @@ PreparedSpeedProfile TrackGeometry::prepare_rule_profile(double a_lat, double a_
     return PreparedSpeedProfile(*this, std::move(speeds));
 }
 
+// locate 함수는 이주환 담당
 int TrackGeometry::locate(double x, double y) const {
     int best = 0;
     double distance = squared_distance(track_, 0, x, y);
@@ -135,6 +143,7 @@ int TrackGeometry::locate(double x, double y) const {
     return best;
 }
 
+// project 함수는 이주환 담당
 Projection TrackGeometry::project(double x, double y, int hint, int back, int fwd) const {
     const auto& tr = track_;
     const long long first = -static_cast<long long>(back);
@@ -157,11 +166,13 @@ Projection TrackGeometry::project(double x, double y, int hint, int back, int fw
             -dx*tr.sin_psi[best] + dy*tr.cos_psi[best]};
 }
 
+// s_diff 함수는 이주환 담당
 double TrackGeometry::s_diff(double a, double b) const {
     const double half = 0.5 * track_.length;
     return modulo(a-b+half, track_.length) - half;
 }
 
+// segments_cross 함수는 이주환 담당
 bool segments_cross(Point p, Point q, Point a, Point b) {
     const auto r = subtract(q,p), s = subtract(b,a), ap = subtract(a,p);
     const double denom = cross(r,s);
@@ -170,6 +181,7 @@ bool segments_cross(Point p, Point q, Point a, Point b) {
     return t>=0 && t<=1 && u>=0 && u<=1;
 }
 
+// segments_cross 함수는 이주환 담당
 std::vector<bool> segments_cross(Point p, Point q, const std::vector<Point>& a,
                                  const std::vector<Point>& b) {
     if (a.size() != b.size()) throw std::invalid_argument("unpaired boundary segments");
@@ -178,6 +190,7 @@ std::vector<bool> segments_cross(Point p, Point q, const std::vector<Point>& a,
     return result;
 }
 
+// sight_distance 함수는 이주환 담당
 Array sight_distance(const Track& tr, double max_dist, int k_step) {
     if (!k_step) throw std::invalid_argument("zero sight step");
     const double steps = std::trunc(max_dist/tr.spacing);

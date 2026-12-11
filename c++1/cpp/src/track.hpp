@@ -11,8 +11,10 @@ struct SplineSample { Point position, first, second; };
 class PeriodicSpline {
 public:
     PeriodicSpline(const Array& x, const Array& y);
+    // length 함수는 이주환 담당
     double length() const { return knots_.back(); }
     SplineSample evaluate(double s) const;
+    // knots 함수는 이주환 담당
     const Array& knots() const { return knots_; }
 private:
     struct Piece { Point a, b, c, d; };

@@ -7,6 +7,7 @@
 
 namespace mppi_racer::costs {
 namespace {
+// size_of 함수는 이주환 담당
 std::size_t size_of(const Shape& s) {
     if (std::find(s.begin(),s.end(),0) != s.end()) return 0;
     std::size_t count = 1;
@@ -17,6 +18,7 @@ std::size_t size_of(const Shape& s) {
     return count;
 }
 
+// broadcast 함수는 이주환 담당
 Shape broadcast(const Shape& a, const Shape& b) {
     Shape out(std::max(a.size(),b.size()),1);
     for (const auto* s : {&a,&b}) {
@@ -30,6 +32,7 @@ Shape broadcast(const Shape& a, const Shape& b) {
 }
 
 // Pointwise operations align trailing axes. A singleton advances by zero.
+// elementwise 함수는 이주환 담당
 template<class Fn, class... Args>
 Field elementwise(Fn fn, const Args&... args) {
     Shape shape;
@@ -51,11 +54,16 @@ Field elementwise(Fn fn, const Args&... args) {
     return out;
 }
 
+// sq 함수는 이주환 담당
 double sq(double x) { return x*x; }
+// maximum 함수는 이주환 담당
 double maximum(double a,double b) { return std::isnan(a) || a>b ? a : b; }
+// minimum 함수는 이주환 담당
 double minimum(double a,double b) { return std::isnan(a) || a<b ? a : b; }
+// clip 함수는 이주환 담당
 double clip(double x,double lo,double hi) { return minimum(maximum(x,lo),hi); }
 
+// reduce_last 함수는 이주환 담당
 template<class Fn>
 Field reduce_last(const Field& f, Fn fn) {
     if (f.shape.empty()) return Field(fn(f.values.data(),1));
@@ -66,14 +74,17 @@ Field reduce_last(const Field& f, Fn fn) {
     return out;
 }
 
+// column 함수는 이주환 담당
 Field column(const std::vector<Obstacle>& obs,double Obstacle::*member) {
     Field field(Shape{obs.size()});
     for (std::size_t i=0;i<obs.size();++i) field.values[i]=obs[i].*member;
     return field;
 }
 
+// expand_last 함수는 이주환 담당
 Field expand_last(Field a) { a.shape.push_back(1); return a; }
 
+// midpoint_index 함수는 이주환 담당
 int midpoint_index(const Obstacle& o,const Track& track) {
     const double i=nearest_even((0.5*(o.s_start+o.s_end))/track.spacing);
     // NumPy float64 -> int64 maps out-of-range and nonfinite values to INT64_MIN.
@@ -82,14 +93,18 @@ int midpoint_index(const Obstacle& o,const Track& track) {
 }
 }  // namespace
 
+// Field 함수는 이주환 담당
 Field::Field(Shape s,Array data) : shape(std::move(s)),values(std::move(data)) {
     if (size_of(shape)!=values.size()) throw std::invalid_argument("wrong cost buffer length");
 }
+// Field 함수는 이주환 담당
 Field::Field(Shape s) : shape(std::move(s)), values(size_of(shape)) {}
 
+// tracking_cost 함수는 이주환 담당
 Field tracking_cost(const Field& d,const Field& heading,double wd,double wh) {
     return elementwise([=](double x,double h){return wd*sq(x)+wh*sq(h);},d,heading);
 }
+// speed_cost 함수는 이주환 담당
 Field speed_cost(const Field& v,const Field& ref,const Field& k,double w,double limit,double wa,
                  std::optional<double> under,double gain) {
     return elementwise([=](double speed,double r,double curvature){
@@ -97,11 +112,13 @@ Field speed_cost(const Field& v,const Field& ref,const Field& k,double w,double 
         return (speed<target ? under.value_or(w) : w)*sq(speed-target)+wa*sq(over);
     },v,ref,k);
 }
+// bounds_cost 함수는 이주환 담당
 Field bounds_cost(const Field& d,const Field& l,const Field& r,double hw,double margin,double w) {
     return elementwise([=](double x,double left,double right){
         return w*sq(maximum(x-(left-hw-margin),0.)+maximum(-x-(right-hw-margin),0.));
     },d,l,r);
 }
+// wall_hit_cost 함수는 이주환 담당
 Field wall_hit_cost(const Field& d,const Field& l,const Field& r,double hw,double margin,double w) {
     return elementwise([=](double x,double left,double right){
         return w*((x-(left-hw-margin)>margin) || (-x-(right-hw-margin)>margin));
@@ -154,11 +171,13 @@ Gaps footprint_obstacle_gaps(const Field& s,const Field& d,const Field& t,
     }
     return out;
 }
+// lateral_accel_cost 함수는 이주환 담당
 Field lateral_accel_cost(const Field& v,const Field& steer,double length,double limit,double w) {
     return elementwise([=](double speed,double angle){
         return w*sq(maximum(sq(speed)*std::abs(std::tan(angle))/length-limit,0.));
     },v,steer);
 }
+// obstacle_gaps 함수는 이주환 담당
 Gaps obstacle_gaps(const Field& s,const Field& d,const Field& t,const std::vector<Obstacle>& obs,
                    const TrackGeometry& track,double hw,double hl) {
     if (s.shape.size()==2 && d.shape==s.shape && t.shape.size()==1 && t.shape[0]==s.shape[1]) {
@@ -205,12 +224,14 @@ Gaps obstacle_gaps(const Field& s,const Field& d,const Field& t,const std::vecto
     };
 }
 namespace {
+// obstacle_penalty 함수는 이주환 담당
 double obstacle_penalty(double a,double b,double d,double ms,double md,double wc,double wn,double inflate) {
     const double s=maximum(a,b);
     return (s<ms ? wn*sq(clip(1.-d/md,0.,1.)) : 0.)+wc*((s<inflate)&&(d<inflate));
 }
 }
 
+// obstacle_cost 함수는 이주환 담당
 Field obstacle_cost(const Field& ahead,const Field& behind,const Field& gd,double ms,double md,
                     double wc,double wn,double inflate) {
     // Fast path for [samples, horizon, obstacles]: the same terms and the same numpy_sum, without the generic broadcast.
@@ -232,6 +253,7 @@ Field obstacle_cost(const Field& ahead,const Field& behind,const Field& gd,doubl
     },ahead,behind,gd);
     return reduce_last(terms,numpy_sum);
 }
+// obstacle_cost 함수는 이주환 담당
 Field obstacle_cost(const Field& ahead,const Field& behind,const Field& gd,double ms,const Field& md,
                     double wc,double wn,double inflate) {
     if (ahead.shape.size()==3 && ahead.shape[2]>0 && behind.shape==ahead.shape && gd.shape==ahead.shape && md.shape==ahead.shape) {
@@ -253,6 +275,7 @@ Field obstacle_cost(const Field& ahead,const Field& behind,const Field& gd,doubl
     return reduce_last(terms,numpy_sum);
 }
 
+// sample_margins 함수는 이주환 담당
 Field sample_margins(const Field& d,const std::vector<Obstacle>& obs,const ObstacleMargins& margins) {
     Field center(Shape{obs.size()});
     for (std::size_t j=0;j<obs.size();++j) center.values[j]=(obs[j].d_lo+obs[j].d_hi)/2.;
@@ -270,6 +293,7 @@ Field sample_margins(const Field& d,const std::vector<Obstacle>& obs,const Obsta
     },expand_last(d),center,margins.right,margins.left);
 }
 
+// time_to_collision 함수는 이주환 담당
 Field time_to_collision(const Field& ahead,const Field& gd,const Field& v,const Field& vs,const Field* behind) {
     const double inf=std::numeric_limits<double>::infinity();
     // Fast path for [samples, horizon, obstacles] with v [samples, horizon] and vs [obstacles]: the same tests in the
@@ -304,9 +328,11 @@ Field time_to_collision(const Field& ahead,const Field& gd,const Field& v,const 
         return best;
     });
 }
+// ttc_cost 함수는 이주환 담당
 Field ttc_cost(const Field& t,double threshold,double w) {
     return elementwise([=](double x){return w*sq(clip(1.-x/threshold,0.,1.));},t);
 }
+// smoothness_cost 함수는 이주환 담당
 Array smoothness_cost(const ModelBatch& u,Control previous,double ws,double wa) {
     const auto [k,t,c]=u.shape();
     if (c!=2) throw std::invalid_argument("expected two control channels");
@@ -322,13 +348,16 @@ Array smoothness_cost(const ModelBatch& u,Control previous,double ws,double wa) 
     }
     return out;
 }
+// shield_speed 함수는 이주환 담당
 double shield_speed(double speed,double ttc,double floor,double safe) {
     return ttc<floor ? std::min(speed,safe) : speed;
 }
+// shield_command 함수는 이주환 담당
 double shield_command(double v,double plan,double safe,int fix) {
     if (fix && v<safe) return std::min(safe,std::max(v,plan));
     return std::min(v,safe);
 }
+// side_room 함수는 이주환 담당
 SideRoom side_room(const std::vector<Obstacle>& obs,const Track& tr,double margin) {
     SideRoom room;
     for (const auto& o:obs) {
@@ -350,6 +379,7 @@ std::vector<Obstacle> close_gaps(const std::vector<Obstacle>& obs,const Track& t
     }
     return out;
 }
+// side_targets 함수는 이주환 담당
 Field side_targets(const std::vector<Obstacle>& obs,const Track& tr,double hw,double md,double extra,
                    double margin,const Field* sign,const ObstacleMargins* margins) {
     const Shape shape{obs.size()};
@@ -374,6 +404,7 @@ Field side_targets(const std::vector<Obstacle>& obs,const Track& tr,double hw,do
                             sign ? *sign : direction,column(obs,&Obstacle::d_hi),column(obs,&Obstacle::d_lo));
     return elementwise(clip,target,lo,hi);
 }
+// side_pref_cost 함수는 이주환 담당
 SidePreference side_pref_cost(const Field& ahead,const Field& behind,const Field& d,const Array& targets,
                              double window,double w,const Field* lo,const Field* hi) {
     auto masked=elementwise([=](double a,double b){

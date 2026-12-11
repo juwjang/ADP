@@ -4,6 +4,7 @@
 
 namespace mppi_racer {
 
+// PeriodicSpline 함수는 이주환 담당
 PeriodicSpline::PeriodicSpline(const Array& x, const Array& y) {
     const auto n = x.size();
     if (n < 2 || y.size() != n) throw std::invalid_argument("expected paired waypoints");
@@ -73,6 +74,7 @@ PeriodicSpline::PeriodicSpline(const Array& x, const Array& y) {
     }
 }
 
+// evaluate 함수는 이주환 담당
 SplineSample PeriodicSpline::evaluate(double s) const {
     if (!std::isfinite(s)) throw std::invalid_argument("nonfinite spline query");
     s = modulo(s, length());

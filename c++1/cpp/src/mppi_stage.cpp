@@ -4,6 +4,7 @@
 
 namespace mppi_racer {
 namespace {
+// format_shape 함수는 이주환 담당
 std::string format_shape(const costs::Shape& shape) {
     if (shape.empty()) return "{}";
     std::string result = "[";
@@ -15,6 +16,7 @@ std::string format_shape(const costs::Shape& shape) {
 }
 }
 
+// evaluate_checked 함수는 이주환 담당
 costs::Field GroupGuide::evaluate_checked(const costs::Field& request, const char* path) const {
     auto response = evaluate(request);
     if (response.shape != request.shape) {
@@ -29,9 +31,11 @@ costs::Field GroupGuide::evaluate_checked(const costs::Field& request, const cha
     return response;
 }
 
+// obstacle_margins 함수는 이주환 담당
 costs::ObstacleMargins MPPI::obstacle_margins(const std::vector<Obstacle>& obs) const {
     auto room=costs::side_room(obs,track.data(),params.bounds_margin);
     auto margin=[&](Array& widths) {
+        // footprint 옵션은 장주원 담당
         for (double& width:widths)
             width=std::clamp(width-2.*(params.footprint ? params.fp_half_width+params.fp_margin : params.half_width)-params.squeeze_slack,
                              params.squeeze_floor_d,params.obs_margin_d);
@@ -40,11 +44,13 @@ costs::ObstacleMargins MPPI::obstacle_margins(const std::vector<Obstacle>& obs) 
     return {margin(room.right),margin(room.left)};
 }
 
+// stage_costs 함수는 이주환 담당
 StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>& steer,int idx0,
                               const std::vector<Obstacle>& obs_in,StageTrace* trace,const char* evaluation_path) const {
     using namespace costs;
     const auto& p=params;
     const auto& tr=track.data();
+    // gap_close 옵션은 장주원 담당
     std::vector<Obstacle> closed;
     if (p.gap_close>0.) closed=close_gaps(obs_in,tr,2.*p.half_width+p.gap_close);
     const auto& obs=p.gap_close>0. ? closed : obs_in;
@@ -62,6 +68,7 @@ StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>&
             v.values[i]=traj.at({k,t+1,3});
             previous_v.values[i]=traj.at({k,t,3});
             angle.values[i]=steer.at({k,t});
+            // plan_vref 옵션은 장주원 담당
             vx.values[i]=std::min(tr.vx[idx],vref_cap_);
             kappa.values[i]=tr.kappa[idx];
             left.values[i]=tr.d_left[idx];
@@ -92,9 +99,11 @@ StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>&
         }
         if (trace) trace->terms.emplace("terminal",std::move(terminal));
     }
+    // under_slope 옵션은 장주원 담당
     add("speed_cost",speed_cost(v,vx,kappa,p.w_speed,p.a_lat_max,p.w_alat,
             p.w_speed_under>=0. && !under_off_ ? std::optional<double>(p.w_speed_under) : std::nullopt,p.vref_gain));
     add("lateral_accel_cost",lateral_accel_cost(previous_v,angle,p.wheelbase,p.a_lat_max,p.w_alat_car));
+    // footprint 옵션은 장주원 담당
     std::optional<FootprintExtents> fp;
     if (p.footprint) fp=footprint_extents(heading,p.fp_front,p.fp_rear,p.fp_half_width,p.fp_margin);
     if (fp && p.footprint==2) {
@@ -126,6 +135,7 @@ StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>&
         add("bounds_cost",footprint_bounds_cost(fr.d,left,right,*fp,p.bounds_margin,p.w_bounds,false));
         if (p.wall_hit_w>0.) add("wall_hit_cost",footprint_bounds_cost(fr.d,left,right,*fp,p.bounds_margin,p.wall_hit_w,true));
     } else if (p.wall_corner) {
+        // wall_corner 옵션은 장주원 담당
         // 차 중심 기준 값과, 앞 모서리 두 곳이 있는 위치의 벽으로 잰 값 중 큰 쪽을 쓴다.
         // 벽 쪽으로 틀어져 있거나 앞에서 벽이 좁아지면 모서리가 중심보다 먼저 벽에 닿기 때문이다.
         Field cb(shape),ch(shape);
@@ -143,9 +153,11 @@ StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>&
                     rv=std::max(rv,-dc-(tr.d_right[j]-p.bounds_margin));
                 }
                 double lb=lv,rb=rv;
+                // wall_lag_tau 옵션은 장주원 담당
                 if (p.wall_lag_tau>0.) {   // the sideways distance covered during the delay, towards the wall the car heads for
                     const double drift=p.wall_lag_tau*v.values[i]*sn;
                     lb+=std::max(drift,0.);rb+=std::max(-drift,0.);}
+                // wall_lag_hit 옵션은 장주원 담당
                 {const double cl=p.wall_lag_hit ? lv : lb, cr=p.wall_lag_hit ? rv : rb;
                  const double ov=std::max(cl,0.)+std::max(cr,0.); cb.values[i]=p.w_bounds*ov*ov;}
                 {const double hl=p.wall_lag_hit ? lb : lv, hr=p.wall_lag_hit ? rb : rv;
@@ -162,6 +174,7 @@ StageResult MPPI::stage_costs(const ModelBatch& traj,const DenseArray<double,2>&
     std::fill(ttc.values.begin(),ttc.values.end(),std::numeric_limits<double>::infinity());
     auto gaps_for=[&](const auto& obstacles) {
         if (times.size()!=tmax && times.size()!=1) throw std::invalid_argument("time axis cannot broadcast to trajectory");
+        // footprint 옵션은 장주원 담당
         if (fp) return footprint_obstacle_gaps(fr.s,fr.d,Field({times.size()},times),obstacles,track,*fp);
         return obstacle_gaps(fr.s,fr.d,Field({times.size()},times),obstacles,track,p.half_width,p.half_length);
     };
