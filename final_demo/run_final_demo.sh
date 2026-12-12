@@ -101,7 +101,11 @@ fi
 python3 "$PKG/tools/init_pose.py" "${START[@]}" || { echo "[데모] 출발 위치 지정 실패"; stop_all; exit 1; }
 
 # 4. race manager(장애물 배치와 채점)
-start race ros2 launch race_manager race_manager_launch.xml map_name:=$MAP seed:=$SEED num_obstacles:=$OBS log_dir:=$LOG
+#    race manager의 기록 창(report --watch, 랩 수·best·충돌 표시)은 실행 위치의 race_result/에서 기록을 찾는다.
+#    그래서 이 판의 로그 폴더에서 띄우고 기록도 그 아래 race_result/에 쓴다(창이 기록을 찾아 열린다).
+cd "$LOG"
+start race ros2 launch race_manager race_manager_launch.xml map_name:=$MAP seed:=$SEED num_obstacles:=$OBS log_dir:=$LOG/race_result
+cd "$HOME_DIR"
 sleep 4
 
 # 5. 속도 배율 1.0(레이스라인 속도 그대로), 6. MPPI 플래너·제어기와 인식

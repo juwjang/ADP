@@ -36,7 +36,8 @@ bash /home/misys/run_final_demo.sh 3 -1 hyhall12
 - 시험한 맵(12/12, 장애물 1·3개): hyhall12, hall, hangar_1905_v0, teras, glc_ot_ez, GLC_smile_small, small_hall. small_hall은 레이싱 라인에 차가 돌 수 없는 꺾임(반지름 0.23 m)이 있어 그 자리에서 벽에 닿는다. hangar_1905_v0 폴더에는 `speed_scaling.yaml`이 없어 패키지의 것을 대신 쓴다(속도 배율은 스크립트가 정하므로 주행은 같다).
 - 시뮬, PF 측위, 인식, MPPI 플래너·제어기, race manager가 순서대로 켜지고 RViz 창이 하나 뜬다(시뮬레이터 브리지 launch가 `forza_rviz.rviz`로 띄우는 창이고, 레이싱 라인·장애물·측위가 모두 보인다). 출발 위치 지정(RViz의 2D Pose Estimate와 같은 `/initialpose`)도 스크립트가 한다: 시뮬레이터가 차를 놓은 위치(`/bridge`의 `sx`, `sy`, `stheta`, 즉 `stack_master/config/SIM/sim.yaml`)를 읽어 PF를 그 위치로 맞추고, PF 출력이 그 위치에 모였는지만 확인한다(GT 미사용). 약 30초 뒤 차가 출발한다.
 - 끝내려면 그 터미널에서 `Ctrl+C`를 누른다. 띄운 노드가 모두 정리된다.
-- 결과: race manager 결과는 `/home/misys/final_demo_logs/<시각>_<맵>_obs<N>/`에, 노드 로그도 같은 폴더에 남는다.
+- 결과: race manager 결과(json과 기록 화면 png)는 `/home/misys/final_demo_logs/<시각>_<맵>_obs<N>/race_result/`에, 노드 로그는 그 위 폴더에 남는다.
+- race manager 기록 창(랩별 시간, 연속 랩 수, best, 세션, 경과 시간, 충돌 위치)이 주행이 시작되면 RViz와 따로 뜬다. 평가 때 이 창을 RViz 옆에 두면 lap count와 best lap을 바로 볼 수 있다.
 - RViz는 실행 스크립트가 따로 띄우지 않는다. 예전 옵션 `--no-rviz`는 붙여도 무시된다(수업 브리지 launch에 RViz를 끄는 인자가 없다). 화면 없이 돌려도 RViz만 꺼지고 주행은 된다.
 
 ### 1-1. 충돌 뒤 재출발
