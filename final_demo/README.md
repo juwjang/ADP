@@ -50,7 +50,7 @@ source /opt/ros/humble/setup.bash && source install/setup.bash && colcon build -
 cd /home/misys/ADP/final_demo && bash install_final_demo.sh
 ```
 - 저장소가 없으면 스크립트가 직접 받는다: `bash install_final_demo.sh`만 있어도 된다(인터넷 필요). 받는 코드는 스크립트 맨 위 `ADP_COMMIT`의 커밋 하나로 고정된다. 이미 받아 둔 폴더로 설치하려면 `bash install_final_demo.sh --local /경로/ADP`(인터넷 불필요).
-- 하는 일: race_stack 패치 6개 적용 → berlin 맵이 없으면 복사 → 바뀐 race_stack 패키지 빌드 → 시뮬레이터 numba 캐시 미리 만들기(f1tenth_gym 소스는 그대로, 첫 실행 출발 직후의 컴파일 멈춤 방지) → MPPI 노드(C++) 빌드 → `/home/misys/run_final_demo.sh` 설치. 여러 번 실행해도 된다.
+- 하는 일: race_stack 패치 7개 적용 → berlin 맵이 없으면 복사 → 바뀐 race_stack 패키지 빌드 → 시뮬레이터 numba 캐시 미리 만들기(f1tenth_gym 소스는 그대로, 첫 실행 출발 직후의 컴파일 멈춤 방지) → MPPI 노드(C++) 빌드 → `/home/misys/run_final_demo.sh` 설치. 여러 번 실행해도 된다.
 - 설치가 끝나면 1번과 같이 실행한다.
 
 ### 3. 구성
@@ -78,6 +78,7 @@ race_stack(`misys:forza_full` 기준) 변경은 모두 `final_demo/race_stack_ch
 | 04 | `perception/tracking.py`, `perception_cpp/src/tracking.cpp` | 지난 랩의 정적 장애물 기억을 랩마다 비움 | 장애물이 랩마다 옮겨지므로 남은 기억이 가짜 장애물이 됨 |
 | 05 | `frenet_odom_republisher_node.py` | 위치를 짧게 앞당기는 `pose_lead_s`(기본 0.04초) | PF 지연 보정 |
 | 06 | `speed_scaler.py` | 웨이포인트 메시지 복사 후 배율 적용 | 원본 메시지를 덮어써 배율이 겹쳐 적용되던 문제 |
+| 07 | `global_trajectory_publisher.py` | 레이스라인·트랙 경계 마커를 2초마다 다시 보냄(주행 노드는 이 마커를 읽지 않음) | 시작 때 한 번만 보내서 RViz가 늦게 켜지면 레이스라인이 안 보이던 문제 |
 
 새로 만든 것
 

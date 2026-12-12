@@ -6,7 +6,7 @@
 # 여러 번 실행해도 된다: 이미 적용된 변경은 건너뛰고 다시 빌드만 한다.
 # 하는 일
 #   1) 저장소를 /home/misys/ADP 에 둔다(--local 이나 이 스크립트가 든 저장소가 있으면 그 위치를 링크, 없으면 ADP_COMMIT 을 받음)
-#   2) race_stack 패치 6개 적용(final_demo/race_stack_changes, 내용은 README [변경 사항들])
+#   2) race_stack 패치 7개 적용(final_demo/race_stack_changes, 내용은 README [변경 사항들])
 #   3) berlin 맵이 없으면 복사(있으면 건드리지 않음)
 #   4) race_stack 의 바뀐 패키지 빌드, 시뮬레이터 numba 캐시 준비(소스는 그대로)
 #   5) MPPI 노드(C++, adp_mppi_racer)를 /home/misys/adp_ws 에 빌드
@@ -85,7 +85,7 @@ source /opt/ros/humble/setup.bash
 source "$RS/install/setup.bash"
 say "race_stack 빌드"
 colcon build --packages-select perception perception_cpp state_estimation particle_filter \
-  frenet_odom_republisher speed_scaler --cmake-args -DCMAKE_BUILD_TYPE=Release
+  frenet_odom_republisher speed_scaler global_planner --cmake-args -DCMAKE_BUILD_TYPE=Release
 source "$RS/install/setup.bash"
 
 # 4-1. 시뮬레이터(f1tenth_gym)의 numba 캐시를 미리 만든다. 소스는 바꾸지 않는다.

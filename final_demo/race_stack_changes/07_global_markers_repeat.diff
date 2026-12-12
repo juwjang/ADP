@@ -1,0 +1,15 @@
+--- a/planner/global_planner/global_planner/global_trajectory_publisher.py
++++ b/planner/global_planner/global_planner/global_trajectory_publisher.py
+@@ -142,6 +142,12 @@
+     #         self.lattice_pub.publish(self.graph_lattice)
+ 
+     def global_republisher(self):
++        # ADP: the markers used to be published only once at start (volatile QoS), so an RViz that
++        # subscribed a moment later never showed the raceline. Re-send them every 2 s (every 4th tick).
++        # Only RViz subscribes to these marker topics; no driving node reads them.
++        self.marker_tick = getattr(self, 'marker_tick', 0) + 1
++        if self.marker_tick % 4 == 0:
++            self.pub_marker_once()
+ 
+         if self.glb_wpnts is not None:
+             self.glb_wpnts_pub.publish(self.glb_wpnts)
