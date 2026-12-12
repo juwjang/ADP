@@ -15,6 +15,11 @@
 - 실습실 `run.sh`(rootless Docker, CDI)로 열 때: `GPU=none`을 붙이지 말고 기본값으로 연다. 기본값이 GPU를 CDI(`nvidia.com/gpu=all`)로 붙인다. 예: `IMAGE=misys:final_demo NAME=forza_gpu ~/docker/run.sh`
 - 데스크탑 WSL에서 `docker run`으로 직접 열 때: `--gpus all`을 넣는다. 예: `docker run -it --gpus all -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix misys:final_demo bash`
 - 확인: 컨테이너 안에서 `nvidia-smi`가 GPU 이름을 보여 주면 된다.
+- 실습실 408호 PC처럼 모니터 화면은 메인보드 내장 그래픽이 그리고 NVIDIA는 보조 GPU인 PC에서는, GPU를 붙여도 RViz가 CPU로 그린다(`top`에서 rviz2가 CPU 300% 이상). 이때는 실행 명령 앞에 두 변수를 붙이면 RViz가 NVIDIA로 그린다(12/12 실습실 PC에서 rviz2 CPU 340% → 40%, 주행 결과는 같음).
+  ```bash
+  __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia bash /home/misys/run_final_demo.sh 5
+  ```
+  NVIDIA가 직접 화면을 그리는 PC에서는 필요 없다. 이 변수로 RViz 창이 뜨지 않으면 변수 없이 실행한다(주행은 RViz와 상관없이 된다).
 
 ### 1. 실행 (설치가 끝난 `misys:final_demo` 이미지)
 장애물 수를 첫 번째 값으로 준다(1, 3, 5). 두 번째 값은 장애물 배치 seed이고 빼거나 `-1`이면 매번 무작위다. 세 번째 값은 맵이고 빼면 `berlin`이다.
