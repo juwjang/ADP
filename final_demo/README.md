@@ -115,11 +115,22 @@ MUX가 아닌 이유: 플래너·제어기는 MPPI 하나다. 명령은 매 주�
 
 | 장애물 | 최고 랩(초) | 연속 무충돌 랩 | 충돌 | 비고 |
 |---|---|---|---|---|
-| 1 | <!-- 채움 --> | | | |
-| 3 | <!-- 채움 --> | | | |
-| 5 | <!-- 채움 --> | | | |
+| 1 | 9.55 | 10 | 0 | seed 2183, 첫 세션 10랩 안의 best |
+| 3 | 9.85 | 10 | 0 | seed 2184, 첫 세션 10랩 안의 best |
+| 5 | 9.90 | 10 | 0 | seed 2185, 첫 세션 10랩 안의 best |
 
-시험 PC: <!-- 채움: 실습실 4090 -->. 영상: `final_demo.mp4`.
+```
+obs1_best_lap_time: 9.55
+obs1_highest_lap_count: 10
+obs3_best_lap_time: 9.85
+obs3_highest_lap_count: 10
+obs5_best_lap_time: 9.90
+obs5_highest_lap_count: 10
+```
+
+- best lap은 공지대로 highest lap count를 낸 그 run(첫 세션 10랩) 안의 값이다. 숫자는 race manager 기록(scorer)의 값이다.
+- 시험 PC: 문화관 408호 평가 PC(RTX 4090, Ubuntu 24.04, rootless Docker), 2026-12-12. 깨끗한 `misys:forza_full` 컨테이너에 수업 배포 파일(sim.yaml, race manager)을 적용하고 `install_final_demo.sh`로 설치한 뒤 위 1절 명령으로 실행했다(RViz는 0절의 GPU 실행 줄 사용).
+- 영상: `final_demo.mp4`(위 세 run을 1·3·5개 순서로 이어 붙임, RViz와 race manager 기록 창을 함께 녹화). 각 run은 출발 대기("waiting for first lap")부터 첫 세션 10랩이 끝난 직후까지만 남기고, 실행 명령 입력·창 배치·종료 장면은 잘라 냈다.
 
 ### 한계와 추후 과제
 - 급커브 출구에서 엇갈린 상자가 늦게 보이면 피할 쪽을 바꾸거나 천천히 지나가는 랩이 있다(장애물 3개 조건 랩의 약 13%, 5개 조건 약 17%, 평균 랩당 0.2~0.3초 손실). 쪽 선택 규칙으로 고치면 같은 커브의 다른 배치에서 충돌이나 멈춤이 생겨, 무충돌을 우선해 그대로 두었다. 다음 단계는 인식 쪽(가려진 구간 예측, 더 이른 탐지)에서 푸는 것이다.
