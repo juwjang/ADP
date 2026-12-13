@@ -1,3 +1,4 @@
+# init_pose 도구는 양철명 담당
 """Set the PF start pose like RViz 2D Pose Estimate and wait until the PF estimate settles there.
 
 usage: python3 init_pose.py            # start pose = the pose the simulator itself started the car at

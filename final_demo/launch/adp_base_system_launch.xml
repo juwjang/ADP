@@ -1,4 +1,5 @@
 <!-- -*- mode: XML -*- -->
+<!-- 기본 시스템 launch(GT 없는 측위 연결)는 양철명 담당 -->
 <!-- ADP final demo: copy of stack_master/launch/base_system_launch.xml (misys:forza_full). Changes: global_republisher reads raceline_dir; in sim the Python frenet_odom_republisher_node is started (see the sim group). -->
 <launch>
   <arg name="racecar_version" default="NUC2" description="'SIM' / 'NUCx'" />
