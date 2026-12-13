@@ -1,0 +1,3 @@
+from setuptools import setup
+from glob import glob
+setup(name='lattice_planner_berlin',version='0.1.0',packages=['lattice_planner_berlin'],data_files=[('share/ament_index/resource_index/packages',['resource/lattice_planner_berlin']),('share/lattice_planner_berlin',['package.xml']),('share/lattice_planner_berlin/config',glob('config/*')),('share/lattice_planner_berlin/launch',glob('launch/*.py'))],install_requires=['setuptools','numpy','scipy'],description='Sensor-based lattice local planner for the existing ForzaETH MPC',license='MIT',entry_points={'console_scripts':['lattice_planner = lattice_planner_berlin.node:main']})

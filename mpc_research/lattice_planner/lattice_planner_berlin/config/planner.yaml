@@ -1,0 +1,29 @@
+lattice_planner:
+  ros__parameters:
+    accel: 2.5
+    decel: 3.5
+    horizon_m: 8.0
+    horizon_s: 1.6
+    length: 0.58
+    margin: 0.04
+    max_lateral_accel: 2.5
+    max_offset: 1.2
+    max_speed: 5.0
+    max_steer: 0.4189
+    max_steer_rate: 3.2
+    offsets: 13
+    return_length: 3.0
+    step_m: 0.08
+    transitions:
+    - 1.8
+    - 2.8
+    - 4.0
+    w_clearance: 0.08
+    w_continuity: 3.0
+    w_curvature: 0.15
+    w_deviation: 1.4
+    w_length: 0.1
+    w_steering: 0.08
+    w_time: 0.5
+    wheelbase: 0.3302
+    width: 0.2032

@@ -1,0 +1,88 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Background Color: 235; 235; 235
+    Fixed Frame: map
+    Frame Rate: 5
+  Displays:
+    - Class: rviz_default_plugins/Map
+      Name: Berlin Map
+      Enabled: true
+      Topic:
+        Value: /map
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        Depth: 1
+      Alpha: 0.8
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Raceline
+      Enabled: true
+      Topic:
+        Value: /global_waypoints/markers
+    - Class: rviz_default_plugins/Marker
+      Name: MPC Reference
+      Enabled: true
+      Topic:
+        Value: /mpc/reference
+    - Class: rviz_default_plugins/Marker
+      Name: MPC Prediction
+      Enabled: true
+      Topic:
+        Value: /mpc/prediction
+    - Class: rviz_default_plugins/Marker
+      Name: Vehicle PF estimate
+      Enabled: true
+      Topic:
+        Value: /mpc/vehicle
+    - Class: rviz_default_plugins/Marker
+      Name: Driven Trace
+      Enabled: true
+      Topic:
+        Value: /mpc/trace
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Obstacles
+      Enabled: true
+      Topic:
+        Value: /perception/obstacles/markers
+    - Class: rviz_default_plugins/LaserScan
+      Name: Lidar
+      Enabled: false
+      Topic:
+        Value: /scan
+        Reliability Policy: Best Effort
+      Size (m): 0.025
+      Style: Points
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Lattice candidates (red rejected, blue feasible)
+      Topic:
+        Value: /lattice/candidates
+    - Class: rviz_default_plugins/Marker
+      Enabled: true
+      Name: Lattice selected (green)
+      Topic:
+        Value: /lattice/selected
+    - Class: rviz_default_plugins/Marker
+      Enabled: true
+      Name: Sensed obstacles
+      Topic:
+        Value: /lattice/sensed_points
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Berlin Overhead
+      Scale: 25
+      X: 2
+      Y: -9
+      Angle: 0
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/SetInitialPose
+Window Geometry:
+  Width: 950
+  Height: 900
+  X: 0
+  Y: 0
